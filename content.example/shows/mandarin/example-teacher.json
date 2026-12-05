@@ -1,0 +1,11 @@
+{
+  "id": "example-teacher",
+  "network": "mandarin",
+  "title": "Example Teacher",
+  "kind": "creator",
+  "videos": [
+    { "vid": "EXAMPLE0003", "title": "Example lesson", "type": "lesson", "by": "hand" },
+    { "vid": "EXAMPLE0004", "title": "Example lesson 2", "type": "lesson", "by": "ai", "why": "Close to your picks on this network" }
+  ],
+  "excluded": [{ "vid": "EXAMPLE0008", "why": "Speech too fast" }]
+}

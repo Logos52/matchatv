@@ -1,0 +1,15 @@
+{
+  "id": "example-creator",
+  "network": "travel",
+  "title": "Example Creator",
+  "kind": "creator",
+  "creator": "Example Creator",
+  "youtube": "@examplecreator",
+  "about": "One line about the creator",
+  "position": 1,
+  "videos": [
+    { "vid": "EXAMPLE0001", "title": "A week in one town", "type": "vlog", "by": "hand" },
+    { "vid": "EXAMPLE0002", "title": "What the trip cost", "type": "vlog", "by": "ai", "why": "Same creator, same run of trips" }
+  ],
+  "excluded": [{ "vid": "EXAMPLE0009", "why": "Sponsored video" }]
+}

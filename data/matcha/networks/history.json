@@ -1,0 +1,17 @@
+{
+  "id": "history",
+  "name": "History",
+  "tier": "commentary",
+  "about": "World history and wars",
+  "language": "en",
+  "position": 2,
+  "select": [
+    {
+      "library": "hackertube",
+      "topic": [
+        "world-history",
+        "military-warfare"
+      ]
+    }
+  ]
+}

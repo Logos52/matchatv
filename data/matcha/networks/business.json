@@ -1,0 +1,16 @@
+{
+  "id": "business",
+  "name": "Business and Money",
+  "tier": "commentary",
+  "about": "Startups, markets and economics",
+  "language": "en",
+  "position": 4,
+  "select": [
+    {
+      "library": "hackertube",
+      "area": [
+        "business-economics"
+      ]
+    }
+  ]
+}

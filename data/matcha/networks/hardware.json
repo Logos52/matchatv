@@ -1,0 +1,16 @@
+{
+  "id": "hardware",
+  "name": "Hardware",
+  "tier": "learn",
+  "about": "Chips, circuits, repairs and teardowns",
+  "language": "en",
+  "position": 6,
+  "select": [
+    {
+      "library": "hackertube",
+      "area": [
+        "hardware"
+      ]
+    }
+  ]
+}

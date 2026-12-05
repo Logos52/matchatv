@@ -1,0 +1,17 @@
+{
+  "id": "music",
+  "name": "Music",
+  "tier": "background",
+  "about": "Performances and how music is made",
+  "language": "en",
+  "position": 1,
+  "select": [
+    {
+      "library": "hackertube",
+      "topic": [
+        "music-performance",
+        "music-theory-production"
+      ]
+    }
+  ]
+}

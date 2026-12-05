@@ -1,0 +1,58 @@
+{
+  "id": "grok",
+  "network": "grok-bot",
+  "title": "Grok",
+  "kind": "creator",
+  "youtube": "@Grok",
+  "position": 1,
+  "videos": [
+    {
+      "vid": "jcKcAfJtTlk",
+      "title": "Grok Bot for Enterprise Teams: Put AI teammates to work across every department"
+    },
+    {
+      "vid": "VQBtarB3P9o",
+      "title": "Introducing Grok Bot 1.0"
+    },
+    {
+      "vid": "V2OVD7K6KBo",
+      "title": "What's New in Grok Bot #3"
+    },
+    {
+      "vid": "hr4I3kKpNBc",
+      "title": "Grok Bot for Finance Teams: How we built our order-to-cash Bots"
+    },
+    {
+      "vid": "aEK0bvZDNFg",
+      "title": "Grok Bot 201"
+    },
+    {
+      "vid": "CODaDnHwe2M",
+      "title": "Grok Bot 101"
+    },
+    {
+      "vid": "91J3eaBH6no",
+      "title": "When Your Customer Is a Superintelligent Agent: How Coinbase uses Grok Bot"
+    },
+    {
+      "vid": "FNQkRPR4h2Y",
+      "title": "Meet Team Bots: AI teammates your whole team can work with"
+    },
+    {
+      "vid": "qCFUktiL0NU",
+      "title": "How a Series A Startup Runs on Grok Bot"
+    },
+    {
+      "vid": "AdxoMFFmTE0",
+      "title": "Grok Bot for Financial Services: Build your own team of SI analysts"
+    },
+    {
+      "vid": "lQB3kZZZYss",
+      "title": "What's New in Grok Bot #2"
+    },
+    {
+      "vid": "FFOZAl7wihE",
+      "title": "Grok Bot X Clay: Describe the outcome, skip the busywork"
+    }
+  ]
+}
