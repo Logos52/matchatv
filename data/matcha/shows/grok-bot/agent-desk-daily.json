@@ -1,0 +1,14 @@
+{
+  "id": "agent-desk-daily",
+  "network": "grok-bot",
+  "title": "Agent Desk Daily",
+  "kind": "creator",
+  "youtube": "@AgentDeskDaily",
+  "position": 5,
+  "videos": [
+    {
+      "vid": "CY6qB9GiFek",
+      "title": "Grok Bot 1.0: The AI Teammate That Takes Work Without Being Asked"
+    }
+  ]
+}

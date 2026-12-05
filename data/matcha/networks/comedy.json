@@ -1,0 +1,17 @@
+{
+  "id": "comedy",
+  "name": "Comedy",
+  "tier": "entertainment",
+  "about": "Stand-up, sketches and satire",
+  "language": "en",
+  "position": 2,
+  "select": [
+    {
+      "library": "hackertube",
+      "topic": [
+        "standup-sketch-comedy",
+        "satire-parody"
+      ]
+    }
+  ]
+}

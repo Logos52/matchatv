@@ -1,0 +1,14 @@
+[
+  { "h": "外面", "k": "w", "b": "Novice 2", "py": "wàimiàn", "zy": "ㄨㄞˋ ㄇㄧㄢˋ", "g": "not inside a building", "u": "w/外面.html" },
+  { "h": "又", "k": "c", "b": "B1", "py": "yòu", "zy": "ㄧㄡˋ", "g": "once more, said of something that has happened before", "u": "c/又.html" },
+  { "h": "下雨", "k": "w", "b": "Novice 1", "py": "xiàyǔ", "zy": "ㄒㄧㄚˋ ㄩˇ", "g": "water is coming down from the clouds", "u": "w/下雨.html" },
+  { "h": "了", "k": "c", "b": "Novice 1", "py": "le", "zy": "˙ㄌㄜ", "g": "shows that something has happened or changed", "u": "c/了.html" },
+  { "h": "外套", "k": "w", "b": "A1", "py": "wàitào", "zy": "ㄨㄞˋ ㄊㄠˋ", "g": "a piece of clothing worn on top of the others", "u": "w/外套.html" },
+  { "h": "放", "k": "c", "b": "A1", "py": "fàng", "zy": "ㄈㄤˋ", "g": "to put something somewhere", "u": "c/放.html" },
+  { "h": "在", "k": "c", "b": "Novice 1", "py": "zài", "zy": "ㄗㄞˋ", "g": "at or in a place", "u": "c/在.html" },
+  { "h": "車", "k": "c", "b": "Novice 1", "py": "chē", "zy": "ㄔㄜ", "g": "a machine with wheels that people ride in", "u": "c/車.html" },
+  { "h": "上", "k": "c", "b": "Novice 1", "py": "shàng", "zy": "ㄕㄤˋ", "g": "on or in, after a noun", "u": "c/上.html" },
+  { "h": "車站", "k": "w", "b": "Novice 2", "py": "chēzhàn", "zy": "ㄔㄜ ㄓㄢˋ", "g": "a place where trains or buses stop", "u": "w/車站.html" },
+  { "h": "旁邊", "k": "w", "b": "A1", "py": "pángbiān", "zy": "ㄆㄤˊ ㄅㄧㄢ", "g": "the place right next to something", "u": "w/旁邊.html" },
+  { "h": "有", "k": "c", "b": "Novice 1", "py": "yǒu", "zy": "ㄧㄡˇ", "g": "says that a thing exists or belongs to someone", "u": "c/有.html" }
+]

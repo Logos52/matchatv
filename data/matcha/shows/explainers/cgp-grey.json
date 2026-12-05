@@ -1,0 +1,42 @@
+{
+  "id": "cgp-grey",
+  "network": "explainers",
+  "title": "CGP Grey",
+  "kind": "creator",
+  "youtube": "@CGPGrey",
+  "position": 7,
+  "videos": [
+    {
+      "vid": "HSRmfNDk87s",
+      "title": "Why Runways Have to Be Repainted"
+    },
+    {
+      "vid": "58SrtQNt4YE",
+      "title": "Death to the Nickel"
+    },
+    {
+      "vid": "n1KgxqEQn0A",
+      "title": "Death to Pennies (Again)"
+    },
+    {
+      "vid": "xfPKwJ7Qukc",
+      "title": "Should Maine Get a New Flag?"
+    },
+    {
+      "vid": "G6wYSpLtwRI",
+      "title": "Canada's Provincial Flags: Best to Worst"
+    },
+    {
+      "vid": "lFwwo0W5Ugg",
+      "title": "Minnesota Flag: The Final Three"
+    },
+    {
+      "vid": "bgR3yESAEVE",
+      "title": "Can Chess, with Hexagons?"
+    },
+    {
+      "vid": "U0wTDK0VOeY",
+      "title": "The Video Game That Accidentally Gave Antarctica a Flag"
+    }
+  ]
+}

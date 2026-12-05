@@ -1,0 +1,9 @@
+{
+  "tiers": [
+    { "id": "learn", "name": "Learn", "about": "Things that teach" },
+    { "id": "lifestyle", "name": "Lifestyle", "about": "Ways of living" },
+    { "id": "commentary", "name": "Commentary", "about": "Opinion, interviews and documentaries" },
+    { "id": "entertainment", "name": "Entertainment", "about": "For fun" },
+    { "id": "background", "name": "Background", "about": "Plays while you do something else" }
+  ]
+}

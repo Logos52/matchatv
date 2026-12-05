@@ -1,0 +1,54 @@
+{
+  "id": "grok-build",
+  "network": "grok-bot",
+  "title": "Grok Build",
+  "kind": "creator",
+  "youtube": "@grok_build",
+  "position": 2,
+  "videos": [
+    {
+      "vid": "Yu6zWJ-xh9E",
+      "title": "Cursor is now Grok Build"
+    },
+    {
+      "vid": "m1TbcQjPhNw",
+      "title": "Coordinating Agents on Large-Scale Work with Cursor Projects"
+    },
+    {
+      "vid": "OI_Vg_FzM1Q",
+      "title": "Mercor takes Cursor from Cmd+K to company-wide workflows"
+    },
+    {
+      "vid": "x5OawRpQxII",
+      "title": "Grok Bot For Product Best Practices"
+    },
+    {
+      "vid": "rkigdXf-52I",
+      "title": "Meet Grok Bot: Your Team of AI Agents"
+    },
+    {
+      "vid": "JZQsf5AXEig",
+      "title": "Grok Bot for GTM: From Prospecting to Customer Calls"
+    },
+    {
+      "vid": "KcshxSB3sNY",
+      "title": "Model Selection & Token Efficiency"
+    },
+    {
+      "vid": "hiSkMVXdSfA",
+      "title": "Refactoring Legacy Codebases"
+    },
+    {
+      "vid": "uMi2ivRysc4",
+      "title": "Nokia analyzes 50M+ lines of code in two weeks with Cursor"
+    },
+    {
+      "vid": "f_iA2NtIxBU",
+      "title": "Benchling cuts migration time by 75% with cloud agents"
+    },
+    {
+      "vid": "ovxL42LkKNg",
+      "title": "Introducing Cursor for iOS"
+    }
+  ]
+}

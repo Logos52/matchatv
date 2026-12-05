@@ -1,0 +1,63 @@
+# Changelog
+
+## Unreleased
+
+Matcha TV, first build
+- Renamed to Matcha TV with a neutral play mark, a light default theme, neutral greys with one blue accent, and the device's system font.
+- Networks and shows. A network is one topic and carries shows, the way a TV channel did. A show is usually one creator, or a series with episodes in order. Five tiers and twenty-three starter networks in `data/matcha`. Most take their shows from the HackerTube library, one per creator with three or more videos on the network. Creators with fewer share a show named Specials. Grok Bot, Explainers and Learning Science list shows in files. Each network has a page at `/n/<network>` and each show at `/n/<network>/<show>`.
+- The home is one page with a view switcher: Modes, Networks (a programme guide of every network's shows), Feed (the ranked feed that was the home), Trending, Topics, Playlists, Subscriptions and a view builder. Tier links in the top bar narrow the views built from networks.
+- Content files: networks, shows, transcripts and levels can come from a private folder (`MATCHA_CONTENT` or `./content`). `docs/content.md` is the contract, `content.example/` an example, `bun run check:content` the check, `scripts/convert-content.ts` the converter from the first shape.
+- A video that a show file lists and no library knows still plays, with its show beside it, and shows in saved and watched lists.
+- A video opened from a show shows that show beside the player and plays on in it. Settings has "What plays next": the next video of the show (default) or a related video.
+- What YouTube calls a channel is a creator here, in the interface and in addresses: `/creator/<slug>`, with `/channel/<slug>` redirecting.
+- Browse, Trending, Categories, Playlists and Subscriptions are views of the home (Feed, Trending, Topics, Playlists, Subscriptions). Their old addresses redirect. The menu is Home, You and Settings; the phone bar is Home, Search and You. "Longs" is gone: it never filtered by length, because the library has no video lengths.
+- The sidebar no longer docks or collapses to a rail. The menu opens it as a drawer on every page.
+
+The Chinese view
+- A video that has a transcript, on a network marked `reader`, opens in its own view: the line being spoken under the player in Traditional, the transcript beside or below it following the video, and a tap on a line plays from it.
+- English under the line is a toggle. When it is off, a Translate button shows the English of the line being spoken.
+- Each word that has a reading, a meaning or a link to its full dictionary entry opens a card: reading, meaning, level, and a link to its full entry in the Tsumugu dictionary when the dictionary gives one. Readings and meanings come from the transcript, or from Tsumugu Core's dictionary files in `dictionary/` of the private folder.
+- For saying lines back: step a line back or on, play it again, loop it, pause after every line, and play at 0.5 or 0.75 speed. Keys a, s, d, r and t.
+- The viewer sets a level. Words above it are marked, and the page says what share of the video's words are at or below it, against the 80 to 95 percent range.
+- Simplified transcripts are shown in Traditional, converted character by character so the words stay the ones spoken.
+- Settings has a Chinese view section. The choices are kept in the browser with the rest of the library.
+- The player handshake is repeated until the player answers, and its first command waits for the player to say it is ready.
+
+## HTube, before this repository started from it
+
+Rebrand
+- Renamed to HTube with a new H play mark; page title template, manifest and accessible names updated.
+- Removed the `/data` page and in-app source attribution; unknown routes return a real 404.
+
+Features
+- Personalized home feed: seeded ranker over likes, decayed watch history, dislikes and co-recommendations; fresh seed on every load; 30% exploration; channel and category diversity caps. `POST /api/feed` carries the local library.
+- Search suggestions (`/api/suggest`) with recent searches.
+- Channel subscriptions, `/subscriptions` feed and `/api/subscriptions`.
+- Trending page ranked by decayed HN stance weights, with tabs.
+- Playlist mode, autoplay with a 5 second Up next countdown, Subscribe on watch.
+- Mix, Queue, and watch keyboard shortcuts (player postMessage control); shortcuts list moved to Settings.
+- Commenter profiles at `/u/[author]`; channel pages with Home, Videos and About tabs; related topics, similar channels, top channels.
+- History with date groups, search, remove, clear with Undo, and pause.
+- You hub and an installable manifest with icons.
+- Infinite scrolling replaces pagination; Play all and Shuffle on saved lists.
+
+UI polish
+- Shared primitives: `ui.ts` class strings and type scale, `Avatar` size enum, `IdentityHeader`, `UnderlineTabs`, `Section`, `CardShelf`, `ChipBar`, `StatusPanel`, one `useSnackbar`, one `PlaylistSidebar`.
+- Type scale fixed: card title 15px, list row 16px (14px on phones), related 14px, section 18px, page title 20px.
+- Filter chips are single-select. Gradient fades under the sticky chip row removed.
+- Compact grid for profile and channel video lists.
+
+Fixes
+- Drawer focus trap, header search keeps the query, mobile bar updated.
+- Client-side links on cards, full-width search cards on phones, stable hidden-card height, shelf arrows, categories layout.
+- First-row thumbnails prioritized; catalogue sync deferred to idle time.
+- Catalogue sync, browse offsets and library API caps fixed.
+
+Docs
+- README, PRD, architecture, API, design and AGENTS.md rewritten to match the code. Storage keys corrected to `oht.library.v1`.
+- Privacy copy matches the feed route. Preferences stay in browser storage, and the server ranks from a POST. Removed the claims that watch history never leaves the device and that the home feed is ranked on-device.
+
+## Earlier
+
+- Catalogue split into `index.json` and 16 shards; sync routes under `/api/sync`.
+- Browser-only library, lexical search, derived `hq2.jpg` thumbnails and youtube-nocookie embeds. No YouTube counts or dates are shown.

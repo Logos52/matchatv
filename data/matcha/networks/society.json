@@ -1,0 +1,22 @@
+{
+  "id": "society",
+  "name": "Society and Politics",
+  "tier": "commentary",
+  "about": "News, law, media and the arguments around them",
+  "language": "en",
+  "position": 1,
+  "select": [
+    {
+      "library": "hackertube",
+      "topic": [
+        "us-politics",
+        "geopolitics-foreign-policy",
+        "law-policing-justice",
+        "free-speech-censorship",
+        "social-issues-culture",
+        "media-journalism",
+        "politics-history-other"
+      ]
+    }
+  ]
+}

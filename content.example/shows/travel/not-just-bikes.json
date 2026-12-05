@@ -1,0 +1,9 @@
+{
+  "id": "not-just-bikes",
+  "network": "travel",
+  "title": "Not Just Bikes",
+  "kind": "creator",
+  "about": "A creator taken from the public library by a rule, with no videos listed here",
+  "position": 3,
+  "select": [{ "library": "hackertube", "channelSlug": "not-just-bikes" }]
+}

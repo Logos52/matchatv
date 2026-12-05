@@ -1,0 +1,22 @@
+{
+  "id": "example-series",
+  "network": "travel",
+  "title": "Example Series",
+  "kind": "series",
+  "creator": "Example Studio",
+  "about": "A series with episodes in order",
+  "position": 2,
+  "seasons": [
+    {
+      "title": "Season 1",
+      "episodes": [
+        { "vid": "EXAMPLE0005", "title": "Episode 1" },
+        { "vid": "EXAMPLE0006", "title": "Episode 2" }
+      ]
+    },
+    {
+      "title": "Season 2",
+      "episodes": [{ "vid": "EXAMPLE0007", "title": "Episode 1" }]
+    }
+  ]
+}

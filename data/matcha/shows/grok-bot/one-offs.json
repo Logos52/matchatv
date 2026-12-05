@@ -1,0 +1,29 @@
+{
+  "id": "one-offs",
+  "network": "grok-bot",
+  "title": "Specials",
+  "kind": "series",
+  "position": 6,
+  "videos": [
+    {
+      "vid": "MN9dGgmLyso",
+      "title": "LIVE: Poteto (creator of pstack) on shipping 1,000's of PR's a month at SpaceX",
+      "creator": "Matt Pocock"
+    },
+    {
+      "vid": "xZ5TEaleUdg",
+      "title": "We Built Grok Bot. Here Are Our 14 Best Bots | Peng Zheng & Lauren Tan",
+      "creator": "Peter Yang"
+    },
+    {
+      "vid": "Zc07HI9Ppxk",
+      "title": "Lauren Tan @poteto is an engineer at Cursor. Previously, she worked on the React Compiler at Meta...",
+      "creator": "UninformedInvestors"
+    },
+    {
+      "vid": "RjfbvDXpFls",
+      "title": "Building pi in a World of Slop — Mario Zechner",
+      "creator": "AI Engineer"
+    }
+  ]
+}

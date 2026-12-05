@@ -1,0 +1,34 @@
+{
+  "id": "front-page",
+  "network": "explainers",
+  "title": "Front Page",
+  "kind": "creator",
+  "youtube": "@frontpagechannel",
+  "position": 3,
+  "videos": [
+    {
+      "vid": "G1IoaYE7saI",
+      "title": "Las Vegas on Verge of Imploding"
+    },
+    {
+      "vid": "6ZN2tm1JymM",
+      "title": "How Auto Debt Destroyed America"
+    },
+    {
+      "vid": "MPEEITJd19A",
+      "title": "How The Gig Economy Destroyed A Generation"
+    },
+    {
+      "vid": "R9GEhShaHhI",
+      "title": "Why Fast Food Became So Unaffordable"
+    },
+    {
+      "vid": "HkoPrTQCWs0",
+      "title": "Why American Suburbs F*cking SUCK"
+    },
+    {
+      "vid": "7Y_LZNtR-FQ",
+      "title": "US Infrastructure Is Crumbling"
+    }
+  ]
+}

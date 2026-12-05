@@ -1,0 +1,237 @@
+@import "tailwindcss";
+
+/*
+ * The look lives here: every colour in the app comes from these tokens.
+ * Light is the default. Neutral greys, one blue accent for the selected item, links and the main button.
+ * Text pairs are at least 4.5:1: #6e6e73 on #f5f5f7 is 4.6, white on #0071e3 is 4.7, #0066cc on #f5f5f7 is 5.1.
+ */
+:root, [data-theme="light"] {
+  color-scheme: light;
+  --background: #ffffff;
+  --surface: #f5f5f7;
+  --surface-hover: #e8e8ed;
+  --text: #1d1d1f;
+  --text-muted: #6e6e73;
+  --line: #d2d2d7;
+  --primary: #0066cc;
+  --on-primary: #ffffff;
+  --focus: #0071e3;
+  --chip: #f5f5f7;
+  --chip-on: #0071e3;
+  --chip-on-text: #ffffff;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #000000;
+  --surface: #1d1d1f;
+  --surface-hover: #2c2c2e;
+  --text: #f5f5f7;
+  --text-muted: #a1a1a6;
+  --line: #424245;
+  --primary: #2997ff;
+  --on-primary: #000000;
+  --focus: #2997ff;
+  --chip: #1d1d1f;
+  --chip-on: #2997ff;
+  --chip-on-text: #000000;
+}
+
+@media (prefers-contrast: more) {
+  :root, [data-theme="light"] {
+    --text-muted: #424245;
+    --line: #86868b;
+  }
+  [data-theme="dark"] {
+    --text-muted: #d2d2d7;
+    --line: #86868b;
+  }
+}
+
+/* Stacking scale. Use z-(--z-name), never a raw number. Native <dialog> sits in the top layer above all of these. */
+:root {
+  --z-raised: 10;
+  --z-sticky: 20;
+  --z-rail: 20;
+  --z-header: 30;
+  --z-scrim: 40;
+  --z-drawer: 50;
+  --z-skip: 60;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--text);
+  --color-surface: var(--surface);
+  --color-surface-hover: var(--surface-hover);
+  --color-chip-on: var(--chip-on);
+  --color-chip-on-text: var(--chip-on-text);
+  --color-on-primary: var(--on-primary);
+  --color-muted: var(--text-muted);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-focus: var(--focus);
+  /* The device's own interface font: San Francisco on Apple devices, with PingFang for Chinese. No font files. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", Arial, sans-serif;
+}
+
+@theme {
+  --ease-out-quart: cubic-bezier(0.25, 1, 0.5, 1);
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-hover) transparent;
+  -webkit-text-size-adjust: 100%;
+}
+
+/* CSS scroll lock for the modal drawer and dialogs, no JS bookkeeping to leak. */
+html:has([data-scroll-lock]),
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.4;
+  letter-spacing: 0;
+  overflow-x: clip;
+}
+
+@layer base {
+  a { color: inherit; text-decoration: none; }
+  h1, h2, h3 { text-wrap: balance; }
+  h1 { letter-spacing: -0.01em; }
+  h2, h3 { letter-spacing: -0.005em; }
+  button, a, summary, [role="button"] { -webkit-tap-highlight-color: transparent; }
+}
+
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+@media (prefers-contrast: more) {
+  :focus-visible { outline-width: 3px; }
+}
+
+/*
+ * The Chinese view. A transcript marks up thousands of words, so a word gets one short class and no more.
+ * data-b is a word's level and data-level the viewer's, both counted from 0 (Novice 1) to 7 (C2).
+ * A word above the viewer's level gets a dotted underline in the accent colour: a shape, not colour alone.
+ */
+.zh-w {
+  cursor: pointer;
+  border-radius: 6px;
+  padding: 0;
+  font: inherit;
+  color: inherit;
+}
+.zh-w:hover, .zh-w[data-open] { background: var(--surface-hover); }
+/* A word with the punctuation that has to stay on its line. */
+.zh-k { white-space: nowrap; }
+.zh-w:focus-visible { outline-offset: 1px; }
+.zh[data-level="0"] :is([data-b="1"], [data-b="2"], [data-b="3"], [data-b="4"], [data-b="5"], [data-b="6"], [data-b="7"]),
+.zh[data-level="1"] :is([data-b="2"], [data-b="3"], [data-b="4"], [data-b="5"], [data-b="6"], [data-b="7"]),
+.zh[data-level="2"] :is([data-b="3"], [data-b="4"], [data-b="5"], [data-b="6"], [data-b="7"]),
+.zh[data-level="3"] :is([data-b="4"], [data-b="5"], [data-b="6"], [data-b="7"]),
+.zh[data-level="4"] :is([data-b="5"], [data-b="6"], [data-b="7"]),
+.zh[data-level="5"] :is([data-b="6"], [data-b="7"]),
+.zh[data-level="6"] [data-b="7"] {
+  text-decoration: underline dotted var(--primary);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.28em;
+}
+
+/* Press feedback: scale only, 100ms, ease-out-quart. */
+@utility press {
+  transition: scale 100ms var(--ease-out-quart);
+  &:active { scale: 0.97; }
+}
+
+/* Grows a small control's hit area to 40px without changing its look. */
+@utility hit {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: min(0px, calc((100% - 40px) / 2)) 0;
+  }
+}
+
+/* Modal dialog: fades and settles on open, reverses the same path on close. */
+.modal {
+  opacity: 0;
+  scale: 0.97;
+  transition:
+    opacity 200ms var(--ease-out-quart),
+    scale 200ms var(--ease-out-quart),
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+}
+.modal[open] { opacity: 1; scale: 1; }
+@starting-style {
+  .modal[open] { opacity: 0; scale: 0.97; }
+}
+.modal::backdrop {
+  background: rgb(0 0 0 / 0);
+  transition:
+    background-color 200ms var(--ease-out-quart),
+    overlay 200ms allow-discrete,
+    display 200ms allow-discrete;
+}
+.modal[open]::backdrop { background: rgb(0 0 0 / 0.6); }
+@starting-style {
+  .modal[open]::backdrop { background: rgb(0 0 0 / 0); }
+}
+
+/* Theme swap crossfade when the toggle runs inside document.startViewTransition. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 200ms;
+  animation-timing-function: var(--ease-out-quart);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after, *::backdrop {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .press:active { scale: none; }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--surface-hover) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--surface-hover);
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background-clip: padding-box;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+  background-clip: padding-box;
+  border: 2px solid transparent;
+}
