@@ -2,40 +2,76 @@
 
 /*
  * The look lives here: every colour in the app comes from these tokens.
- * Light is the default. Neutral greys, one blue accent for the selected item, links and the main button.
- * Text pairs are at least 4.5:1: #6e6e73 on #f5f5f7 is 4.6, white on #0071e3 is 4.7, #0066cc on #f5f5f7 is 5.1.
+ * Light is the default. Neutral greys and one green accent. No theme: "Matcha TV" is only a name.
+ * --primary is green text and links, --brand the logo circle, the "On now" dot and the main button,
+ * --wash the current transcript line, --raised the word card and the transcript panel.
+ * #006C10 on white is 6.7:1, #53C556 on #191919 is 7.9:1, #666666 on #F3F3F3 is 5.2:1.
  */
 :root, [data-theme="light"] {
   color-scheme: light;
-  --background: #ffffff;
-  --surface: #f5f5f7;
-  --surface-hover: #e8e8ed;
-  --text: #1d1d1f;
-  --text-muted: #6e6e73;
-  --line: #d2d2d7;
-  --primary: #0066cc;
+  --background: #FFFFFF;
+  --surface: #F3F3F3;
+  --surface-hover: #E9E9E9;
+  --text: #1A1A1A;
+  --text-muted: #666666;
+  --line: #E7E7E7;
+  --primary: #006C10;
   --on-primary: #ffffff;
-  --focus: #0071e3;
-  --chip: #f5f5f7;
-  --chip-on: #0071e3;
-  --chip-on-text: #ffffff;
+  --focus: #10A122;
+  --chip: #F3F3F3;
+  --chip-on: #10A122;
+  --chip-on-text: #FFFFFF;
+  --brand: #10A122;
+  --wash: #DEF2E0;
+  --raised: #FFFFFF;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --background: #000000;
-  --surface: #1d1d1f;
-  --surface-hover: #2c2c2e;
-  --text: #f5f5f7;
-  --text-muted: #a1a1a6;
-  --line: #424245;
-  --primary: #2997ff;
+  --background: #191919;
+  --surface: #252525;
+  --surface-hover: #303030;
+  --text: #EFEFEF;
+  --text-muted: #9C9C9C;
+  --line: #303030;
+  --primary: #53C556;
   --on-primary: #000000;
-  --focus: #2997ff;
-  --chip: #1d1d1f;
-  --chip-on: #2997ff;
-  --chip-on-text: #000000;
+  --focus: #10A122;
+  --chip: #252525;
+  --chip-on: #10A122;
+  --chip-on-text: #FFFFFF;
+  --brand: #10A122;
+  --wash: #18291A;
+  --raised: #1F1F1F;
 }
+
+/*
+ * Network colours. A network's colour is one of these ten names, set as data-net on an element.
+ * --net is its icon, --net-card the fill of its show cards, --net-on the text on a card.
+ * Dark has its own shades: icons are brighter so they stand out from the page by the same amount,
+ * and the deeper cards are lifted a little so none sinks into the page. Do not darken, mute or re-tint them.
+ */
+[data-net="blue"] { --net: #406EB9; --net-card: #406EB9; --net-on: #FFFFFF; }
+[data-net="orange"] { --net: #C56D3D; --net-card: #C56D3D; --net-on: #FFFFFF; }
+[data-net="violet"] { --net: #6F55B8; --net-card: #6F55B8; --net-on: #FFFFFF; }
+[data-net="teal"] { --net: #44988C; --net-card: #44988C; --net-on: #FFFFFF; }
+[data-net="sky"] { --net: #3D8AB7; --net-card: #3D8AB7; --net-on: #FFFFFF; }
+[data-net="indigo"] { --net: #5359B3; --net-card: #5359B3; --net-on: #FFFFFF; }
+[data-net="red"] { --net: #B84B47; --net-card: #B84B47; --net-on: #FFFFFF; }
+[data-net="pink"] { --net: #B84F7E; --net-card: #B84F7E; --net-on: #FFFFFF; }
+[data-net="amber"] { --net: #C78E46; --net-card: #C78E46; --net-on: #111111; }
+[data-net="fuchsia"] { --net: #AB51B9; --net-card: #AB51B9; --net-on: #FFFFFF; }
+
+[data-theme="dark"] [data-net="blue"] { --net: #6798E6; --net-card: #507FCB; }
+[data-theme="dark"] [data-net="orange"] { --net: #DA8050; --net-card: #C56D3D; }
+[data-theme="dark"] [data-net="violet"] { --net: #9E87EF; --net-card: #876ED3; }
+[data-theme="dark"] [data-net="teal"] { --net: #51A598; --net-card: #44988C; }
+[data-theme="dark"] [data-net="sky"] { --net: #529FCD; --net-card: #3D8AB7; }
+[data-theme="dark"] [data-net="indigo"] { --net: #858FEE; --net-card: #6E77D3; }
+[data-theme="dark"] [data-net="red"] { --net: #E7756E; --net-card: #CB5C56; }
+[data-theme="dark"] [data-net="pink"] { --net: #E173A2; --net-card: #C55B89; }
+[data-theme="dark"] [data-net="amber"] { --net: #C78E46; --net-card: #C78E46; }
+[data-theme="dark"] [data-net="fuchsia"] { --net: #CF73DE; --net-card: #B55AC3; }
 
 @media (prefers-contrast: more) {
   :root, [data-theme="light"] {
@@ -64,6 +100,7 @@
   --color-foreground: var(--text);
   --color-surface: var(--surface);
   --color-surface-hover: var(--surface-hover);
+  --color-chip: var(--chip);
   --color-chip-on: var(--chip-on);
   --color-chip-on-text: var(--chip-on-text);
   --color-on-primary: var(--on-primary);
@@ -71,6 +108,9 @@
   --color-line: var(--line);
   --color-primary: var(--primary);
   --color-focus: var(--focus);
+  --color-brand: var(--brand);
+  --color-wash: var(--wash);
+  --color-raised: var(--raised);
   /* The device's own interface font: San Francisco on Apple devices, with PingFang for Chinese. No font files. */
   --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", Arial, sans-serif;
 }
@@ -122,7 +162,8 @@ body {
 /*
  * The Chinese view. A transcript marks up thousands of words, so a word gets one short class and no more.
  * data-b is a word's level and data-level the viewer's, both counted from 0 (Novice 1) to 7 (C2).
- * A word above the viewer's level gets a dotted underline in the accent colour: a shape, not colour alone.
+ * A word above the viewer's level gets a dotted underline in the brand green: a shape, not colour alone.
+ * The word whose card is open sits on the raised colour with a 2px brand ring.
  */
 .zh-w {
   cursor: pointer;
@@ -131,7 +172,8 @@ body {
   font: inherit;
   color: inherit;
 }
-.zh-w:hover, .zh-w[data-open] { background: var(--surface-hover); }
+.zh-w:hover { background: var(--surface-hover); }
+.zh-w[data-open] { background: var(--raised); box-shadow: 0 0 0 2px var(--brand); }
 /* A word with the punctuation that has to stay on its line. */
 .zh-k { white-space: nowrap; }
 .zh-w:focus-visible { outline-offset: 1px; }
@@ -142,7 +184,7 @@ body {
 .zh[data-level="4"] :is([data-b="5"], [data-b="6"], [data-b="7"]),
 .zh[data-level="5"] :is([data-b="6"], [data-b="7"]),
 .zh[data-level="6"] [data-b="7"] {
-  text-decoration: underline dotted var(--primary);
+  text-decoration: underline dotted var(--brand);
   text-decoration-thickness: 2px;
   text-underline-offset: 0.28em;
 }

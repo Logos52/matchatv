@@ -4,10 +4,13 @@ import { ShelfScroller } from "@/components/shelf-scroller";
 import { mutedTextClass, sectionTitleClass, tileWidth } from "@/components/ui";
 import { VideoCard, WatchFrom } from "@/components/video-card";
 import { videos } from "@/lib/format";
+import { networkColor } from "@/lib/matcha/look";
 import type { Network } from "@/lib/matcha/schema";
 import type { ResolvedNetwork, ResolvedShow } from "@/lib/matcha/select";
 import { fromShow, languageName, networkHref, showHref } from "@/lib/matcha/views";
 import type { FeedCard } from "@/lib/types";
+
+import { NetworkIcon } from "./network-icon";
 
 export const linkClass = "text-sm text-primary hover:underline";
 
@@ -83,21 +86,67 @@ export function NetworkCard({ item, card, priority = false }: { item: ResolvedNe
   );
 }
 
+/** The 7px dot before "On now". */
+export function OnNowDot() {
+  return <span aria-hidden className="inline-block size-[7px] shrink-0 rounded-full bg-brand" />;
+}
+
 /**
- * A show as one tile: a picture from its first video, its title, and how much is in it. A library
- * playlist opens its own playlist page. Every other show opens its page on the network.
+ * "On now" and the show of the network's first video, linking to that video. It is a label for what
+ * plays first, not a schedule.
  */
-export function ShowTile({ show, network }: { show: ResolvedShow; network: string }) {
-  const first = show.cards[0];
+export function OnNow({ item }: { item: ResolvedNetwork }) {
+  const first = item.cards[0];
+  const show = first ? item.showOf.get(first.vid) : undefined;
+  if (!first || !show) return null;
+  return (
+    <Link href={`/watch/${first.vid}?${fromShow(item.network.id, show.id)}`} prefetch={false} className="inline-flex min-w-0 items-center gap-1.5 text-[13px] leading-5 text-primary hover:underline">
+      <OnNowDot />
+      <span className="truncate">{`On now: ${show.title}`}</span>
+    </Link>
+  );
+}
+
+/** A network's icon and name, for a line above a video's title or a list of networks. */
+export function NetworkLabel({ network, size = 18 }: { network: Network; size?: number }) {
+  return (
+    <span className="inline-flex min-w-0 items-center gap-1.5">
+      <NetworkIcon network={network} size={size} />
+      <span className="truncate">{network.name}</span>
+    </span>
+  );
+}
+
+/**
+ * A show as one card in its network's colour: the network's icon top left and the show's name bottom
+ * left, and under the card how much is in it. No thumbnail. A library playlist opens its own playlist
+ * page. Every other show opens its page on the network.
+ */
+export function ShowTile({ show, network, className = tileWidth }: { show: ResolvedShow; network: Network; className?: string }) {
+  return (
+    <li className={className}>
+      <Link href={show.playlist ? `/p/${show.id}` : showHref(network.id, show.id)} prefetch={false} className="press block rounded-lg">
+        <div data-net={networkColor(network)} className="flex aspect-video flex-col justify-between overflow-hidden rounded-lg bg-(--net-card) p-2.5 text-(--net-on)">
+          <NetworkIcon network={network} size={16} current />
+          <h3 className="line-clamp-2 wrap-anywhere text-[19px] font-bold leading-[1.15] tracking-[-0.01em]">{show.title}</h3>
+        </div>
+        <p className="mt-1.5 text-xs text-muted">{showFacts(show)}</p>
+      </Link>
+    </li>
+  );
+}
+
+/** The video after the one on now, as a tile at the end of a network's shelf: its thumbnail and "Up next on" the network. */
+function UpNextTile({ item, card }: { item: ResolvedNetwork; card: FeedCard }) {
+  const from = fromShow(item.network.id, item.showOf.get(card.vid)?.id ?? "");
   return (
     <li className={tileWidth}>
-      <Link href={show.playlist ? `/p/${show.id}` : showHref(network, show.id)} prefetch={false} className="press block rounded-xl">
-        <div className="relative aspect-video overflow-hidden rounded-xl bg-surface">
+      <Link href={`/watch/${card.vid}?${from}`} prefetch={false} aria-label={`Up next on ${item.network.name}: ${card.title}`} className="press block rounded-lg">
+        <div className="aspect-video overflow-hidden rounded-lg bg-surface">
           {/* eslint-disable-next-line @next/next/no-img-element -- remote ytimg thumbnails */}
-          {first ? <img src={`https://i.ytimg.com/vi/${first.vid}/hqdefault.jpg`} alt="" width={480} height={360} loading="lazy" decoding="async" className="size-full object-cover" /> : null}
+          <img src={`https://i.ytimg.com/vi/${card.vid}/hqdefault.jpg`} alt="" width={480} height={360} loading="lazy" decoding="async" className="size-full object-cover" />
         </div>
-        <h3 className="mt-3 line-clamp-2 wrap-anywhere text-base font-medium leading-[22px]">{show.title}</h3>
-        <p className="mt-1 text-sm text-muted">{showFacts(show)}</p>
+        <p className="mt-1.5 text-xs text-muted">{`Up next on ${item.network.name}`}</p>
       </Link>
     </li>
   );
@@ -105,21 +154,48 @@ export function ShowTile({ show, network }: { show: ResolvedShow; network: strin
 
 const SHELF = 12;
 
-/** A network's lineup as a shelf: its first shows, in order. */
+/** A network's lineup as a shelf: its first shows in order, then the video that is up next. */
 export function Lineup({ item }: { item: ResolvedNetwork }) {
   if (!item.shows.length) return <p className={mutedTextClass}>No shows yet</p>;
+  const next = item.cards[1];
   return (
     <ShelfScroller>
       {item.shows.slice(0, SHELF).map((show) => (
-        <ShowTile key={show.id} show={show} network={item.network.id} />
+        <ShowTile key={show.id} show={show} network={item.network} />
       ))}
+      {next ? <UpNextTile item={item} card={next} /> : null}
     </ShelfScroller>
   );
 }
 
-/** The heading of a network wherever it is shown as a section: name, one line about it, facts, and the way in. */
+/**
+ * The heading of a network wherever it is shown as a section: its icon and name, what is on now, then
+ * one line about it, its facts, and the way in.
+ */
 export function NetworkHead({ item }: { item: ResolvedNetwork }) {
-  return <SectionHead title={item.network.name} about={item.network.about} aside={networkFacts(item).join(", ")} href={networkHref(item.network.id)} hrefLabel="Open" />;
+  const { network } = item;
+  return (
+    <div className="mb-4">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+        <h2 className="min-w-0">
+          <Link href={networkHref(network.id)} prefetch={false} className="inline-flex max-w-full items-center gap-2.5 text-2xl font-bold leading-[30px] tracking-[-0.01em] hover:text-primary">
+            <NetworkIcon network={network} size={22} />
+            <span className="min-w-0 wrap-anywhere">{network.name}</span>
+          </Link>
+        </h2>
+        <OnNow item={item} />
+      </div>
+      <div className="mt-1 flex flex-wrap items-center justify-between gap-x-6 gap-y-1">
+        {network.about ? <p className={mutedTextClass}>{network.about}</p> : null}
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+          <p className="text-xs text-muted">{networkFacts(item).join(", ")}</p>
+          <Link href={networkHref(network.id)} prefetch={false} className={linkClass}>
+            Open
+          </Link>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 export function networkAnchor(network: Network): string {

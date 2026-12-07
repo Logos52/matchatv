@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Page not found", robots: { index: fa
 export default function NotFound() {
   return (
     <div className="mx-auto flex min-h-[calc(100dvh-10rem)] max-w-md flex-col items-center justify-center px-4 text-center">
-      <LogoMark size={72} className="opacity-90" />
+      <LogoMark size={44} />
       <h1 className="mt-6 text-xl font-bold leading-7 tracking-[-0.01em] text-balance">This page isn&apos;t available</h1>
       <p className="mt-2 text-sm text-muted">Sorry about that. Try searching for something else</p>
       <form action="/search" role="search" className="mt-6 flex w-full sm:hidden">

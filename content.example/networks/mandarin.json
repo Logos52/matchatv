@@ -3,6 +3,8 @@
   "name": "Mandarin",
   "tier": "learn",
   "about": "Mandarin videos that open in the reader",
+  "icon": "languages",
+  "color": "teal",
   "language": "zh",
   "subtitles": "zh-Hant",
   "reader": true,

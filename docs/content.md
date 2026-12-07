@@ -61,6 +61,8 @@ The groups of networks on the home, in order. A private `tiers.json` replaces th
   "name": "Travel",
   "tier": "lifestyle",
   "about": "One line shown under the name",
+  "icon": "plane",
+  "color": "sky",
   "language": "en",
   "subtitles": "en",
   "reader": false,
@@ -76,6 +78,8 @@ The groups of networks on the home, in order. A private `tiers.json` replaces th
 | `name` | yes | What the viewer sees. Any title you like: "Travel", "Travel Channel". |
 | `tier` | yes | The id of a tier. |
 | `about` | no | One line under the name. |
+| `icon` | no | A Lucide icon name, such as `atom` or `heart-pulse` (lucide.dev/icons). It is drawn alone in the network's colour beside its name and on its show cards. Without one the network shows `tv`. |
+| `color` | no | The network's colour, for its icon and its show cards: `blue`, `orange`, `violet`, `teal`, `sky`, `indigo`, `red`, `pink`, `amber` or `fuchsia`. Without one a colour is picked from the id, so it stays the same. |
 | `language` | no | The spoken language, as a code: `en`, `zh`, `ja`. |
 | `subtitles` | no | A subtitle language: `en`, `zh-Hant`. It is recorded and not used yet. |
 | `reader` | no | `true` marks the network for the Chinese view. Its videos that have a transcript open in it. |

@@ -8,6 +8,7 @@ import type { Placement } from "@/lib/matcha/select";
 import type { ReaderVideo } from "@/lib/matcha/store";
 import { fromShow, networkHref, showHref } from "@/lib/matcha/views";
 
+import { NetworkIcon } from "./network-icon";
 import { ReaderControls, ReaderNow, ReaderProvider, ReaderTranscript } from "./reader";
 
 /** What a show gives the watch page: the query that keeps the viewer in it, what plays next and before, and what sits beside the player. */
@@ -37,7 +38,8 @@ function Info({ placed }: { placed: Placement }) {
               {show.title}
             </Link>
             {" on "}
-            <Link href={networkHref(network.network.id)} prefetch={false} className="hover:text-foreground hover:underline">
+            <Link href={networkHref(network.network.id)} prefetch={false} className="inline-flex items-center gap-1 align-bottom hover:text-foreground hover:underline">
+              <NetworkIcon network={network.network} size={14} />
               {network.network.name}
             </Link>
           </p>

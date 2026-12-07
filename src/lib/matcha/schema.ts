@@ -11,10 +11,13 @@ export const FILLS = ["hand", "ai", "both"] as const;
 export const ORDERS = ["ranked", "listed", "easiest"] as const;
 export const SOURCES = ["captions", "auto", "audio", "file"] as const;
 export const BANDS = ["Novice 1", "Novice 2", "A1", "A2", "B1", "B2", "C1", "C2"] as const;
+/** A network's colour, for its icon and its show cards. The shades for each theme are in globals.css. */
+export const NETWORK_COLORS = ["blue", "orange", "violet", "teal", "sky", "indigo", "red", "pink", "amber", "fuchsia"] as const;
 
 export type ShowKind = (typeof SHOW_KINDS)[number];
 export type Fill = (typeof FILLS)[number];
 export type Order = (typeof ORDERS)[number];
+export type NetworkColor = (typeof NETWORK_COLORS)[number];
 
 export type Tier = { id: string; name: string; about?: string };
 
@@ -31,6 +34,10 @@ export type Network = {
   name: string;
   tier: string;
   about?: string;
+  /** A Lucide icon name, such as "atom". Without one the network shows "tv". */
+  icon?: string;
+  /** One of NETWORK_COLORS. Without one the colour is picked from the id, so it stays put. */
+  color?: NetworkColor;
   language?: string;
   subtitles?: string;
   reader?: boolean;
@@ -142,10 +149,13 @@ function checkExcluded(raw: unknown, where: string, problems: string[]): void {
   });
 }
 
-const NETWORK_KEYS = ["id", "name", "tier", "about", "language", "subtitles", "reader", "fill", "brief", "position", "order", "select", "excluded"] as const;
+const NETWORK_KEYS = ["id", "name", "tier", "about", "icon", "color", "language", "subtitles", "reader", "fill", "brief", "position", "order", "select", "excluded"] as const;
 
-/** `fileId` is the file name without ".json": a network lives in the file named after its id. */
-export function checkNetwork(raw: unknown, where: string, context: { tiers: readonly string[]; fileId?: string }): string[] {
+/**
+ * `fileId` is the file name without ".json": a network lives in the file named after its id. `isIcon`
+ * says whether Lucide has an icon of that name. It is passed in so this file stays free of the icon set.
+ */
+export function checkNetwork(raw: unknown, where: string, context: { tiers: readonly string[]; fileId?: string; isIcon?: (name: string) => boolean }): string[] {
   if (!isObj(raw)) return [`${where}: must be an object`];
   const problems: string[] = [];
   if (!isId(raw.id)) problems.push(`${where}: "id" must be lower-case letters, digits and dashes`);
@@ -155,6 +165,11 @@ export function checkNetwork(raw: unknown, where: string, context: { tiers: read
   if (raw.kind !== undefined) problems.push(`${where}: "kind" is no longer used. A network always carries shows`);
   if (raw.fill !== undefined && !oneOf(raw.fill, FILLS)) problems.push(`${where}: "fill" must be one of ${FILLS.join(", ")}`);
   if (raw.order !== undefined && !oneOf(raw.order, ORDERS)) problems.push(`${where}: "order" must be one of ${ORDERS.join(", ")}`);
+  if (raw.color !== undefined && !oneOf(raw.color, NETWORK_COLORS)) problems.push(`${where}: "color" must be one of ${NETWORK_COLORS.join(", ")}`);
+  if (raw.icon !== undefined) {
+    if (!isId(raw.icon)) problems.push(`${where}: "icon" must be a Lucide icon name, such as "atom" or "heart-pulse"`);
+    else if (context.isIcon && !context.isIcon(raw.icon)) problems.push(`${where}: "icon" "${raw.icon}" is not a Lucide icon`);
+  }
   if (raw.reader !== undefined && typeof raw.reader !== "boolean") problems.push(`${where}: "reader" must be true or false`);
   if (raw.position !== undefined && typeof raw.position !== "number") problems.push(`${where}: "position" must be a number`);
   problems.push(...optionalStrings(raw, ["about", "language", "subtitles", "brief"], where));

@@ -11,7 +11,7 @@ import { Wordmark } from "@/components/logo";
 import { TierNav, type TierLink } from "@/components/matcha/tier-nav";
 import { activeHref } from "@/components/nav-active";
 import { SearchBox } from "@/components/search-box";
-import { iconButtonClass, pillOnClass } from "@/components/ui";
+import { iconButtonClass, primaryPillClass } from "@/components/ui";
 import { SHORTCUT_GROUPS } from "@/lib/shortcuts";
 
 type NavLink = { href: string; label: string; Icon: (props: { active?: boolean }) => React.ReactElement; match?: readonly string[] };
@@ -277,7 +277,7 @@ export function Shell({ children, tiers }: { children: React.ReactNode; tiers: T
             ))}
             <p className="mt-4 text-sm text-muted">Likes and Watch later are saved in this browser. Home sends their ids to this site to rank.</p>
             <div className="mt-6 flex justify-end">
-              <button type="button" className={pillOnClass} onClick={() => setHelp(false)}>Done</button>
+              <button type="button" className={primaryPillClass} onClick={() => setHelp(false)}>Done</button>
             </div>
           </div>
         </dialog>

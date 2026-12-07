@@ -205,7 +205,7 @@ export function ReaderNow() {
       {line ? (
         <>
           {line.speaker ? <p className="mb-1 text-xs font-medium text-muted">{line.speaker}</p> : null}
-          <p lang="zh-Hant" className="text-[26px] leading-[1.45] wrap-anywhere min-[801px]:text-[30px]" onClick={onClick}>
+          <p lang="zh-Hant" className="text-[26px] leading-[1.45] wrap-anywhere min-[801px]:text-[38px] min-[801px]:leading-[58px]" onClick={onClick}>
             <Parts line={line} words={reading.words} />
           </p>
           {line.tr && (zh.english || uncovered) ? <p className="mt-2 text-base leading-6 text-muted">{line.tr}</p> : null}
@@ -253,14 +253,14 @@ export function ReaderControls() {
         Pause each line
       </button>
       {divider}
-      <div role="group" aria-label="Speed" className="inline-flex h-9 shrink-0 items-center rounded-full bg-surface p-0.5">
+      <div role="group" aria-label="Speed" className="inline-flex h-8 shrink-0 items-center rounded-full bg-chip">
         {SPEEDS.map((value) => (
           <button
             key={value}
             type="button"
             aria-pressed={rate === value}
             aria-label={value === 1 ? "Normal speed" : `${value} speed`}
-            className={`press h-8 rounded-full px-3 text-sm font-medium tabular-nums ${rate === value ? "bg-chip-on text-chip-on-text" : "hover:bg-surface-hover"}`}
+            className={`press h-8 rounded-full px-3 text-[13px] font-medium tabular-nums ${rate === value ? "bg-chip-on text-chip-on-text" : "hover:bg-surface-hover"}`}
             onClick={() => player.rate(value)}
           >
             {value}×
@@ -277,7 +277,7 @@ export function ReaderControls() {
 
 const Row = memo(function Row({ line, index, on, english, words }: { line: Line; index: number; on: boolean; english: boolean; words: readonly WordInfo[] }) {
   return (
-    <li data-line={index} aria-current={on ? "true" : undefined} className={`flex cursor-pointer gap-3 px-4 py-2.5 ${on ? "bg-surface-hover" : "hover:bg-surface"}`}>
+    <li data-line={index} aria-current={on ? "true" : undefined} className={`flex cursor-pointer gap-3 px-4 py-2.5 ${on ? "bg-wash" : "hover:bg-surface"}`}>
       <button type="button" className={`mt-1 w-11 shrink-0 self-start text-left text-xs tabular-nums ${on ? "font-medium text-primary" : "text-muted hover:text-foreground"}`} aria-label={`Play from ${clock(line.start)}`}>
         {clock(line.start)}
       </button>
@@ -327,10 +327,10 @@ export function ReaderTranscript({ note }: { note: string }) {
   };
   const judged = verdict(cover.percent);
   return (
-    <section aria-labelledby="transcript-title" className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-line bg-background">
+    <section aria-labelledby="transcript-title" className="flex h-full min-h-0 flex-col overflow-hidden rounded-2xl border border-line bg-raised">
       <header className="shrink-0 border-b border-line px-4 py-3">
         <div className="flex items-baseline justify-between gap-3">
-          <h2 id="transcript-title" className="text-base font-medium">
+          <h2 id="transcript-title" className="text-base font-bold">
             Transcript
           </h2>
           {note ? <p className="min-w-0 truncate text-xs text-muted">{note}</p> : null}
@@ -349,7 +349,7 @@ export function ReaderTranscript({ note }: { note: string }) {
           ) : (
             <span className="inline-flex items-center gap-2" title={`${cover.known.toLocaleString("en-US")} of the ${cover.words.toLocaleString("en-US")} levelled words said are at or below your level. ${RANGE.low} to ${RANGE.high} percent is in range.`}>
               <span className="font-medium tabular-nums">{cover.percent}% known</span>
-              <span className="rounded-md bg-surface px-2 py-1 text-xs font-medium">{judged}</span>
+              <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${judged === "In your range" ? "bg-wash text-primary" : "bg-surface"}`}>{judged}</span>
             </span>
           )}
         </div>
@@ -432,7 +432,7 @@ function WordCard({ word, anchor, opener, onClose }: { word: WordInfo; anchor: A
       role="dialog"
       aria-label={`Word: ${word.text}`}
       data-word-card
-      className={`fixed z-(--z-scrim) rounded-2xl border border-line bg-background p-4 shadow-xl ${sheet ? "" : "w-[320px]"}`}
+      className={`fixed z-(--z-scrim) rounded-2xl border border-line bg-raised p-4 shadow-xl ${sheet ? "" : "w-[320px]"}`}
       style={spot}
     >
       <div className="flex items-start justify-between gap-3">

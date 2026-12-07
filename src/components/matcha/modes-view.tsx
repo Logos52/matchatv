@@ -4,14 +4,15 @@ import { pillClass, sectionTitleClass } from "@/components/ui";
 import { EmptyState, RelatedRow, VideoCard, WatchFrom } from "@/components/video-card";
 import type { Tier } from "@/lib/matcha/schema";
 import type { ResolvedNetwork, ResolvedShow } from "@/lib/matcha/select";
-import { fromShow, networkHref, showHref, viewHref } from "@/lib/matcha/views";
+import { fromShow, networkHref, viewHref } from "@/lib/matcha/views";
 import type { FeedCard } from "@/lib/types";
 
-import { Lineup, NetworkHead, SectionHead, networkAnchor, showFacts } from "./parts";
+import { NetworkIcon } from "./network-icon";
+import { Lineup, NetworkHead, NetworkLabel, OnNowDot, SectionHead, ShowTile, networkAnchor } from "./parts";
 
 type Group = { tier: Tier; networks: ResolvedNetwork[] };
-/** A video picked for the page, with what a link to it carries: the network and show it was picked from. */
-type Pick = { card: FeedCard; from: string };
+/** A video picked for the page, with the network it was picked from and what a link to it carries: that network and the show. */
+type Pick = { card: FeedCard; network: ResolvedNetwork; from: string };
 
 const listTitleClass = "mb-3 text-xs font-medium text-muted";
 
@@ -27,7 +28,7 @@ function sample(networks: ResolvedNetwork[], count: number, taken: Set<string>):
       const card = item.cards[depth];
       if (!card || taken.has(card.vid) || picked.length >= count) continue;
       taken.add(card.vid);
-      picked.push({ card, from: fromShow(item.network.id, item.showOf.get(card.vid)?.id ?? "") });
+      picked.push({ card, network: item, from: fromShow(item.network.id, item.showOf.get(card.vid)?.id ?? "") });
     }
   }
   return picked;
@@ -46,10 +47,19 @@ function topShows(networks: ResolvedNetwork[], count: number): { network: Resolv
   return out;
 }
 
-/** The first tier gets the most room: one featured video, what is next, and some of its shows. */
+/** A video as a row, with its network's icon and name on a line above the title. */
+function PickRow({ pick }: { pick: Pick }) {
+  return (
+    <WatchFrom query={pick.from}>
+      <RelatedRow item={pick.card} kicker={<NetworkLabel network={pick.network.network} />} />
+    </WatchFrom>
+  );
+}
+
+/** The first tier gets the most room: one featured video, what is up next, and three of its shows. */
 function Lead({ group, picks }: { group: Group; picks: Pick[] }) {
   const [featured, ...next] = picks;
-  const shows = topShows(group.networks, 5);
+  const shows = topShows(group.networks, 3);
   return (
     <section className="pb-10">
       <SectionHead title={group.tier.name} about={group.tier.about} href={viewHref("networks", { tier: group.tier.id })} hrefLabel={`All of ${group.tier.name}`} />
@@ -57,20 +67,30 @@ function Lead({ group, picks }: { group: Group; picks: Pick[] }) {
         <div className="min-w-0">
           {featured ? (
             <WatchFrom query={featured.from}>
-              <VideoCard item={featured.card} priority />
+              <VideoCard
+                item={featured.card}
+                priority
+                kicker={
+                  <>
+                    <span className="inline-flex items-center gap-1.5 text-primary">
+                      <OnNowDot />
+                      On now
+                    </span>
+                    <NetworkLabel network={featured.network.network} />
+                  </>
+                }
+              />
             </WatchFrom>
           ) : null}
         </div>
         <div className="grid min-w-0 content-start gap-8 min-[620px]:grid-cols-2 min-[1000px]:grid-cols-1">
           {next.length ? (
             <div className="min-w-0">
-              <h3 className={listTitleClass}>Next up</h3>
+              <h3 className={listTitleClass}>Up next</h3>
               <ul className="flex flex-col gap-3">
                 {next.map((pick) => (
                   <li key={pick.card.vid}>
-                    <WatchFrom query={pick.from}>
-                      <RelatedRow item={pick.card} />
-                    </WatchFrom>
+                    <PickRow pick={pick} />
                   </li>
                 ))}
               </ul>
@@ -79,21 +99,9 @@ function Lead({ group, picks }: { group: Group; picks: Pick[] }) {
           {shows.length ? (
             <div className="min-w-0">
               <h3 className={listTitleClass}>Shows</h3>
-              <ul>
+              <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(150px,100%),1fr))] gap-3">
                 {shows.map(({ network, show }) => (
-                  <li key={`${network.network.id}/${show.id}`}>
-                    <Link
-                      href={show.playlist ? `/p/${show.id}` : showHref(network.network.id, show.id)}
-                      prefetch={false}
-                      className="press flex min-h-11 items-center justify-between gap-4 border-t border-line py-2 text-sm"
-                    >
-                      <span className="min-w-0 truncate">
-                        <span className="font-medium">{show.title}</span>
-                        <span className="text-muted">{` on ${network.network.name}`}</span>
-                      </span>
-                      <span className="shrink-0 text-muted">{showFacts(show)}</span>
-                    </Link>
-                  </li>
+                  <ShowTile key={`${network.network.id}/${show.id}`} show={show} network={network.network} className="min-w-0" />
                 ))}
               </ul>
             </div>
@@ -111,15 +119,14 @@ function Column({ group, picks }: { group: Group; picks: Pick[] }) {
       <ul className="flex flex-col gap-3">
         {picks.map((pick) => (
           <li key={pick.card.vid}>
-            <WatchFrom query={pick.from}>
-              <RelatedRow item={pick.card} />
-            </WatchFrom>
+            <PickRow pick={pick} />
           </li>
         ))}
       </ul>
       <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm">
         {group.networks.map(({ network }) => (
-          <Link key={network.id} href={networkHref(network.id)} prefetch={false} className="text-muted hover:text-foreground">
+          <Link key={network.id} href={networkHref(network.id)} prefetch={false} className="inline-flex items-center gap-1.5 text-muted hover:text-foreground">
+            <NetworkIcon network={network} size={16} />
             {network.name}
           </Link>
         ))}
@@ -135,6 +142,7 @@ function Strip({ group }: { group: Group }) {
       <h2 className={`${sectionTitleClass} mr-2`}>{group.tier.name}</h2>
       {group.networks.map(({ network }) => (
         <Link key={network.id} href={networkHref(network.id)} prefetch={false} className={pillClass}>
+          <NetworkIcon network={network} size={16} />
           {network.name}
         </Link>
       ))}

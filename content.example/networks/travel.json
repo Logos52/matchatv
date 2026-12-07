@@ -3,6 +3,8 @@
   "name": "Travel",
   "tier": "lifestyle",
   "about": "People who go places and show how",
+  "icon": "plane",
+  "color": "sky",
   "language": "en",
   "fill": "both",
   "brief": "Creators who travel slowly and explain how they do it. No hotel adverts.",

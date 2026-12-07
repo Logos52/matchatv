@@ -3,6 +3,8 @@
   "name": "Music",
   "tier": "background",
   "about": "Performances and how music is made",
+  "icon": "music",
+  "color": "blue",
   "language": "en",
   "position": 1,
   "select": [

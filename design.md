@@ -1,31 +1,37 @@
 ---
 name: Matcha TV
-source: HTube shell (YouTube Modern layout), neutral colours in the manner of Apple apps
+source: HTube shell (YouTube Modern layout), neutral greys and one green accent
 colors:
-  primary: "#2997FF"
-  primary-light: "#0066CC"
+  primary: "#53C556"
+  primary-light: "#006C10"
   on-primary: "#000000"
   on-primary-light: "#FFFFFF"
-  background: "#000000"
+  background: "#191919"
   background-light: "#FFFFFF"
-  surface: "#1D1D1F"
-  surface-light: "#F5F5F7"
-  surface-hover: "#2C2C2E"
-  surface-hover-light: "#E8E8ED"
-  text: "#F5F5F7"
-  text-light: "#1D1D1F"
-  text-muted: "#A1A1A6"
-  text-muted-light: "#6E6E73"
-  line: "#424245"
-  line-light: "#D2D2D7"
-  chip: "#1D1D1F"
-  chip-light: "#F5F5F7"
-  chip-on: "#2997FF"
-  chip-on-light: "#0071E3"
-  chip-on-text: "#000000"
+  surface: "#252525"
+  surface-light: "#F3F3F3"
+  surface-hover: "#303030"
+  surface-hover-light: "#E9E9E9"
+  text: "#EFEFEF"
+  text-light: "#1A1A1A"
+  text-muted: "#9C9C9C"
+  text-muted-light: "#666666"
+  line: "#303030"
+  line-light: "#E7E7E7"
+  chip: "#252525"
+  chip-light: "#F3F3F3"
+  chip-on: "#10A122"
+  chip-on-light: "#10A122"
+  chip-on-text: "#FFFFFF"
   chip-on-text-light: "#FFFFFF"
-  focus: "#2997FF"
-  focus-light: "#0071E3"
+  focus: "#10A122"
+  focus-light: "#10A122"
+  brand: "#10A122"
+  brand-light: "#10A122"
+  wash: "#18291A"
+  wash-light: "#DEF2E0"
+  raised: "#1F1F1F"
+  raised-light: "#FFFFFF"
 typography:
   fontFamily: "-apple-system, BlinkMacSystemFont, SF Pro Text, Helvetica Neue, PingFang TC, Noto Sans TC, Microsoft JhengHei, Arial, sans-serif"
   baseSize: "14px"
@@ -35,8 +41,9 @@ typography:
   sectionTitleSize: "18px"
   pageTitleSize: "20px"
   titleWeight: "500"
+  nameWeight: "700"
   titleLines: 2
-  wordmarkSize: "19px"
+  wordmarkSize: "21px"
 avatars:
   xs: "24px"
   sm: "32px"
@@ -50,7 +57,8 @@ rounded:
   button: "18px"
   search: "40px"
   iconButton: "9999px"
-  logo: "8px"
+  logo: "circle"
+  showCard: "8px"
 layout:
   topbarHeight: "56px"
   sidebarWidth: "240px"
@@ -63,11 +71,11 @@ layout:
 
 # Matcha TV design system
 
-YouTube's density and chrome in neutral greys with one blue accent, in the manner of Apple's own apps. Light is the default. Dark is a setting and uses the same geometry. The font is the device's own interface font (San Francisco on Apple devices, PingFang for Chinese), so no font files load. The values above with a `-light` ending are the light theme, the others the dark theme. Every screen reads them through the CSS variables in `src/app/globals.css`. Do not invent a second palette in a component.
+A simple, standard design: YouTube's density and chrome in neutral greys with one green accent. There is no theme: "Matcha TV" is only a name. Light is the default. Dark is a setting and uses the same geometry. The font is the device's own interface font (San Francisco on Apple devices, PingFang for Chinese), so no font files load. The values above with a `-light` ending are the light theme, the others the dark theme. Every screen reads them through the CSS variables in `src/app/globals.css`. Do not invent a second palette in a component. `primary` is green text and links. `brand` is the logo circle, the "On now" dot and the main button. `wash` is the current transcript line and the "In your range" chip. `raised` is the word card and the transcript panel. The network colours below are the only other colours.
 
 ## Logo
 
-The mark is a rounded square with an 8/32 corner radius in the text colour, holding a play triangle in the background colour, so it follows the theme. It is drawn on a 32 unit grid; `src/components/logo.tsx` and `src/app/icon.svg` share that geometry and change together. The wordmark is the 24px mark, a 6px gap, then "Matcha TV" semibold at 19px with -0.015em tracking. In the top bar under 400px only the mark shows. The accessible name is "Matcha TV, home". favicon.ico (16/32/48), the 180px apple-icon and the icons in `public/icons` are the same mark in #1D1D1F and white; the apple-icon and the maskable icon have square corners because the system masks them. The product is not affiliated with YouTube, Google, Hacker News, Y Combinator or Netflix. Scrollbars are thin and use the hover surface color; horizontal rows (chips, shelves) hide theirs.
+The mark is a 13px circle in `brand`. It holds the place of an icon that is still to come. The wordmark is the circle, an 8px gap, then "Matcha TV" bold at 21px. In the top bar under 400px only the circle shows. The accessible name is "Matcha TV, home". Until the icon comes, favicon.ico, `src/app/icon.svg`, the 180px apple-icon, the icons in `public/icons` and the share image keep the earlier play-square mark. The product is not affiliated with YouTube, Google, Hacker News, Y Combinator or Netflix. Scrollbars are thin and use the hover surface color; horizontal rows (chips, shelves) hide theirs.
 
 ## Chrome
 
@@ -92,17 +100,37 @@ The mark is a rounded square with an 8/32 corner radius in the text colour, hold
 - A sticky bar under the top bar holds the view chips, and on phones the tier links above them.
 - Modes, Networks and Custom are built from the networks. `?tier=<id>` narrows them to one tier and is kept when moving between them.
 - Feed, Trending, Topics, Playlists and Subscriptions show the public library. They were pages of their own in HTube (Browse, Trending, Categories, Playlists, Subscriptions) and their old addresses redirect. A tier does not narrow them: a tier link there opens the start view narrowed to that tier.
-- Modes sorts by tier: the first tier leads with one large video, what is next and some of its shows; the middle tiers sit side by side with their networks named under them; the last tier is a strip of network pills. A video shows once on the page.
-- Networks is a programme guide: every network is a row of its shows, with the networks listed by tier on the left from 1000px.
+- Modes sorts by tier: the first tier leads with one large video marked "On now" with its network's icon and name, then "Up next" and three of its shows as show cards; the middle tiers sit side by side with their networks named under them; the last tier is a strip of network pills. A video row carries its network's icon and name on a line above the title. A video shows once on the page.
+- Networks is a programme guide: every network is a row of its show cards and then one video tile, its thumbnail captioned "Up next on" and the network's name. The networks are listed by tier, each with its icon, on the left from 1000px.
 - Feed is the ranked, endless feed. Picking a filter chip turns it into a plain listing with that filter; "All" goes back.
 - Custom ("Build a view") lets the viewer pick what to group by (tier, network, show, type, language) and how to lay it out. The choices are links, so the URL is the state.
 - Networks, shows, tiers and the videos in them come from files. `docs/content.md` describes them.
 
 ## Networks and shows
 
-- A network's page is `/n/<network>`: its lineup of shows as tiles, then every video on it, 48 at a time. In that list the shows take turns, so no one show fills the front.
+- A network's page is `/n/<network>`: the icon at 30px and the name in bold at 36px, "On now" on the right, the about line and the facts, then its lineup of show cards, then every video on it, 48 at a time. In that list the shows take turns, so no one show fills the front.
 - A show's page is `/n/<network>/<show>`: a letter avatar, the title, how much is in it and the network it is on. A creator's videos are a grid, 48 at a time. A series is laid out season by season. When the library knows the creator, the page has Subscribe and a link to everything by them.
-- A show tile is a 16:9 picture from the show's first video, the title on up to two lines, then the count: videos for a creator, episodes and seasons for a series.
+- A network heading (Networks view, a home narrowed to one tier) is the icon at 22px and the name in bold at 24px, with "On now" on the right: a 7px `brand` dot, then "On now: " and the show that plays first, in `primary`. "On now" is a label for what plays first. It is not a schedule.
+- A show card is 16:9 with an 8px radius and 10px padding, filled with the network's card colour. The network's icon sits top left at 16px and the show's name bottom left in bold at 19px on up to two lines, both in the card's text colour. Under the card is only the count: videos for a creator, episodes and seasons for a series. A show card has no thumbnail.
+
+## Network icons and colours
+
+Each network has an icon and a colour, set in its file (`icon`, `color`; see `docs/content.md`). The icon is a Lucide icon, drawn alone in the network's colour with nothing behind it. A network without an icon shows `tv`. A network without a colour gets one picked from its id, so it stays the same.
+
+| Name | Light: icon and card | Dark: card | Dark: icon | Text on a card |
+|---|---|---|---|---|
+| blue | #406EB9 | #507FCB | #6798E6 | white |
+| orange | #C56D3D | #C56D3D | #DA8050 | white |
+| violet | #6F55B8 | #876ED3 | #9E87EF | white |
+| teal | #44988C | #44988C | #51A598 | white |
+| sky | #3D8AB7 | #3D8AB7 | #529FCD | white |
+| indigo | #5359B3 | #6E77D3 | #858FEE | white |
+| red | #B84B47 | #CB5C56 | #E7756E | white |
+| pink | #B84F7E | #C55B89 | #E173A2 | white |
+| amber | #C78E46 | #C78E46 | #C78E46 | #111111 |
+| fuchsia | #AB51B9 | #B55AC3 | #CF73DE | white |
+
+Icons are thin lines, so on the dark page they are brighter: every dark icon stands out from the page by about 6 to 1. Cards stay close to the light ones so white names stay readable; the six deeper colours are lifted a little in dark so no card sinks into the page. Do not darken, mute or re-tint these. The CSS is the `[data-net]` block in `globals.css`.
 - A creator's own page is `/creator/<slug>` (HTube's channel page; `/channel/<slug>` redirects). It lists everything the library has by them, whatever the topic.
 
 ## Playing on
@@ -115,13 +143,14 @@ The mark is a rounded square with an 8/32 corner radius in the text colour, hold
 
 The watch page for a Mandarin video that has a transcript, on a network marked for it. It is for listening and saying lines back, so the line being spoken is the centre of the page.
 
-- Under the player: the line being spoken, large, in Traditional. Each word that has something to say is a button.
+- Under the player: the line being spoken, in Traditional, at 38px on a 58px line from 801px (26px on phones). Each word that has something to say is a button.
 - English under the line is the viewer's choice. On, it shows under every line. Off, one Translate button under the line being spoken shows that line's English, and the next line covers it again.
 - Beside the player: the whole transcript, as tall as the player block and scrolling inside itself. It follows the video and never moves the page. It stops following for a few seconds after the viewer scrolls it. A tap on a line plays from it.
 - A word opens a card by the word: the word, pinyin and zhuyin (the viewer picks which leads), its meaning, its level, and a link to its full entry in the Tsumugu dictionary when it has one. On a phone the card is a sheet at the bottom. The video waits while a card is open, unless the viewer turns that off.
 - The controls, in the order they are used: Back, Again, Next (a line each), Loop, Pause each line, the speeds 0.5, 0.75 and 1, and English. Keys: a, s, d, r, t.
-- The viewer's level sits above the transcript with the share of the video's words at or below it. 80 to 95 percent is "In your range", under that "Above your range", over it "Easy for you". Words above the level get a dotted underline in the accent colour: a shape, so it does not rest on colour alone.
-- The line on show has the `surface-hover` background and its time in the accent colour. A row under the pointer has the `surface` background.
+- The viewer's level sits above the transcript with the share of the video's words at or below it. 80 to 95 percent is "In your range", under that "Above your range", over it "Easy for you". Words above the level get a dotted 2px underline in `brand`: a shape, so it does not rest on colour alone. The word whose card is open sits on `raised` with a 2px `brand` ring. "In your range" sits on `wash` in `primary`.
+- The line on show has the `wash` background and its time in `primary`. A row under the pointer has the `surface` background. The transcript panel and the word card are `raised`.
+- The chosen speed and the switches that are on (Loop, Pause each line, English) take `chip-on`.
 - A word and the punctuation after it never part at a line's end.
 - On a phone the order is player, line, controls, transcript, then the title: the transcript is what the page is for.
 - No waveform. YouTube gives a page the video's time and takes commands. It does not give its sound.
@@ -136,13 +165,13 @@ The watch page for a Mandarin video that has a transcript, on a network marked f
 
 ## Page headers
 
-One `PageHeader` for every page that has a title. The title is 20px bold with slightly tight tracking and balanced wrapping. On desktop, actions sit on the title row, vertically centred on it, at one fixed width (`headerActionClass`). The description is one short line under the title (about 30 to 45 characters) and spans the row. On phones, actions go full width under the description. Counts belong in chips, not in the description.
+One `PageHeader` for every page that has a title, except a network's page, which has the network heading described above. The title is 20px bold with slightly tight tracking and balanced wrapping. On desktop, actions sit on the title row, vertically centred on it, at one fixed width (`headerActionClass`). The description is one short line under the title (about 30 to 45 characters) and spans the row. On phones, actions go full width under the description. Counts belong in chips, not in the description.
 
 ## Controls
 
-- Chips are 32px tall with an 8px radius; the selected chip takes the accent fill (`chip-on`). Pills are 36px and icon buttons 40px, both fully round. One trailing action width where a page header has an action, so sibling pages do not jump.
+- Chips and pills are 32px tall with 13px text, fully round, on `chip`; the chosen one takes `chip-on`. The main button in a panel is a pill in `brand`. Icon buttons are 40px. One trailing action width where a page header has an action, so sibling pages do not jump.
 - Icon buttons are circular.
-- Focus is a 2px `focus` outline, offset 2px (`#0071E3` in light, `#2997FF` in dark; 3px under `prefers-contrast: more`). Every clickable card is a real link or button.
+- Focus is a 2px `focus` outline, offset 2px (`#10A122`; 3px under `prefers-contrast: more`). Every clickable card is a real link or button.
 - Touch targets are at least 40px. Chips and pills keep their visual size and grow their hit area with the `hit` utility.
 - Counts and ranges use tabular numerals.
 - Filters are links. The URL is the state.
@@ -151,11 +180,12 @@ One `PageHeader` for every page that has a title. The title is 20px bold with sl
 
 One scale, defined as class strings in `src/components/ui.ts`. Do not set sizes ad hoc.
 
+- Names are bold (700): "Matcha TV", tier headings, network names, show names on cards, and section headings such as "Shows", "All videos" and "Transcript". Video titles stay at 500.
 - Page title 20px bold (`PageHeader`). Identity title (creator, show, profile, You) 24px on phones, 36px from 801px.
 - Section title 18px bold (`sectionTitleClass`). Sub-section 16px medium.
 - Video titles, weight 500, two lines: card 15px, list row 14px on phones and 16px from 801px, related row 14px.
 - Body and muted lines 14px. Counts use tabular numerals.
-- Buttons: chip 32px tall, 8px radius, single-select; pill 36px; icon button 40px circle. Ghost pill for quiet actions ("View all"), inverted pill for the one primary action in a panel.
+- Buttons: chip and pill 32px tall, 13px text, fully round; icon button 40px circle. Ghost pill for quiet actions ("View all"), the `brand` pill for the one main action in a panel.
 
 ## Shared components
 

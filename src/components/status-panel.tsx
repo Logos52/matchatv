@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-import { pillOnClass } from "@/components/ui";
+import { primaryPillClass } from "@/components/ui";
 
 type Action = { label: string; href?: string; onClick?: () => void };
 
@@ -12,11 +12,11 @@ export function StatusPanel({ title, body, action }: { title: string; body?: str
       {body ? <p className="mt-1 text-sm text-muted">{body}</p> : null}
       {action ? (
         action.href ? (
-          <Link href={action.href} className={`${pillOnClass} mt-4`}>
+          <Link href={action.href} className={`${primaryPillClass} mt-4`}>
             {action.label}
           </Link>
         ) : (
-          <button type="button" onClick={action.onClick} className={`${pillOnClass} mt-4`}>
+          <button type="button" onClick={action.onClick} className={`${primaryPillClass} mt-4`}>
             {action.label}
           </button>
         )

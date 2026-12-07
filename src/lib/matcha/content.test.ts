@@ -8,7 +8,9 @@ import type { Card, Playlist } from "@/lib/types";
 import { PUBLIC_DIR, PUBLIC_LIBRARIES, checkTranscripts, diskLibrary, loadContent, loadDictionary, loadLevels, loadTranscript, toTraditional, transcriptIds } from "./content-fs";
 import { readingOf, textOf } from "./reader";
 import { convertContent } from "./convert";
-import { checkNetwork, checkShow, checkTiers, checkTranscript, seconds, type Network, type Show, type Tier } from "./schema";
+import { isLucideIcon } from "./icons";
+import { networkColor, networkIconName } from "./look";
+import { NETWORK_COLORS, checkNetwork, checkShow, checkTiers, checkTranscript, seconds, type Network, type Show, type Tier } from "./schema";
 import { SHOW_MINIMUM, findVideo, matches, resolveNetwork, slugOf, stubCard, type Library } from "./select";
 
 const EXAMPLE = path.join(process.cwd(), "content.example");
@@ -41,6 +43,36 @@ describe("content checks", () => {
     const problems = checkNetwork({ id: "Science", name: "", tier: "nope", order: "random", colour: "red" }, "x.json", { tiers: TIERS });
     expect(problems.length).toBe(5);
     expect(problems.join("\n")).toContain('unknown field "colour"');
+  });
+
+  test("a network may name its icon and colour", () => {
+    const network = { id: "science", name: "Science", tier: "learn", icon: "atom", color: "blue" };
+    expect(checkNetwork(network, "science.json", { tiers: TIERS, isIcon: isLucideIcon })).toEqual([]);
+  });
+
+  test("an unknown icon or colour is a problem", () => {
+    const problems = checkNetwork({ id: "science", name: "Science", tier: "learn", icon: "no-such-icon", color: "green" }, "x.json", { tiers: TIERS, isIcon: isLucideIcon });
+    expect(problems).toEqual([`x.json: "color" must be one of ${NETWORK_COLORS.join(", ")}`, 'x.json: "icon" "no-such-icon" is not a Lucide icon']);
+    expect(checkNetwork({ id: "science", name: "Science", tier: "learn", icon: "Atom" }, "x.json", { tiers: TIERS })).toEqual([
+      'x.json: "icon" must be a Lucide icon name, such as "atom" or "heart-pulse"',
+    ]);
+  });
+
+  test("without an icon or colour a network gets tv and a colour from its id that stays put", () => {
+    const bare = { id: "grok-bot" };
+    expect(networkIconName(bare)).toBe("tv");
+    expect(NETWORK_COLORS).toContain(networkColor(bare));
+    expect(networkColor(bare)).toBe(networkColor({ id: "grok-bot" }));
+    expect(networkColor({ id: "grok-bot", color: "pink" })).toBe("pink");
+    expect(new Set(["a", "b", "c", "d", "e", "f", "g", "h"].map((id) => networkColor({ id }))).size).toBeGreaterThan(1);
+  });
+
+  test("every starter network's icon is a Lucide icon", () => {
+    const loaded = loadContent(PUBLIC_DIR, null);
+    expect(loaded.problems).toEqual([]);
+    for (const network of loaded.networks) expect(isLucideIcon(networkIconName(network))).toBe(true);
+    expect(isLucideIcon("music")).toBe(true);
+    expect(isLucideIcon("icon")).toBe(false);
   });
 
   test("the id must match the file name", () => {

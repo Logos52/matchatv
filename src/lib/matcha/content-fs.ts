@@ -10,6 +10,7 @@ import { Converter } from "opencc-js/cn2t";
 
 import type { Card, Category, Playlist } from "@/lib/types";
 
+import { isLucideIcon } from "./icons";
 import { converted, isSimplified, type DictEntry } from "./reader";
 import { checkNetwork, checkShow, checkTiers, checkTranscript, isVid, type Network, type Show, type Tier, type Transcript } from "./schema";
 import type { Library } from "./select";
@@ -101,7 +102,7 @@ export function loadContent(publicDir: string, privateContent: string | null, pu
     for (const file of jsonFiles(path.join(dir, "networks"))) {
       const raw = readJson(file, problems);
       if (raw === undefined) continue;
-      const found = checkNetwork(raw, rel(file), { tiers: tierIds, fileId: stem(file) });
+      const found = checkNetwork(raw, rel(file), { tiers: tierIds, fileId: stem(file), isIcon: isLucideIcon });
       problems.push(...found);
       if (found.length) continue;
       const network = raw as Network;

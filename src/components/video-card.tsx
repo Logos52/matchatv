@@ -84,7 +84,10 @@ function AccountLine({ item, className }: { item: FeedCard; className: string })
   );
 }
 
-export function VideoCard({ item, priority = false }: { item: FeedCard; priority?: boolean }) {
+/** A short line above a title, such as the network a video is on. Server parts render it and pass it in. */
+const kickerClass = "mb-1 flex min-w-0 flex-wrap items-center gap-x-3.5 gap-y-1 text-[13px] leading-5";
+
+export function VideoCard({ item, priority = false, kicker }: { item: FeedCard; priority?: boolean; kicker?: React.ReactNode }) {
   const library = useLibrary();
   const href = useWatchHref(item.vid);
   const [justHid, setJustHid] = useState(false);
@@ -95,6 +98,7 @@ export function VideoCard({ item, priority = false }: { item: FeedCard; priority
     <article className="group/card relative -m-2 min-w-0 rounded-2xl p-2 pb-3 hover:bg-surface/60">
       <Thumb item={item} priority={priority} />
       <div className="relative mt-3 min-w-0 pr-7">
+        {kicker ? <div className={kickerClass}>{kicker}</div> : null}
         <Link href={href} prefetch={false} className="block rounded-md">
           <h2 className={titleClass}>{item.title}</h2>
         </Link>
@@ -332,7 +336,7 @@ export function LaterButton({ saved, onToggle, className = "" }: { saved: boolea
   );
 }
 
-export function RelatedRow({ item }: { item: FeedCard }) {
+export function RelatedRow({ item, kicker }: { item: FeedCard; kicker?: React.ReactNode }) {
   const href = useWatchHref(item.vid);
   return (
     <article className="group/card relative flex min-w-0 gap-2">
@@ -340,6 +344,7 @@ export function RelatedRow({ item }: { item: FeedCard }) {
         <Thumb item={item} className="rounded-lg" />
       </div>
       <div className="min-w-0 flex-1 pr-7">
+        {kicker ? <div className={kickerClass}>{kicker}</div> : null}
         <Link href={href} prefetch={false} className="block rounded-md">
           <h2 className={relatedTitleClass}>{item.title}</h2>
         </Link>

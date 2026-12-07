@@ -1,6 +1,7 @@
 import type { Tier } from "@/lib/matcha/schema";
 import type { ResolvedNetwork } from "@/lib/matcha/select";
 
+import { NetworkIcon } from "./network-icon";
 import { Lineup, NetworkHead, networkAnchor } from "./parts";
 
 /** Every network as a row of its shows, like a programme guide, with the networks listed by tier on the left to jump between them. */
@@ -14,8 +15,9 @@ export function NetworksView({ tiers, networks }: { tiers: Tier[]; networks: Res
             {networks
               .filter((item) => item.tier.id === tier.id)
               .map(({ network }) => (
-                <a key={network.id} href={`#${networkAnchor(network)}`} className="block truncate rounded-md py-1.5 text-sm hover:text-primary">
-                  {network.name}
+                <a key={network.id} href={`#${networkAnchor(network)}`} className="flex items-center gap-2.5 rounded-md py-1.5 text-sm hover:text-primary">
+                  <NetworkIcon network={network} />
+                  <span className="min-w-0 truncate">{network.name}</span>
                 </a>
               ))}
           </div>

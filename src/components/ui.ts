@@ -1,14 +1,15 @@
 // Shared class strings. `press` and `hit` are utilities defined in globals.css.
 
+// Chips and pills are 32px tall with 13px text, on `chip`. The chosen one is on `chip-on`.
 export const chipClass =
-  "press hit inline-flex h-8 shrink-0 items-center rounded-lg bg-surface px-3 text-sm font-medium hover:bg-surface-hover";
+  "press hit inline-flex h-8 shrink-0 items-center rounded-full bg-chip px-3 text-[13px] font-medium hover:bg-surface-hover";
 export const chipOnClass =
-  "press hit inline-flex h-8 shrink-0 items-center rounded-lg bg-chip-on px-3 text-sm font-medium text-chip-on-text";
+  "press hit inline-flex h-8 shrink-0 items-center rounded-full bg-chip-on px-3 text-[13px] font-medium text-chip-on-text";
 export const pillClass =
-  "press hit inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-surface px-4 text-sm font-medium hover:bg-surface-hover";
-/** Inverted pill for the one primary action in a dialog or panel. */
+  "press hit inline-flex h-8 shrink-0 items-center justify-center gap-2 rounded-full bg-chip px-3 text-[13px] font-medium hover:bg-surface-hover";
+/** A pill that is switched on or chosen. */
 export const pillOnClass =
-  "press hit inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-chip-on px-4 text-sm font-medium text-chip-on-text";
+  "press hit inline-flex h-8 shrink-0 items-center justify-center gap-2 rounded-full bg-chip-on px-3 text-[13px] font-medium text-chip-on-text";
 export const iconButtonClass =
   "press grid size-10 shrink-0 place-items-center rounded-full hover:bg-surface";
 export const panelClass = "rounded-2xl bg-surface";
@@ -28,14 +29,15 @@ export const mutedTextClass = "text-sm text-muted";
 /** Counts and ranges: digits that do not jitter. */
 export const countClass = "tabular-nums";
 
-/** Primary high-contrast pill: the one main action in a panel. */
-export const primaryPillClass = pillOnClass;
+/** The main button: the one main action in a panel, in the brand green. */
+export const primaryPillClass =
+  "press hit inline-flex h-8 shrink-0 items-center justify-center gap-2 rounded-full bg-brand px-3 text-[13px] font-medium text-chip-on-text";
 /** Quiet pill for secondary text actions ("View all", "Clear"): no resting background. */
 export const ghostPillClass =
-  "press hit inline-flex h-9 shrink-0 items-center justify-center gap-1 rounded-full px-3 text-sm font-medium hover:bg-surface-hover";
+  "press hit inline-flex h-8 shrink-0 items-center justify-center gap-1 rounded-full px-3 text-[13px] font-medium hover:bg-surface-hover";
 /** Pill for use on a `bg-surface` panel, where the default pill would vanish. */
 export const pillBgClass =
-  "press hit inline-flex h-9 shrink-0 items-center justify-center gap-2 rounded-full bg-background px-4 text-sm font-medium hover:bg-surface-hover";
+  "press hit inline-flex h-8 shrink-0 items-center justify-center gap-2 rounded-full bg-background px-3 text-[13px] font-medium hover:bg-surface-hover";
 /** Static count chip (not a link). Counts go here, never in a page description. */
 export const countChipClass = "inline-flex h-8 shrink-0 items-center justify-center rounded-lg bg-surface px-3 text-sm font-medium tabular-nums";
 

@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+New look
+- Neutral greys with one green accent, in light and dark. No theme.
+- Every network has an icon (a Lucide icon) and a colour from ten, set by `icon` and `color` in its file. Without them a network shows `tv` and a colour picked from its id.
+- Show cards are filled with the network's colour, with its icon and the show's name on them, in place of a thumbnail.
+- Network headings show the icon, the name in bold and "On now" with the show that plays first. The Networks view ends each network's shelf with the video up next.
+- The home lead marks its video "On now" with its network, "Next up" is "Up next", and its shows are three show cards. Video rows on the home carry their network's icon and name.
+- The logo is a green circle and "Matcha TV" in bold. Chips and pills are 32px with 13px text. Names are bold.
+- The Chinese view: the line being read is 38px on desktop, the current transcript line is on a green wash, and the open word has a green ring.
+
 Matcha TV, first build
 - Renamed to Matcha TV with a neutral play mark, a light default theme, neutral greys with one blue accent, and the device's system font.
 - Networks and shows. A network is one topic and carries shows, the way a TV channel did. A show is usually one creator, or a series with episodes in order. Five tiers and seven starter networks in `data/matcha`: Mandarin language and studies, Japanese anime officially on YouTube, Grok Bot, Explainers, Minimalism, Podcasts and Music. Music takes its shows from the HackerTube library, one show per creator with three or more videos on the network, and one show named Specials for the rest. Grok Bot and Explainers list shows in files. The other four start with an empty pick list. Each network has a page at `/n/<network>` and each show at `/n/<network>/<show>`.
