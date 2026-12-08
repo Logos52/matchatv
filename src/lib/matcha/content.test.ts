@@ -10,7 +10,8 @@ import { readingOf, textOf } from "./reader";
 import { convertContent } from "./convert";
 import { isLucideIcon } from "./icons";
 import { networkColor, networkIconName } from "./look";
-import { NETWORK_COLORS, checkNetwork, checkShow, checkTiers, checkTranscript, seconds, type Network, type Show, type Tier } from "./schema";
+import { keepOutOf, readKeepOut, unknownKeptOut } from "./keep-out";
+import { NETWORK_COLORS, checkKeepOut, checkNetwork, checkShow, checkTiers, checkTranscript, seconds, type Network, type Show, type Tier } from "./schema";
 import { SHOW_MINIMUM, findVideo, matches, resolveNetwork, slugOf, stubCard, type Library } from "./select";
 
 const EXAMPLE = path.join(process.cwd(), "content.example");
@@ -34,6 +35,18 @@ function library(cards: Card[], playlists: Playlist[] = []): Library {
 const vids = (cards: readonly { vid: string }[]) => cards.map((item) => item.vid);
 
 describe("content checks", () => {
+  test("a keep-out list names each creator once, with a name and a reason", () => {
+    expect(checkKeepOut({ creators: [{ slug: "cnn", name: "CNN", youtube: "@CNN", why: "Mainstream media" }] }, "keep-out.json")).toEqual([]);
+    expect(checkKeepOut({ creators: [{ slug: "cnn", name: "CNN", why: "x" }, { slug: "cnn", name: "", youtube: "CNN", reason: "x" }] }, "keep-out.json")).toEqual([
+      'keep-out.json: creator 2: "cnn" is listed twice',
+      'keep-out.json: creator 2: "name" is missing',
+      'keep-out.json: creator 2: "why" is missing',
+      'keep-out.json: creator 2: "youtube" must be a handle, such as "@name"',
+      'keep-out.json: creator 2: unknown field "reason"',
+    ]);
+    expect(checkKeepOut([], "keep-out.json")).toEqual(['keep-out.json: needs a "creators" list']);
+  });
+
   test("a well-formed network has no problems", () => {
     const network = { id: "science", name: "Science", tier: "learn", select: [{ library: "hackertube", area: ["physics-space"] }], excluded: [{ vid: "AAAAAAAAAAA" }] };
     expect(checkNetwork(network, "science.json", { tiers: TIERS, fileId: "science" })).toEqual([]);
@@ -251,6 +264,33 @@ describe("networks and their shows", () => {
     expect(findVideo(all, "NOWHERE0000")).toBeUndefined();
   });
 
+  test("a creator on the keep-out list leaves the network's rules, Specials, show rules and playlists", () => {
+    const keepOut = keepOutOf([{ slug: "bob", name: "Bob", why: "test" }, { slug: "cy", name: "Cy", why: "test" }]);
+    // Cy was all Specials held, so Specials goes too.
+    const resolved = resolveNetwork(games, tier, [], libraries, new Map(), keepOut);
+    expect(resolved.shows.map((show) => show.id)).toEqual(["ann"]);
+    expect(vids(resolved.cards).filter((vid) => !vid.startsWith("ANN"))).toEqual([]);
+
+    const pulled: Show = { id: "picks", network: "games", title: "Picks", kind: "creator", select: [{ library: "lib", channelSlug: ["ann", "bob"] }] };
+    expect(vids(resolveNetwork(games, tier, [pulled], libraries, new Map(), keepOut).shows[0].cards).filter((vid) => !vid.startsWith("ANN"))).toEqual([]);
+
+    const paths: Network = { id: "paths", name: "Paths", tier: "learn", select: [{ library: "lib", playlists: "all" }] };
+    expect(vids(resolveNetwork(paths, tier, [], libraries, new Map(), keepOut).shows[0].cards)).toEqual(["ANN00000001"]);
+    // A playlist made only of kept-out videos leaves no show behind.
+    expect(resolveNetwork(paths, tier, [], libraries, new Map(), keepOutOf([{ slug: "ann", name: "Ann", why: "test" }, { slug: "bob", name: "Bob", why: "test" }])).shows).toEqual([]);
+  });
+
+  test("a show file for a kept-out creator is dropped, and so is a listed video by one", () => {
+    const keepOut = keepOutOf([{ slug: "bob", name: "Bob", youtube: "@BobTV", why: "test" }, { slug: "zed", name: "Zed", why: "test" }]);
+    const byId: Show = { id: "bob", network: "travel", title: "Bob", kind: "creator", videos: [{ vid: "BOB00000001" }] };
+    const byHandle: Show = { id: "bobs-show", network: "travel", title: "Bob's show", kind: "creator", youtube: "@bobtv", videos: [{ vid: "XXXXXXXXXX1" }] };
+    // Zed's video is in no library, so its creator's name is what matches.
+    const mixed: Show = { id: "one-offs", network: "travel", title: "One-offs", kind: "creator", videos: [{ vid: "ZED00000001", creator: "Zed" }, { vid: "CY000000001" }, { vid: "BOB00000002" }] };
+    const resolved = resolveNetwork({ id: "travel", name: "Travel", tier: "learn" }, tier, [byId, byHandle, mixed], libraries, new Map(), keepOut);
+    expect(resolved.shows.map((show) => show.id)).toEqual(["one-offs"]);
+    expect(vids(resolved.shows[0].cards)).toEqual(["CY000000001"]);
+  });
+
   test("a creator with no slug still gets a usable show id", () => {
     expect(slugOf("Kurzgesagt – In a Nutshell")).toBe("kurzgesagt-in-a-nutshell");
     expect(slugOf("頻道")).toBe("creator");
@@ -274,10 +314,10 @@ describe("content on disk", () => {
     const resolved = new Map(
       loaded.networks.map((network) => {
         const tier = loaded.tiers.find((item) => item.id === network.tier)!;
-        return [network.id, resolveNetwork(network, tier, loaded.shows.get(network.id) ?? [], libraries)] as const;
+        return [network.id, resolveNetwork(network, tier, loaded.shows.get(network.id) ?? [], libraries, new Map(), loaded.keepOut)] as const;
       }),
     );
-    expect(loaded.shows.get("grok-bot")?.map((show) => show.id).sort()).toEqual(["agent-desk-daily", "grok", "grok-build", "how-to-grok-bot", "matt-palmer", "one-offs"]);
+    expect(loaded.shows.get("grok-bot")?.map((show) => show.id).sort()).toEqual(["agent-desk-daily", "grok", "grok-build", "matt-palmer", "one-offs"]);
     expect(loaded.shows.get("explainers")?.map((show) => show.id).sort()).toEqual(["cgp-grey", "cleo-abram", "design-theory", "fern", "front-page", "maxinomics", "nerdwriter1", "wendover-productions"]);
     for (const id of ["mandarin", "japanese-anime", "minimalism", "podcasts"]) {
       expect(loaded.shows.get(id)).toBeUndefined();
@@ -291,6 +331,18 @@ describe("content on disk", () => {
     }
     // A show file can list a video the library does not hold. Music's videos come from the library.
     for (const video of resolved.get("music")!.cards) expect(hackertube.byId.has(video.vid)).toBe(true);
+    // No creator on the keep-out list is on any network.
+    const cards = [...resolved.values()].flatMap((item) => item.cards);
+    expect(cards.filter((video) => loaded.keepOut.slugs.has(video.channelSlug)).map((video) => video.vid)).toEqual([]);
+  });
+
+  test("every creator on the public keep-out list is one the public library knows", () => {
+    const { keepOut, problems } = readKeepOut(path.join(PUBLIC_DIR, "keep-out.json"));
+    expect(problems).toEqual([]);
+    expect(keepOut.creators.length).toBeGreaterThan(0);
+    const known = new Set(diskLibrary("hackertube", PUBLIC_LIBRARIES.hackertube).cards.map((item) => item.channelSlug));
+    expect(unknownKeptOut(keepOut, known)).toEqual([]);
+    expect(unknownKeptOut(keepOutOf([{ slug: "no-such-creator", name: "Nobody", why: "test" }]), known).map((entry) => entry.slug)).toEqual(["no-such-creator"]);
   });
 
   test("the example private content has no problems and adds to the public content", () => {
@@ -345,6 +397,15 @@ describe("content on disk", () => {
     expect(loaded.problems).toEqual([]);
     expect(loaded.networks.find((network) => network.id === "music")?.name).toBe("My music");
     expect(loaded.notes.length).toBe(1);
+    fs.rmSync(dir, { recursive: true });
+  });
+
+  test("a show file for a creator on the keep-out list is reported and left out", () => {
+    const dir = folder({ "shows/music/cnn.json": { id: "cnn", network: "music", title: "CNN", kind: "creator", videos: [{ vid: "AAAAAAAAAAA" }] } });
+    const loaded = loadContent(PUBLIC_DIR, dir);
+    expect(loaded.problems.length).toBe(1);
+    expect(loaded.problems[0].endsWith('shows/music/cnn.json: "CNN" is on the keep-out list, so this show never shows. Delete the file')).toBe(true);
+    expect(loaded.shows.get("music")?.some((show) => show.id === "cnn") ?? false).toBe(false);
     fs.rmSync(dir, { recursive: true });
   });
 

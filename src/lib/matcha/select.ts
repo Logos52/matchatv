@@ -2,6 +2,7 @@
 
 import type { Card, FeedCard, Playlist } from "@/lib/types";
 
+import type { KeepOut } from "./keep-out";
 import type { ItemVideo, Network, Order, SelectRule, Show, ShowKind, Tier } from "./schema";
 
 export type Library = {
@@ -134,6 +135,21 @@ function inOrder(cards: FeedCard[], order: Order, levels: ReadonlyMap<string, nu
   return cards;
 }
 
+type KeptOutSets = Pick<KeepOut, "slugs" | "handles">;
+const NONE: KeptOutSets = { slugs: new Set(), handles: new Set() };
+
+/** A video by a creator on the keep-out list. A video no library knows is matched by its creator's name. */
+export function isKeptOut(card: Pick<Card, "channel" | "channelSlug">, keepOut: KeptOutSets): boolean {
+  if (!keepOut.slugs.size) return false;
+  if (card.channelSlug) return keepOut.slugs.has(card.channelSlug);
+  return card.channel ? keepOut.slugs.has(slugOf(card.channel)) : false;
+}
+
+/** A show file written for a creator on the keep-out list: same id as a listed slug, or same YouTube handle. */
+export function isKeptOutShow(show: Pick<Show, "id" | "youtube">, keepOut: KeptOutSets): boolean {
+  return keepOut.slugs.has(show.id) || (!!show.youtube && keepOut.handles.has(show.youtube.toLowerCase()));
+}
+
 /** The library page of the one creator behind these videos, or "" when they are by several or by none it knows. */
 function oneCreator(cards: readonly FeedCard[]): string {
   const slug = cards[0]?.channelSlug ?? "";
@@ -152,6 +168,7 @@ const finish = (draft: Draft): ResolvedShow => {
  * One network with its lineup. Shows come from three places, in this order: the show files written
  * for it, then the creators its own `select` rules pull from a library (one show per creator), then
  * library playlists. Creators with too few videos share the Specials show, which comes last.
+ * Nothing by a creator on the keep-out list gets in, from any of the three.
  */
 export function resolveNetwork(
   network: Network,
@@ -159,6 +176,7 @@ export function resolveNetwork(
   files: readonly Show[],
   libraries: ReadonlyMap<string, Library>,
   levels: ReadonlyMap<string, number> = new Map(),
+  keepOut: KeptOutSets = NONE,
 ): ResolvedNetwork {
   const all = [...libraries.values()];
   const banned = new Set((network.excluded ?? []).map((entry) => entry.vid));
@@ -168,7 +186,7 @@ export function resolveNetwork(
   const keptOut = new Map<string, Set<string>>();
 
   // 1. Show files.
-  const ordered = files.toSorted((a, b) => (a.position ?? 100) - (b.position ?? 100) || a.title.localeCompare(b.title));
+  const ordered = files.filter((file) => !isKeptOutShow(file, keepOut)).toSorted((a, b) => (a.position ?? 100) - (b.position ?? 100) || a.title.localeCompare(b.title));
   for (const file of ordered) {
     const out = new Set([...banned, ...(file.excluded ?? []).map((entry) => entry.vid)]);
     const creator = file.creator ?? (file.kind === "creator" ? file.title : "");
@@ -176,8 +194,10 @@ export function resolveNetwork(
     const take = (videos: readonly ItemVideo[]): FeedCard[] =>
       videos.flatMap((video) => {
         if (out.has(video.vid) || seen.has(video.vid)) return [];
+        const card = cardFor(video, all, creator);
+        if (isKeptOut(card, keepOut)) return [];
         seen.add(video.vid);
-        return [cardFor(video, all, creator)];
+        return [card];
       });
     const seasons = (file.seasons ?? []).map((season) => ({ title: season.title, cards: take(season.episodes) }));
     const listed = take(file.videos ?? []);
@@ -186,7 +206,7 @@ export function resolveNetwork(
       const library = libraries.get(rule.library);
       if (!library) continue;
       for (const card of library.cards) {
-        if (out.has(card.vid) || seen.has(card.vid) || !matches(card, rule, library.areaOf)) continue;
+        if (out.has(card.vid) || seen.has(card.vid) || isKeptOut(card, keepOut) || !matches(card, rule, library.areaOf)) continue;
         seen.add(card.vid);
         picked.push(card);
       }
@@ -221,13 +241,16 @@ export function resolveNetwork(
       const wanted = rule.playlists === "all" ? null : new Set(rule.playlists);
       for (const playlist of library.playlists) {
         if ((wanted && !wanted.has(playlist.slug)) || drafts.some((draft) => draft.id === playlist.slug) || playlists.some((draft) => draft.id === playlist.slug)) continue;
-        const cards = playlist.items.map((item) => library.byId.get(item.vid)).filter((card): card is Card => !!card && !banned.has(card.vid));
+        const listed = playlist.items.map((item) => library.byId.get(item.vid)).filter((card): card is Card => !!card && !banned.has(card.vid));
+        const cards = listed.filter((card) => !isKeptOut(card, keepOut));
+        // A playlist made only of kept-out videos leaves no show behind.
+        if (listed.length && !cards.length) continue;
         playlists.push({ id: playlist.slug, title: playlist.title, about: playlist.pitch ?? "", kind: "series", creator: "", youtube: "", playlist: true, specials: false, seasons: [{ title: "", cards }] });
       }
       continue;
     }
     for (const card of library.cards) {
-      if (banned.has(card.vid) || claimed.has(card.vid) || pooled.has(card.vid) || !matches(card, rule, library.areaOf)) continue;
+      if (banned.has(card.vid) || claimed.has(card.vid) || pooled.has(card.vid) || isKeptOut(card, keepOut) || !matches(card, rule, library.areaOf)) continue;
       pooled.add(card.vid);
       pool.push(card);
     }

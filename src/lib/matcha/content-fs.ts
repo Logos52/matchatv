@@ -11,9 +11,10 @@ import { Converter } from "opencc-js/cn2t";
 import type { Card, Category, Playlist } from "@/lib/types";
 
 import { isLucideIcon } from "./icons";
+import { readKeepOut, type KeepOut } from "./keep-out";
 import { converted, isSimplified, type DictEntry } from "./reader";
 import { checkNetwork, checkShow, checkTiers, checkTranscript, isVid, type Network, type Show, type Tier, type Transcript } from "./schema";
-import type { Library } from "./select";
+import { isKeptOutShow, type Library } from "./select";
 
 export type Loaded = {
   tiers: Tier[];
@@ -22,6 +23,8 @@ export type Loaded = {
   shows: Map<string, Show[]>;
   /** Library name to the folder that holds its index.json. */
   libraries: Map<string, string>;
+  /** Creators that never show anywhere: keep-out.json in the public folder. */
+  keepOut: KeepOut;
   problems: string[];
   notes: string[];
 };
@@ -75,6 +78,11 @@ export function loadContent(publicDir: string, privateContent: string | null, pu
     }
   }
   const tierIds = tiers.map((tier) => tier.id);
+
+  // The keep-out list is public only: it says what the starter set leaves out, and the private half follows it too.
+  const keptOut = readKeepOut(path.join(publicDir, "keep-out.json"));
+  problems.push(...keptOut.problems);
+  const keepOut = keptOut.keepOut;
 
   const libraries = new Map<string, string>();
   for (const [name, dir] of Object.entries(publicLibraries)) if (fs.existsSync(path.join(dir, "index.json"))) libraries.set(name, dir);
@@ -137,6 +145,10 @@ export function loadContent(publicDir: string, privateContent: string | null, pu
         problems.push(...found);
         if (found.length) continue;
         const show = raw as Show;
+        if (isKeptOutShow(show, keepOut)) {
+          problems.push(`${rel(file)}: "${show.title}" is on the keep-out list, so this show never shows. Delete the file`);
+          continue;
+        }
         needsLibrary(file, show.select);
         const key = `${show.network}/${show.id}`;
         if (showsById.has(key)) notes.push(`${rel(file)} replaces the public show "${key}"`);
@@ -151,7 +163,7 @@ export function loadContent(publicDir: string, privateContent: string | null, pu
     else shows.set(show.network, [show]);
   }
 
-  return { tiers, networks, shows, libraries, problems, notes };
+  return { tiers, networks, shows, libraries, keepOut, problems, notes };
 }
 
 /** Problems in the reader files of a private content folder. Used by the check script. */

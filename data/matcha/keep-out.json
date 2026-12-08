@@ -1,0 +1,451 @@
+{
+  "creators": [
+    {
+      "slug": "al-jazeera-english",
+      "name": "Al Jazeera English",
+      "youtube": "@aljazeeraenglish",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "associated-press",
+      "name": "Associated Press",
+      "youtube": "@AssociatedPress",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "bbc-news",
+      "name": "BBC News",
+      "youtube": "@BBCNews",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "bloomberg-originals",
+      "name": "Bloomberg Originals",
+      "youtube": "@business",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "cbs-news",
+      "name": "CBS News",
+      "youtube": "@CBSNews",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "cnbc",
+      "name": "CNBC",
+      "youtube": "@CNBC",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "cnn",
+      "name": "CNN",
+      "youtube": "@CNN",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "fox-news",
+      "name": "Fox News",
+      "youtube": "@FoxNews",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "guardian-news",
+      "name": "Guardian News",
+      "youtube": "@guardiannews",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "lastweektonight",
+      "name": "Last Week Tonight",
+      "youtube": "@LastWeekTonight",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "nbc-news",
+      "name": "NBC News",
+      "youtube": "@NBCNews",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "reuters",
+      "name": "Reuters",
+      "youtube": "@Reuters",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "the-new-york-times",
+      "name": "The New York Times",
+      "youtube": "@nytimes",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "the-verge",
+      "name": "The Verge",
+      "youtube": "@TheVerge",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "the-wall-street-journal",
+      "name": "The Wall Street Journal",
+      "youtube": "@wsj",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "vox",
+      "name": "Vox",
+      "youtube": "@Vox",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "washington-post",
+      "name": "Washington Post",
+      "youtube": "@washingtonpost",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "60-minutes",
+      "name": "60 Minutes",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "aj",
+      "name": "AJ+",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "bbc",
+      "name": "BBC",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "bbc-archive",
+      "name": "BBC Archive",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "bbc-hardtalk",
+      "name": "BBC HARDtalk",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "bbc-politics",
+      "name": "BBC Politics",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "bloomberg-news",
+      "name": "Bloomberg News",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "bloomberg-podcasts",
+      "name": "Bloomberg Podcasts",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "bloomberg-tech",
+      "name": "Bloomberg Tech",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "cbs-evening-news",
+      "name": "CBS Evening News",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "cbs-mornings",
+      "name": "CBS Mornings",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "cnbc-ambition",
+      "name": "CNBC Ambition",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "cnbc-international-live",
+      "name": "CNBC International Live",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "cnbc-television",
+      "name": "CNBC Television",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "cnn-business",
+      "name": "CNN Business",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "fox-business",
+      "name": "Fox Business",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "great-big-story",
+      "name": "Great Big Story",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "kpix-cbs-news-bay-area",
+      "name": "KPIX | CBS NEWS BAY AREA",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "nbc-new-york",
+      "name": "NBC New York",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "new-york-times-opinion",
+      "name": "New York Times Opinion",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "the-ezra-klein-show",
+      "name": "The Ezra Klein Show",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "the-guardian",
+      "name": "The Guardian",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "verge-science",
+      "name": "Verge Science",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "12-news",
+      "name": "12 News",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "60-minutes-australia",
+      "name": "60 Minutes Australia",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "abc7-news-bay-area",
+      "name": "ABC7 News Bay Area",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "business-insider",
+      "name": "Business Insider",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "c-span",
+      "name": "C-SPAN",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "cbc",
+      "name": "CBC",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "cbc-news",
+      "name": "CBC News",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "cbc-news-the-national",
+      "name": "CBC News: The National",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "channel-4-news",
+      "name": "Channel 4 News",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "financial-times",
+      "name": "Financial Times",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "formosa-english-news",
+      "name": "Formosa English News",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "frontline-pbs-official",
+      "name": "FRONTLINE PBS | Official",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "global-news",
+      "name": "Global News",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "insider",
+      "name": "Insider",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "insider-food",
+      "name": "Insider Food",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "insider-tech",
+      "name": "Insider Tech",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "katu-news",
+      "name": "KATU News",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "kget-news",
+      "name": "KGET News",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "komo-news",
+      "name": "KOMO News",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "los-angeles-times",
+      "name": "Los Angeles Times",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "mtv-news",
+      "name": "MTV News",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "new-china-tv",
+      "name": "New China TV",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "newsweek",
+      "name": "Newsweek",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "pbs-newshour",
+      "name": "PBS NewsHour",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "radio-free-asia",
+      "name": "Radio Free Asia",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "scmp-archive",
+      "name": "SCMP Archive",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "south-china-morning-post",
+      "name": "South China Morning Post",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "the-independent",
+      "name": "The Independent",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "the-telegraph",
+      "name": "The Telegraph",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "time",
+      "name": "TIME",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "vice",
+      "name": "VICE",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "vice-news",
+      "name": "VICE News",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "video-insider",
+      "name": "Video Insider",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "yahoo-finance",
+      "name": "Yahoo Finance",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "jimmy-kimmel-live",
+      "name": "Jimmy Kimmel Live",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "team-coco",
+      "name": "Team Coco",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "the-daily-show",
+      "name": "The Daily Show",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "the-late-show-with-stephen-colbert",
+      "name": "The Late Show with Stephen Colbert",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "the-weekly-show-with-jon-stewart",
+      "name": "The Weekly Show with Jon Stewart",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "ars-technica",
+      "name": "Ars Technica",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "ign",
+      "name": "IGN",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "seeker",
+      "name": "Seeker",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "techcrunch",
+      "name": "TechCrunch",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "the-atlantic",
+      "name": "The Atlantic",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "the-new-yorker",
+      "name": "The New Yorker",
+      "why": "Mainstream media"
+    },
+    {
+      "slug": "vanity-fair",
+      "name": "Vanity Fair",
+      "why": "Mainstream media"
+    }
+  ]
+}

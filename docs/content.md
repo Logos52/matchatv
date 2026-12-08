@@ -36,7 +36,7 @@ dictionary/entries-<n>.json     optional, word entries for the Chinese view
 levels.csv                      optional, difficulty per video
 ```
 
-The public half uses the same shapes for `tiers.json`, `networks/` and `shows/` under `data/matcha`. The `libraries/`, `transcripts/` and `dictionary/` folders and `levels.csv` are read from the private folder only.
+The public half uses the same shapes for `tiers.json`, `networks/` and `shows/` under `data/matcha`. The `libraries/`, `transcripts/` and `dictionary/` folders and `levels.csv` are read from the private folder only. `keep-out.json` is read from `data/matcha` only.
 
 Four rules hold everywhere:
 
@@ -213,6 +213,34 @@ Inside a show, `order` decides:
 - `easiest`: by `levels.csv`, easiest first, unscored videos last.
 
 A network's own video list lets its shows take turns, one video each, so no single show fills the front. When the network's `order` is `easiest`, that list is sorted by `levels.csv` instead.
+
+## Kept out: `data/matcha/keep-out.json`
+
+Creators that never show anywhere in the app. The list is in the public half and holds for the private half too.
+
+```json
+{
+  "creators": [
+    { "slug": "lastweektonight", "name": "Last Week Tonight", "youtube": "@LastWeekTonight", "why": "Mainstream media" }
+  ]
+}
+```
+
+| Field | Needed | Meaning |
+|---|---|---|
+| `slug` | yes | The creator's id in the library, its `channelSlug`. |
+| `name` | yes | The creator's name, for people reading the list. |
+| `youtube` | no | The creator's YouTube handle. A show file with the same `youtube` is kept out too. |
+| `why` | yes | Why the creator is kept out. |
+
+A creator on the list:
+
+- is in no lineup, no Specials and no playlist, whatever a network's or a show's rules pull;
+- has no show: a show file with the same id as its `slug`, or the same `youtube`, is left out, and the check reports the file;
+- loses a video a show file lists: matched by the library's `channelSlug`, or for a video no library knows, by its `creator` name;
+- is not in search, has no creator page, and its videos have no watch page. Their comments, their place in playlists and the related links to them go too, in the copy of the library the browser keeps.
+
+The HackerTube files in `data/catalog` are not edited: the app leaves the videos out when it reads them. The check reports a `slug` that no library knows, since a misspelt one keeps nobody out.
 
 ## Libraries: `libraries/<name>/catalog/`
 

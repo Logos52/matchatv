@@ -67,7 +67,7 @@ export function getMatcha(): Matcha {
   const tierById = new Map(loaded.tiers.map((tier) => [tier.id, tier]));
   const networks = loaded.networks.flatMap((network) => {
     const tier = tierById.get(network.tier);
-    return tier ? [resolveNetwork(network, tier, loaded.shows.get(network.id) ?? [], libraries, levels)] : [];
+    return tier ? [resolveNetwork(network, tier, loaded.shows.get(network.id) ?? [], libraries, levels, loaded.keepOut)] : [];
   });
   const value = { tiers: loaded.tiers, networks, problems: loaded.problems };
   cache = { stamp: now, value };

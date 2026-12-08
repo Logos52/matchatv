@@ -122,6 +122,30 @@ export function checkTiers(raw: unknown, where: string): string[] {
   return problems;
 }
 
+export type KeptOut = { slug: string; name: string; youtube?: string; why: string };
+
+const KEPT_OUT_KEYS = ["slug", "name", "youtube", "why"] as const;
+const HANDLE = /^@[A-Za-z0-9._-]{1,100}$/;
+
+/** keep-out.json: creators that never show anywhere in the app. */
+export function checkKeepOut(raw: unknown, where: string): string[] {
+  if (!isObj(raw) || !Array.isArray(raw.creators)) return [`${where}: needs a "creators" list`];
+  const problems = extraKeys(raw, ["creators"], where);
+  const seen = new Set<string>();
+  raw.creators.forEach((entry, index) => {
+    const at = `${where}: creator ${index + 1}`;
+    if (!isObj(entry)) return void problems.push(`${at} must be an object`);
+    if (!isStr(entry.slug) || !entry.slug.trim()) problems.push(`${at}: "slug" is missing`);
+    else if (seen.has(entry.slug)) problems.push(`${at}: "${entry.slug}" is listed twice`);
+    else seen.add(entry.slug);
+    if (!isStr(entry.name) || !entry.name.trim()) problems.push(`${at}: "name" is missing`);
+    if (!isStr(entry.why) || !entry.why.trim()) problems.push(`${at}: "why" is missing`);
+    if (entry.youtube !== undefined && !(isStr(entry.youtube) && HANDLE.test(entry.youtube))) problems.push(`${at}: "youtube" must be a handle, such as "@name"`);
+    problems.push(...extraKeys(entry, KEPT_OUT_KEYS, at));
+  });
+  return problems;
+}
+
 function checkSelect(raw: unknown, where: string, problems: string[], playlists: boolean): void {
   if (raw === undefined) return;
   if (!Array.isArray(raw)) return void problems.push(`${where}: "select" must be a list`);
