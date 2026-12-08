@@ -229,34 +229,42 @@ describe("content on disk", () => {
   test("the public content has no problems", () => {
     const loaded = loadContent(PUBLIC_DIR, null);
     expect(loaded.problems).toEqual([]);
-    expect(loaded.tiers.map((item) => item.id)).toEqual(["learn", "lifestyle", "commentary", "entertainment", "background"]);
-    expect(loaded.networks.length).toBe(23);
+    expect(loaded.tiers.map((item) => item.id)).toEqual(["learn", "language", "lifestyle", "entertainment", "background"]);
+    expect(loaded.networks.map((network) => network.id)).toEqual(["grok-bot", "explainers", "mandarin", "minimalism", "podcasts", "japanese-anime", "music"]);
     // Every tier has at least one starter network, so no tier opens empty.
     for (const item of loaded.tiers) expect(loaded.networks.some((network) => network.tier === item.id)).toBe(true);
   });
 
-  test("the starter networks cover the whole library, each video under a show on one topic network", () => {
+  test("the seven starter networks keep their shows, and an empty pick list stays empty", () => {
     const loaded = loadContent(PUBLIC_DIR, null);
     const hackertube = diskLibrary("hackertube", PUBLIC_LIBRARIES.hackertube);
     const libraries = new Map([["hackertube", hackertube]]);
-    const resolved = loaded.networks.map((network) => resolveNetwork(network, loaded.tiers.find((item) => item.id === network.tier)!, loaded.shows.get(network.id) ?? [], libraries));
-    const homes = new Map<string, string[]>();
-    for (const item of resolved) {
+    const resolved = new Map(
+      loaded.networks.map((network) => {
+        const tier = loaded.tiers.find((item) => item.id === network.tier)!;
+        return [network.id, resolveNetwork(network, tier, loaded.shows.get(network.id) ?? [], libraries)] as const;
+      }),
+    );
+    expect(loaded.shows.get("grok-bot")?.map((show) => show.id).sort()).toEqual(["agent-desk-daily", "grok", "grok-build", "how-to-grok-bot", "matt-palmer", "one-offs"]);
+    expect(loaded.shows.get("explainers")?.map((show) => show.id).sort()).toEqual(["cgp-grey", "cleo-abram", "design-theory", "fern", "front-page", "maxinomics", "nerdwriter1", "wendover-productions"]);
+    for (const id of ["mandarin", "japanese-anime", "minimalism", "podcasts"]) {
+      expect(loaded.shows.get(id)).toBeUndefined();
+      expect(resolved.get(id)?.shows).toEqual([]);
+      expect(resolved.get(id)?.network.select).toEqual([]);
+    }
+    for (const id of ["grok-bot", "explainers", "music"]) {
+      const item = resolved.get(id)!;
       expect(item.shows.length).toBeGreaterThan(0);
       for (const video of item.cards) expect(item.showOf.has(video.vid)).toBe(true);
-      // Learning Paths repeats videos on purpose: its shows are playlists drawn from every topic.
-      if (item.network.id === "paths") continue;
-      // A show file can list a video the library does not hold. Only library videos are counted.
-      for (const video of item.cards) if (hackertube.byId.has(video.vid)) homes.set(video.vid, [...(homes.get(video.vid) ?? []), item.network.id]);
     }
-    expect(homes.size).toBe(hackertube.cards.length);
-    expect([...homes.values()].filter((list) => list.length !== 1)).toEqual([]);
+    // A show file can list a video the library does not hold. Music's videos come from the library.
+    for (const video of resolved.get("music")!.cards) expect(hackertube.byId.has(video.vid)).toBe(true);
   });
 
   test("the example private content has no problems and adds to the public content", () => {
     const loaded = loadContent(PUBLIC_DIR, EXAMPLE);
     expect(loaded.problems).toEqual([]);
-    expect(loaded.networks.length).toBe(25);
+    expect(loaded.networks.length).toBe(8);
     expect(loaded.shows.get("travel")?.map((show) => show.id).sort()).toEqual(["example-creator", "example-series", "not-just-bikes"]);
     expect(checkTranscripts(EXAMPLE)).toEqual([]);
     expect(loadLevels(EXAMPLE).get("EXAMPLE0004")).toEqual({ score: 41, band: "A2" });
@@ -300,32 +308,32 @@ describe("content on disk", () => {
   };
 
   test("a private network replaces the public one with the same id", () => {
-    const dir = folder({ "networks/science.json": { id: "science", name: "My science", tier: "learn" } });
+    const dir = folder({ "networks/music.json": { id: "music", name: "My music", tier: "background" } });
     const loaded = loadContent(PUBLIC_DIR, dir);
     expect(loaded.problems).toEqual([]);
-    expect(loaded.networks.find((network) => network.id === "science")?.name).toBe("My science");
+    expect(loaded.networks.find((network) => network.id === "music")?.name).toBe("My music");
     expect(loaded.notes.length).toBe(1);
     fs.rmSync(dir, { recursive: true });
   });
 
   test("a private folder can add a show to a public network", () => {
-    const dir = folder({ "shows/science/mine.json": { id: "mine", network: "science", title: "Mine", kind: "creator", videos: [{ vid: "AAAAAAAAAAA" }] } });
+    const dir = folder({ "shows/music/mine.json": { id: "mine", network: "music", title: "Mine", kind: "creator", videos: [{ vid: "AAAAAAAAAAA" }] } });
     const loaded = loadContent(PUBLIC_DIR, dir);
     expect(loaded.problems).toEqual([]);
-    expect(loaded.shows.get("science")?.map((show) => show.id)).toEqual(["mine"]);
+    expect(loaded.shows.get("music")?.map((show) => show.id)).toEqual(["mine"]);
     fs.rmSync(dir, { recursive: true });
   });
 
   test("dot files in the shows folders are not content", () => {
     const dir = folder({
       "shows/.DS_Store": {},
-      "shows/science/.DS_Store": {},
-      "shows/science/.mine.json": { id: "hidden", network: "science", title: "Hidden", kind: "creator", videos: [{ vid: "BBBBBBBBBBB" }] },
-      "shows/science/mine.json": { id: "mine", network: "science", title: "Mine", kind: "creator", videos: [{ vid: "AAAAAAAAAAA" }] },
+      "shows/music/.DS_Store": {},
+      "shows/music/.mine.json": { id: "hidden", network: "music", title: "Hidden", kind: "creator", videos: [{ vid: "BBBBBBBBBBB" }] },
+      "shows/music/mine.json": { id: "mine", network: "music", title: "Mine", kind: "creator", videos: [{ vid: "AAAAAAAAAAA" }] },
     });
     const loaded = loadContent(PUBLIC_DIR, dir);
     expect(loaded.problems).toEqual([]);
-    expect(loaded.shows.get("science")?.map((show) => show.id)).toEqual(["mine"]);
+    expect(loaded.shows.get("music")?.map((show) => show.id)).toEqual(["mine"]);
     fs.rmSync(dir, { recursive: true });
   });
 
