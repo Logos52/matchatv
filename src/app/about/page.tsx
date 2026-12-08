@@ -13,7 +13,7 @@ export default function About() {
       <PageHeader title="About" />
       <p>Matcha TV arranges YouTube the way TV used to work. A network covers one topic and carries shows. A show is usually one creator, or a series with episodes in order.</p>
       <p className="mt-3">
-        Most of the networks that come with it draw on the HackerTube library: the YouTube videos Hacker News commenters recommend most. Grok Bot, Explainers and Learning Science list shows from named creators. The code starts from HTube by Malhar Ujawane.
+        Music draws on the HackerTube library: the YouTube videos Hacker News commenters recommend most. Grok Bot and Explainers list shows from named creators. The code starts from HTube by Malhar Ujawane.
       </p>
       <ul className="mt-4 divide-y divide-line overflow-hidden rounded-xl bg-surface tabular-nums">
         <li className={`${listRowClass} justify-between rounded-none px-4`}><span className="text-muted">videos</span><b>{counts.videos.toLocaleString("en-US")}</b></li>

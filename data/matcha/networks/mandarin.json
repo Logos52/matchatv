@@ -1,0 +1,9 @@
+{
+  "id": "mandarin",
+  "name": "Mandarin language and studies",
+  "tier": "language",
+  "about": "Mandarin language and studies",
+  "language": "zh",
+  "position": 1,
+  "select": []
+}

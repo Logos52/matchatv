@@ -1,0 +1,9 @@
+{
+  "id": "podcasts",
+  "name": "Podcasts",
+  "tier": "lifestyle",
+  "about": "Shows made to be listened to",
+  "language": "en",
+  "position": 2,
+  "select": []
+}

@@ -196,7 +196,7 @@ When a network file has `select`, the videos it pulls are sorted into shows auto
 - Creators with fewer share one show named Specials, which comes last. Its show id is `specials`. A show file with that id replaces it, and the videos that would have gone to Specials are left off the network.
 - If a show file exists for that creator (same id as the creator's `channelSlug`), the library's videos join that show, after the videos the file lists.
 
-This is how most starter networks work: `data/matcha/networks/science.json` holds two rules, and its sixty shows come from the library.
+Music is the starter network that works this way: `data/matcha/networks/music.json` holds the rules, and its shows come from the library.
 
 ## Order
 
