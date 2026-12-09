@@ -4,7 +4,7 @@
 
 Mainstream media stays out
 - `data/matcha/keep-out.json` lists creators that never show anywhere in the app: not in a lineup, Specials, a playlist, search, a creator page or a watch page. The library files are not edited. The check reports a slug that names no creator.
-- 86 creators are on it, all as mainstream media: Last Week Tonight, CNN, Vox, Bloomberg and other news outlets, their other channels, late-night TV comedy, and magazine and tech news sites. 288 of the library's videos go. On the starter networks, Music's Specials loses six videos by five of them.
+- 85 creators are on it, all as mainstream media: Last Week Tonight, CNN, Vox, Bloomberg and other news outlets, their other channels, late-night TV comedy, and magazine and tech news sites. 282 of the library's videos go. On the starter networks, Music's Specials loses five videos by four of them.
 - The Grok Bot network loses the How To Grok Bot show and one video in its one-offs.
 
 New look
