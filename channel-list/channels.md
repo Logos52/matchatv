@@ -24,7 +24,7 @@ A curated set of real YouTube channels for Matcha TV. Every entry is a public ch
 - [Brock Mesarich | AI for Non Techies](https://www.youtube.com/@BrockMesarich) — AI explained for non-technical people
 - [Kacper Rutkiewicz | AI Made Simple](https://www.youtube.com/@kacperrutk) — AI explained simply for anyone starting out
 - [Get into AI](https://www.youtube.com/@getintoainow) — the latest AI tools and trends, explained simply
-- [Moritz | AI Systems](https://www.youtube.com/@promptwarrior) — building AI systems and automations, from a software engineer
+- [Moritz Kremb](https://www.youtube.com/@promptwarrior) — building AI systems and automations, from a software engineer
 - [Johnny Nel | AI for Founders](https://www.youtube.com/@johnnynelofficial) — using AI agents to run a founder's business without a technical background
 - [Ai insider](https://www.youtube.com/@ai99insider) — AI tool news and walkthroughs
 - [Van Did This!](https://www.youtube.com/@VanDidThis) — new tech tools and the projects built with them
