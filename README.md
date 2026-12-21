@@ -1,24 +1,35 @@
 # Matcha TV
 
-A HackerTube-style front door to YouTube, arranged the way TV used to work. A network covers one topic and carries shows. A show is usually one creator. You fill networks by hand or let AI fill them for you.
+A HackerTube-style start page for YouTube, arranged the way TV used to work. A network covers one topic and carries shows, where each show is usually one creator or an ordered series. You can fill networks by hand or with AI-assisted curation.
 
 ## Status
 
-First build. The home runs: five tiers and seven starter networks, each a topic that carries shows, and eight views in one switcher (Modes, Networks, Feed, Trending, Topics, Playlists, Subscriptions, and a view builder). Every network and every show has its own page, and a video opened from a show plays on in that show. Search and the library kept in the browser come from HTube and still work.
+First public build, active as of December 2026. It is not yet deployed to a live public host. The Vercel deployment is drafted in a PRD and is waiting on publish decisions.
 
-Mandarin videos have their own view. A video that has a transcript, on a network marked for it, opens with the line being spoken under the player, the transcript beside or below it, a card for each word that has a reading, a meaning or a link to its full dictionary entry, and controls for saying lines back: loop a line, pause after every line, slow down. See "The Chinese view" in [docs/content.md](docs/content.md). The Chinese view has not yet been checked against a real Mandarin video with its own transcript.
+What works today:
 
-Still to come: more views, the rest of the settings page, and subtitles on by default in the player.
+- Home shell with five tiers, seven starter networks, network colours, icons and dark-mode shades, plus eight views in one switcher. The views are Modes, Networks, Feed, Trending, Topics, Playlists, Subscriptions and a view builder.
+- Dedicated pages for every network and show, with continuous show playback, search and a browser-local library inherited from HTube.
+- Public channel directory in `channel-list/`, with 32 sections and 291 YouTube channels, and a whole-app mainstream-media keep-out list in `data/matcha/keep-out.json`, with 85 creators and Team Coco kept.
+- Mandarin study view for transcript-backed videos on marked networks: active line under the player, side or bottom transcript, word cards with readings and meanings or dictionary links, and line-loop, pause-after-line and slow-down controls. See [docs/content.md](docs/content.md). The view is not yet tested against a real Mandarin video with its own transcript.
 
-This repository starts from [HTube](https://github.com/Justmalhar/HTube) by Malhar Ujawane at commit `8d9ee9e` (8 November 2026).
+Still to come: more views, the rest of the settings page, default-on player subtitles and the first Vercel deployment.
+
+This repository starts from [HTube](https://github.com/Justmalhar/HTube) by Malhar Ujawane at commit `8d9ee9e` on November 8, 2026.
+
+## How this fits in Matcha TV
+
+| Component | Visibility | Role |
+|---|---|---|
+| [Logos52/matchatv](https://github.com/Logos52/matchatv) (this repo) | Public | Next.js web app, design system, starter networks, keep-out list, HackerTube catalogue and public channel directory |
+| Private catalog repo | Private | Personal networks, shows and private channel curation kept outside this repository |
+| Workspace coordination repo | Private | Local multi-repo workspace layout and agent handoff board |
 
 ## Networks, shows and content
 
-A network works like a TV channel: one topic, such as Science or History, that carries shows. A show is usually one creator (what YouTube calls a channel), or a series with episodes in order.
+Each network is a small JSON file under `data/matcha/networks`. The networks are Mandarin language and studies, Japanese anime officially on YouTube, Grok Bot, Explainers, Minimalism, Podcasts and Music. Music builds its shows from the HackerTube catalogue in `data/catalog`, one show per creator with three or more videos, plus a Specials show for the rest. Grok Bot and Explainers list shows under `data/matcha/shows`. The other four start with an empty pick list.
 
-A network is a small JSON file. The starter networks are in `data/matcha/networks`: Mandarin language and studies, Japanese anime officially on YouTube, Grok Bot, Explainers, Minimalism, Podcasts and Music. Music takes its shows from the HackerTube library in `data/catalog`, one show per creator that has three or more videos on the network, and one show named Specials for the rest. Grok Bot and Explainers list shows in files under `data/matcha/shows`. The other four start with an empty pick list.
-
-Your own networks and shows live outside this repository, in a folder you name with `MATCHA_CONTENT` (or `./content`, which git ignores). So do transcripts and the dictionary for the Chinese view. Tiers, networks and shows use the same file shapes on both sides. [docs/content.md](docs/content.md) describes them, `content.example/` is a working example, and this checks a folder:
+Your own networks, shows, transcripts and Mandarin dictionary files live outside this repository in a folder set with `MATCHA_CONTENT`, or in the gitignored `./content`. File formats are documented in [docs/content.md](docs/content.md), with a working sample in `content.example/`. Validate a content folder with:
 
 ```bash
 bun run check:content path/to/your/content
@@ -26,7 +37,7 @@ bun run check:content path/to/your/content
 
 ## Run it
 
-You need [Bun](https://bun.sh) 1.4.4 or newer. The catalogue is committed in `data/catalog`, so there is nothing to download, no database and no API key.
+Requires [Bun](https://bun.sh) 1.4.4 or newer. The starter catalogue is committed in `data/catalog`, so no database, download or API key is needed.
 
 ```bash
 bun install
@@ -37,7 +48,7 @@ Production build:
 
 ```bash
 bun run build
-bun run start      # binds 3000, or $PORT
+bun run start      # binds port 3000 or $PORT
 ```
 
 Checks:
@@ -48,23 +59,36 @@ bun run typecheck
 bun run lint
 ```
 
+## Repo layout
+
+```text
+src/               Next.js 16 / React 19 application code
+data/catalog/      committed HackerTube-derived starter catalogue
+data/matcha/       starter networks, show lists and keep-out list
+channel-list/      public YouTube channel directory (32 sections, 291 channels)
+content.example/   working example for external MATCHA_CONTENT folders
+scripts/           content validator and import scripts
+docs/              content format, PRD, architecture and deployment docs
+design.md          Matcha TV design system
+```
+
 ## Documentation
 
-- [docs/content.md](docs/content.md): networks, shows and the other content files
-- [docs/prd.md](docs/prd.md): what the HTube part does
+- [docs/content.md](docs/content.md): networks, shows and external content files
+- [docs/prd.md](docs/prd.md): HTube feature baseline
 - [docs/architecture.md](docs/architecture.md): ranker, sync and player
 - [docs/deployment.md](docs/deployment.md): hosting and post-deploy checks
-- [design.md](design.md): the Matcha TV design system, built on the HTube shell
+- [design.md](design.md): Matcha TV design system built on the HTube shell
 
 ## License
 
-The code is released under the [MIT License](LICENSE). The catalogue in `data/catalog` and `data/source` is derived from the HackerTube dataset and stays under ODC-By 1.0 (see Credits). The show files in `data/matcha/shows` list YouTube video ids with the titles their creators wrote, read from public YouTube pages in December 2026. They hold no YouTube statistics. Titles, names and handles belong to their creators.
+Code is released under the [MIT License](LICENSE). The catalogue in `data/catalog` and `data/source` is derived from the HackerTube dataset and remains under ODC-By 1.0. See Credits. Show files in `data/matcha/shows` list YouTube video IDs with creator-written titles read from public YouTube pages in December 2026, with no YouTube statistics. Titles, names and handles belong to their creators.
 
 ## Credits
 
-- [HTube](https://github.com/Justmalhar/HTube) by Malhar Ujawane, the code this project starts from.
+- [HTube](https://github.com/Justmalhar/HTube) by Malhar Ujawane, the codebase this project starts from.
 - [HackerTube](https://hackertube.org) by Andrej Karpathy, for the idea and the dataset.
-- [open-index/hacker-news](https://huggingface.co/datasets/open-index/hacker-news), the HN archive the dataset is derived from. Hacker News data is provided by Y Combinator, and comments remain the work of their authors.
-- The data is released under the [Open Data Commons Attribution License (ODC-By) v1.0](https://opendatacommons.org/licenses/by/1-0/). Video titles and thumbnails belong to their creators on YouTube.
+- [open-index/hacker-news](https://huggingface.co/datasets/open-index/hacker-news), the Hacker News archive the dataset derives from. Y Combinator provides the Hacker News data, and comments remain the work of their authors.
+- Dataset licensed under the [Open Data Commons Attribution License (ODC-By) v1.0](https://opendatacommons.org/licenses/by/1-0/). Video titles and thumbnails belong to their creators on YouTube.
 
 Matcha TV is not affiliated with or endorsed by YouTube, Google, Hacker News, Y Combinator, Netflix, the makers of Grok Bot and Grok Build, or any creator shown.
