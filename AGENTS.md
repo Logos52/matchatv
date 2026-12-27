@@ -10,18 +10,13 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 ## Matcha TV
 
-- Words: a network is one topic and carries shows (it is what a TV channel was). A show is usually one creator, or a series. A creator is what YouTube calls a channel. None of them is called a channel in the interface or in the content files, so the word never means two things.
-- The home, its views, the network pages and the show pages are in `src/components/matcha` and `src/lib/matcha`. Routes: `/`, `/v/[view]`, `/n/[network]`, `/n/[network]/[show]`. The view list is `VIEWS` in `src/lib/matcha/views.ts`; HTube's Browse, Trending, Categories, Playlists and Subscriptions pages are views there now and their old addresses redirect (`next.config.ts`).
-- Networks, shows, tiers and videos come from files. `docs/content.md` is the contract and `bun run check:content [folder]` checks a folder against it.
-- The Chinese view is the watch page for a video that has a transcript and is on a network marked `reader`. Its logic is in `src/lib/matcha/reader.ts`, its parts in `src/components/matcha/reader.tsx`, and it follows and steers the video through `src/lib/player-bus.ts`. Transcripts and dictionary text are someone's content: they stay in the private folder.
-- The starter networks in `data/matcha` are public. A person's own networks and shows live outside this repository, in the folder named by `MATCHA_CONTENT` or in `./content`, which git ignores for that reason.
-
-## HTube (the shell this is built on)
-
-- Read `design.md` before touching UI and `docs/architecture.md` before touching the ranker, sync, or the player.
-- Shared class strings and the type scale live in `src/components/ui.ts`. Reuse `Avatar`, `IdentityHeader`, `UnderlineTabs`, `Section`, `CardShelf`, `ChipBar`, `StatusPanel` and `useSnackbar` instead of writing new ones.
-- Preferences stay in browser storage (`oht.library.v1`). The home feed POSTs `likes`, `dislikes`, `seen` and `later` ids to `/api/feed` so the server can rank. That route does not persist the body. Do not describe ranking as on-device, or the library as data that never leaves the device. A host can receive the POST.
-- Never show YouTube view counts, like counts, durations or upload dates. `data/private` is gitignored and must not be read.
-- Writing rules for code, copy and docs: no em dashes, no middle dots or bullets as separators, no colored left borders.
-- Verify UI changes headlessly at 375px and desktop widths, and run `bun test`, `bun run lint`, `bun run typecheck`.
-
+- Read `design.md` before touching anything people see. It describes a design the owner approved screen by screen. Do not change colors, type, spacing or layout without being asked.
+- Read `docs/architecture.md` before touching the player, moving between pages, or what is stored in the browser.
+- One page component draws every address (`src/app/[[...path]]/page.tsx`), so the player is never taken out of the page. Links inside the app go through `A` and `Hit` in `src/components/parts.tsx`. A plain `<a>` to an inside address would stop the video.
+- Nothing may lie on top of YouTube's player, and it is never smaller than 200 by 200 pixels. Those are YouTube's rules.
+- Never show view counts, like counts or subscriber counts. Lengths and upload dates come from YouTube's data service while the site runs. Never write them into a file here.
+- Content is files: `channel-list/channels.md`, `data/matcha/sections.json`, `data/matcha/picks.json`, `data/matcha/keep-out.json`. The formats are in `docs/content.md`. `data/catalog` is not edited by hand.
+- What someone saves or writes stays in their browser under `matcha.v1`. If you change its shape, `read` in `src/lib/my.ts` still has to take the old one.
+- This repository is public, and what is pushed cannot be taken back. No keys, no personal lists, no transcripts, no dictionary text. `data/private` is not to be read.
+- Words: a section holds channels, and a channel holds videos. Say video, not content. No em dashes, no middle dots as separators, no all caps.
+- Before you finish: `bun test`, `bun run typecheck`, `bun run lint`, `bun run build`, and look at the change at 1440 and 390 pixels wide.

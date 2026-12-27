@@ -1,6 +1,21 @@
 # Changelog
 
-## Unreleased
+## The new design, December 27, 2026
+
+Matcha TV is built again from the front, on a design that was approved screen by screen. `design.md` describes it.
+
+- Home, 32 sections with 291 channels, channel pages, and a watch page. Each section can be a list or pictures.
+- One page draws every address, so a video keeps playing, small, while you look around.
+- Notes beside the video. Each line keeps its moment, and the lot copies as Markdown.
+- Continue from where a video stopped, Up next, Watch later, Saved, Watched, pinned sections, and a backup file for all of it.
+- Search over sections, channels, the whole library and your notes.
+- With a YouTube key: new uploads without Shorts, video lengths, channel pictures, and a filter by length.
+- A line under each video says why it is worth watching. The 32 at the top of the first sections are written by hand. The rest are the library's own notes, without the preamble.
+- Security headers, a sitemap, and link previews.
+- Not in the new design yet, so not on the site: Modes, Networks, Feed, Trending, Topics, Playlists, the view builder, comments, dark mode, and the Chinese view. Their code is at commit `a99c708`.
+- What an earlier version kept in the browser (`oht.library.v1`) is not read by this one.
+
+## Before the new design
 
 Mainstream media stays out
 - `data/matcha/keep-out.json` lists creators that never show anywhere in the app: not in a lineup, Specials, a playlist, search, a creator page or a watch page. The library files are not edited. The check reports a slug that names no creator.

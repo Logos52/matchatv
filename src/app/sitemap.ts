@@ -1,16 +1,11 @@
 import type { MetadataRoute } from "next";
 
-import { getEngine } from "@/lib/server-catalog";
+import { to } from "@/lib/route";
+import { shelf } from "@/lib/shelf";
+import { SITE } from "@/lib/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const engine = getEngine();
-  const base = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
-  const staticPaths = ["", "/v/networks", "/v/feed", "/v/trending", "/v/topics", "/v/playlists", "/about", "/settings"];
-  return [
-    ...staticPaths.map((path) => ({ url: `${base}${path || "/"}` })),
-    ...engine.areas.map((area) => ({ url: `${base}/a/${area.id}` })),
-    ...[...engine.categories.keys()].map((id) => ({ url: `${base}/c/${id}` })),
-    ...engine.playlists.map((playlist) => ({ url: `${base}/p/${playlist.slug}` })),
-    ...engine.cards.map((card) => ({ url: `${base}/watch/${card.vid}` })),
-  ];
+  const { sections, channels, videos } = shelf();
+  const paths = [to.home, to.about, ...sections.map((section) => to.section(section.id)), ...Object.keys(channels).map(to.channel), ...Object.keys(videos).map(to.watch)];
+  return paths.map((path) => ({ url: `${SITE}${path}` }));
 }

@@ -1,4 +1,59 @@
-# Content for Matcha TV
+# What is on Matcha TV
+
+The site shows sections. A section has channels, and the videos of those channels. All of it is files in this repository. Change a file, run `bun test`, push, and the site follows.
+
+## Channels: `channel-list/channels.md`
+
+One heading per section, its subject, and one line per channel:
+
+```markdown
+## Yuzu Science
+
+**Subject:** Fun science and play
+
+- [Veritasium](https://www.youtube.com/@veritasium) — science and engineering explained through experiments
+```
+
+- The heading is the section's name. The same name is used in the other files.
+- The link holds the channel's YouTube handle. The words after the dash are shown under the channel's name.
+- A channel can be in more than one section.
+- A channel's videos come from the library in `data/catalog`, matched by the channel's name. One the library does not know is still on the site, with no videos yet. Its new uploads join on their own when the site has a YouTube key.
+
+## Looks: `data/matcha/sections.json`
+
+```json
+{ "groups": ["Learn", "Lifestyle", "Entertainment"],
+  "sections": [{ "name": "Yuzu Science", "group": "Learn", "icon": "science-fill", "color": "blue", "pin": 1 }] }
+```
+
+Sections stand in the order of this file. `icon` is a name from `src/lib/icons.ts`. `color` is one of `blue`, `orange`, `violet`, `teal`, `sky`, `indigo`, `red`, `pink`, `amber`, `fuchsia`. `pin` puts a section among the pinned ones for people who have not chosen their own, in that order.
+
+## Picks: `data/matcha/picks.json`
+
+The videos that come first in a section, with a line on why:
+
+```json
+{ "Yuzu Science": [
+    { "vid": "AF8d72mA41M", "why": "A gripping story of stubborn persistence, and the start of modern LED light." },
+    { "vid": "EXAMPLE0001", "why": "Why it is worth watching.", "title": "Its title on YouTube", "channel": "Veritasium" }
+] }
+```
+
+- `vid` is the 11 characters after `v=` in the video's address.
+- `why` is one plain sentence, about 90 characters. Without it the library's own line is shown.
+- `title` and `channel` are needed when the library does not have the video. `channel` is a name from the channel list.
+
+A section shows its picks first, then the rest of its channels' videos, best first by the library's score. A video the library calls news is left out.
+
+## Kept out: `data/matcha/keep-out.json`
+
+Creators that are nowhere on the site: not in a section, not in search, and with no page. The fields are described [further down](#kept-out-datamatchakeep-outjson).
+
+---
+
+# Networks, shows and transcripts
+
+This part is about views that are not on the site now: networks with shows, and the Chinese reading view. The files and their check are kept, so they are ready when those views are drawn in the new design. `bun run check:content [folder]` still checks them.
 
 Matcha TV arranges YouTube the way TV used to work.
 

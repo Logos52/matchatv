@@ -1,25 +1,37 @@
 import type { NextConfig } from "next";
 
+// What a page may load. Pictures come from YouTube, and so does the player, in a frame of its own.
+const policy = [
+  "default-src 'self'",
+  // Next.js puts small scripts in the page itself.
+  "script-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline'",
+  "img-src 'self' data: https://i.ytimg.com https://yt3.ggpht.com https://yt3.googleusercontent.com",
+  "frame-src https://www.youtube-nocookie.com",
+  "connect-src 'self'",
+  "base-uri 'none'",
+  "form-action 'self'",
+  "frame-ancestors 'none'",
+].join("; ");
+
 const nextConfig: NextConfig = {
-  turbopack: {
-    rules: {
-      "*.css": {
-        loaders: ["@tailwindcss/turbopack"],
-        as: "*.css",
-      },
-    },
+  poweredByHeader: false,
+  // The server reads these from disk, so a host that ships only what the code imports has to be told.
+  outputFileTracingIncludes: {
+    "/*": ["./channel-list/channels.md", "./data/matcha/*.json", "./data/catalog/index.json", "./data/catalog/shards/*.json"],
   },
-  // These were pages of their own in HTube. They are views of the home now. Old links and bookmarks
-  // land on the view that took their place; the query (a filter, a tab) is passed along.
-  async redirects() {
+  async headers() {
+    if (process.env.NODE_ENV !== "production") return [];
     return [
-      { source: "/browse", destination: "/v/feed", permanent: false },
-      { source: "/trending", destination: "/v/trending", permanent: false },
-      { source: "/subscriptions", destination: "/v/subscriptions", permanent: false },
-      { source: "/categories", destination: "/v/topics", permanent: false },
-      { source: "/playlists", destination: "/v/playlists", permanent: false },
-      // What YouTube calls a channel is a creator here. A network is the thing that works like a TV channel.
-      { source: "/channel/:slug", destination: "/creator/:slug", permanent: false },
+      {
+        source: "/:path*",
+        headers: [
+          { key: "Content-Security-Policy", value: policy },
+          { key: "X-Content-Type-Options", value: "nosniff" },
+          // YouTube's player asks which site it is on. Without this it shows an error.
+          { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+        ],
+      },
     ];
   },
 };

@@ -7,6 +7,8 @@ export type PlayerNow = {
   /** Seconds into the video when the player last said. */
   time: number;
   playing: boolean;
+  /** Meant to run: playing, or waiting for the next part to arrive. */
+  on: boolean;
   /** Playback speed: 1 is normal. */
   rate: number;
   duration: number;
@@ -16,7 +18,7 @@ export type PlayerNow = {
   live: boolean;
 };
 
-const IDLE: PlayerNow = { time: 0, playing: false, rate: 1, duration: 0, at: 0, live: false };
+const IDLE: PlayerNow = { time: 0, playing: false, on: false, rate: 1, duration: 0, at: 0, live: false };
 /** The player reports its time a few times a second. Past this many seconds of silence it has stalled. */
 const SILENCE = 1.5;
 
@@ -35,6 +37,9 @@ const listeners = new Set<() => void>();
 
 const clock = () => (typeof performance === "undefined" ? 0 : performance.now());
 
+/** YouTube's states for playing (1) and buffering (3). */
+export const isOn = (state: number | undefined) => state === 1 || state === 3;
+
 /** The next state after the player reports `update`. Pure, so it can be tested. */
 export function merged(was: PlayerNow, update: PlayerInfo, at: number): PlayerNow {
   const next = { ...was, live: true };
@@ -44,7 +49,10 @@ export function merged(was: PlayerNow, update: PlayerInfo, at: number): PlayerNo
     next.time = moved;
     next.at = at;
   }
-  if (update.playerState !== undefined) next.playing = update.playerState === 1;
+  if (update.playerState !== undefined) {
+    next.playing = update.playerState === 1;
+    next.on = isOn(update.playerState);
+  }
   if (update.playbackRate !== undefined) next.rate = update.playbackRate;
   if (update.duration !== undefined) next.duration = update.duration;
   return next;

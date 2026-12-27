@@ -1,0 +1,483 @@
+"use client";
+
+import { useState } from "react";
+
+import { useApp } from "@/components/context";
+import { A, Card, Dots, Face, Hit, Icon, Looks, Meta, Nothing, Pic, Row, SectionIcon, short, Track, vars, videosOf, Videos } from "@/components/parts";
+import { UpNext } from "@/components/panel";
+import { Nav } from "@/components/side";
+import { change } from "@/components/use-my";
+import { arranged, front, pinned, seenOf, type Order, type Show, type Size } from "@/lib/derive";
+import type { IconName } from "@/lib/icons";
+import { clock, grouped, history, isSeen, markdown, noted, toggled } from "@/lib/my";
+import { playerTime } from "@/lib/player-bus";
+import { LIST_NAMES, to, type ListId, type Tab } from "@/lib/route";
+import type { Section, Video } from "@/lib/shelf-types";
+
+const there = <T,>(list: (T | undefined)[]): T[] => list.filter((item): item is T => item !== undefined);
+
+export function HomePage() {
+  const { my, shelf, extra, day, video, play } = useApp();
+  const { lead: first, started, picks: chosen } = front(shelf, my, day, (vid) => video(vid) !== undefined);
+  const lead = first ? video(first) : undefined;
+  const list = pinned(shelf, my).find((section) => section.count > 0)?.videos;
+  const picks = chosen.flatMap(({ section, vid }) => {
+    const found = video(vid);
+    return found ? [{ section, video: found }] : [];
+  });
+  return (
+    <div className="pad home">
+      <h1>Home</h1>
+      {lead ? (
+        <section className="cont mine" aria-label={started ? "Continue watching" : "Start here"}>
+          <Pic vid={lead.v} size="large" eager />
+          <div>
+            <h2>
+              <Hit video={lead} list={list}>{lead.t}</Hit>
+            </h2>
+            {lead.w ? <p>{lead.w}</p> : null}
+            <Meta video={lead} />
+            <button type="button" className="btn go" onClick={(event) => play(lead.v, { list, from: event.currentTarget.closest(".cont") })}>
+              <Icon name="play" />
+              {started ? "Continue" : "Play"}
+            </button>
+          </div>
+        </section>
+      ) : null}
+      {extra.fresh.length ? (
+        <>
+          <div className="strip">
+            <A className="more" href={to.list("new")}>
+              <h2>New</h2>
+              <Icon name="right-line" />
+            </A>
+          </div>
+          <ul className="grid">
+            {extra.fresh.slice(0, 3).map((item) => (
+              <Card key={item.v} video={item} list={extra.fresh.map((one) => one.v)} />
+            ))}
+          </ul>
+        </>
+      ) : null}
+      {picks.length ? (
+        <>
+          <div className="strip">
+            <h2>From your pinned sections</h2>
+          </div>
+          <ul className="rows mine">
+            {picks.map(({ section, video: item }) => (
+              <Row
+                key={item.v}
+                video={item}
+                list={section.videos}
+                before={
+                  <A className="from" href={to.section(section.id)}>
+                    <SectionIcon section={section} />
+                    {section.name}
+                  </A>
+                }
+              />
+            ))}
+          </ul>
+        </>
+      ) : null}
+    </div>
+  );
+}
+
+const SHOW: Record<Show, string> = { all: "Everything", new: "Not seen yet", started: "Started", seen: "Seen" };
+const SIZE: Record<Size, string> = { any: "Any length", s: "Under 10 min", m: "10 to 30 min", l: "Over 30 min" };
+const ORDER: Record<Order, string> = { best: "Best first", short: "Shortest first", az: "A to Z" };
+const keys = <K extends string>(names: Record<K, string>) => Object.keys(names) as K[];
+
+type Choice = { show: Show; size: Size; order: Order };
+
+function useArranged(videos: Video[]) {
+  const { my, extra } = useApp();
+  const [choice, choose] = useState<Choice>({ show: "all", size: "any", order: "best" });
+  return { list: arranged(videos, my, extra.lengths, choice), choice, choose };
+}
+
+function Sort({ choice, choose }: { choice: Choice; choose: (next: Choice) => void }) {
+  const { menu, extra } = useApp();
+  const timed = Object.keys(extra.lengths).length > 0;
+  const { show, size, order } = choice;
+  return (
+    <button
+      type="button"
+      className="plain sort"
+      aria-haspopup="menu"
+      onClick={(event) =>
+        menu(event.currentTarget, "What to show", [
+          { head: "Show" },
+          ...keys(SHOW).map((key) => ({ text: SHOW[key], on: show === key, run: () => choose({ ...choice, show: key }) })),
+          ...(timed ? ["-" as const, { head: "Length" }, ...keys(SIZE).map((key) => ({ text: SIZE[key], on: size === key, run: () => choose({ ...choice, size: key }) }))] : []),
+          "-",
+          { head: "Order" },
+          ...keys(ORDER)
+            .filter((key) => timed || key !== "short")
+            .map((key) => ({ text: ORDER[key], on: order === key, run: () => choose({ ...choice, order: key }) })),
+        ])
+      }
+    >
+      {show !== "all" ? SHOW[show] : size !== "any" ? SIZE[size] : ORDER[order]}
+      <Icon name="down-line" />
+    </button>
+  );
+}
+
+const Empty = () => <p className="note">Nothing here with those choices.</p>;
+
+export function SectionPage({ section, tab }: { section: Section; tab: Tab }) {
+  const { my, play, video, channel, shelf } = useApp();
+  const { list, choice, choose } = useArranged(there((section.videos ?? []).map(video)));
+  const look = my.look[section.id] ?? "list";
+  const first = list.find((item) => !isSeen(my, item.v)) ?? list[0];
+  return (
+    <div className="pad">
+      <div className="head">
+        <SectionIcon section={section} />
+        <h1>{section.name}</h1>
+        <span className="gap" />
+        {tab === "videos" && first ? (
+          <button type="button" className="btn" onClick={() => play(first.v, { list: list.map((item) => item.v) })}>
+            <Icon name="play" />
+            Play
+          </button>
+        ) : null}
+      </div>
+      <p className="sub">{section.about}</p>
+      <div className="ctl">
+        <div className="seg" style={vars({ "--i": tab === "videos" ? 0 : 1 })}>
+          <A href={to.section(section.id)} aria-current={tab === "videos" ? "page" : undefined}>
+            Videos<span className="n">{section.count}</span>
+          </A>
+          <A href={to.section(section.id, "channels")} aria-current={tab === "channels" ? "page" : undefined}>
+            Channels<span className="n">{section.channels.length}</span>
+          </A>
+        </div>
+        <span className="gap" />
+        {tab === "videos" && section.count ? (
+          <>
+            <Sort choice={choice} choose={choose} />
+            <Looks page={section.id} />
+          </>
+        ) : null}
+      </div>
+      {tab === "channels" ? (
+        <ul className="chans">
+          {section.channels.map((id) => {
+            const own = channel(id);
+            return own ? (
+              <li key={id}>
+                <Face id={id} name={own.name} size={44} />
+                <div>
+                  <b className="cut">
+                    <A className="hit" href={to.channel(id)}>{own.name}</A>
+                  </b>
+                  <p className="cut">{own.about}</p>
+                </div>
+                <span className="n">{own.count ? videosOf(own.count) : ""}</span>
+              </li>
+            ) : null;
+          })}
+        </ul>
+      ) : list.length ? (
+        <Videos videos={list} look={look} />
+      ) : section.count ? (
+        section.videos && shelf.whole ? <Empty /> : null
+      ) : (
+        <Nothing icon="folder-fill" title="No videos picked yet" action={<A className="btn" href={to.section(section.id, "channels")}>See its channels</A>}>
+          This section has its channels, and videos join as they are picked.
+        </Nothing>
+      )}
+    </div>
+  );
+}
+
+export function ChannelPage({ id }: { id: string }) {
+  const { my, play, video, channel, extra, menu } = useApp();
+  const own = channel(id);
+  const fresh = extra.fresh.filter((item) => item.c === id);
+  const { list, choice, choose } = useArranged([...fresh, ...there((own?.videos ?? []).map(video))]);
+  if (!own) return <Nothing icon="folder-fill" title="Channel not found">It isn’t one of the channels on Matcha TV.</Nothing>;
+  const look = my.look[`@${id}`] ?? "list";
+  const subscribed = my.subs.includes(id);
+  const seen = Math.min(seenOf(my, id), own.count);
+  const first = list.find((item) => !isSeen(my, item.v)) ?? list[0];
+  const page = own.handle ? `https://www.youtube.com/@${own.handle}` : `https://www.youtube.com/results?${new URLSearchParams({ search_query: own.name })}`;
+  return (
+    <div className="pad">
+      <div className="chan">
+        <Face id={id} name={own.name} size={104} />
+        <div>
+          <h1>{own.name}</h1>
+          {own.about ? <p>{own.about}</p> : null}
+          <div className="acts">
+            {first ? (
+              <button type="button" className="btn go" onClick={() => play(first.v, { list: list.map((item) => item.v) })}>
+                <Icon name="play" />
+                Play
+              </button>
+            ) : null}
+            <button type="button" className="btn mine" aria-pressed={subscribed} onClick={() => change((now) => ({ ...now, subs: toggled(now.subs, id) }))}>
+              {subscribed ? <Icon name="check-line" /> : null}
+              {subscribed ? "Subscribed" : "Subscribe"}
+            </button>
+            <button type="button" className="btn round" aria-label="More" aria-haspopup="menu" onClick={(event) => menu(event.currentTarget, "More", [{ text: "Open on YouTube", run: () => window.open(page, "_blank", "noopener") }])}>
+              <Icon name="more-1-fill" />
+            </button>
+            {own.count && seen ? (
+              <div className="meter">
+                <span className="n">{seen} of {own.count} seen</span>
+                <Track part={seen} whole={own.count} />
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </div>
+      {own.count || fresh.length ? (
+        <>
+          <div className="ctl" style={{ marginTop: 32 }}>
+            <h2>
+              Videos <span className="n">{own.count + fresh.length}</span>
+            </h2>
+            <span className="gap" />
+            <Sort choice={choice} choose={choose} />
+            <Looks page={`@${id}`} />
+          </div>
+          {list.length ? <Videos videos={list} look={look} day /> : own.videos ? <Empty /> : null}
+        </>
+      ) : (
+        <Nothing icon="playlist-fill" title="No videos picked yet" action={<a className="btn" href={page} target="_blank" rel="noreferrer">Open on YouTube</a>}>
+          Nobody has picked a video from this channel yet.
+        </Nothing>
+      )}
+    </div>
+  );
+}
+
+const WHEN_EMPTY: Record<ListId, { icon: IconName; title: string; text: string }> = {
+  new: { icon: "inbox-fill", title: "Nothing new", text: "New videos from the channels show up here on their own." },
+  later: { icon: "time-fill", title: "Nothing to watch later", text: "Point at a video, press the three dots, and choose Watch later." },
+  saved: { icon: "bookmark-fill", title: "Nothing saved yet", text: "Press Save under a video you want to keep." },
+  notes: { icon: "edit-4-fill", title: "No notes yet", text: "Open a video, choose Notes and write. Each line keeps its moment in the video." },
+  watched: { icon: "history-anticlockwise-fill", title: "Nothing watched yet", text: "Videos you watch show up here." },
+};
+
+function NoteRow({ item }: { item: Video }) {
+  const { my } = useApp();
+  const lines = my.notes[item.v]?.lines ?? [];
+  return (
+    <li>
+      <Pic vid={item.v} />
+      <div>
+        <b className="two">
+          <Hit video={item} notes>{item.t}</Hit>
+        </b>
+        <span className="said two">{lines.map((line) => line.x).join(" ")}</span>
+        <Meta video={item} after={<span className="tag">{lines.length === 1 ? "1 note" : `${lines.length} notes`}</span>} />
+      </div>
+      <Dots video={item} />
+    </li>
+  );
+}
+
+export function ListPage({ id }: { id: ListId }) {
+  const { my, extra, video, now, menu, copy, live } = useApp();
+  const [mine, setMine] = useState(false);
+  const { icon, title, text } = WHEN_EMPTY[id];
+  const look = my.look[id] ?? "list";
+  const followed = my.subs.length > 0 && extra.fresh.some((item) => my.subs.includes(item.c));
+  const groups: [string, Video[]][] = (() => {
+    if (id === "new") {
+      const list = mine && followed ? extra.fresh.filter((item) => my.subs.includes(item.c)) : extra.fresh;
+      return grouped(list.map((item) => [item.v, new Date(`${item.d}T12:00:00`).getTime()]), now).map(([name, vids]) => [name, there(vids.map(video))]);
+    }
+    if (id === "later") return [["", there(my.later.map(video))]];
+    if (id === "saved") return [["", there(my.saved.map(video))]];
+    return grouped(id === "notes" ? noted(my) : history(my), now).map(([name, vids]) => [name, there(vids.map(video))]);
+  })();
+  const full = groups.filter(([, list]) => list.length);
+  const all = () => noted(my).flatMap(([vid]) => (my.cards[vid] ? [markdown(vid, my.cards[vid], my.notes[vid])] : [])).join("\n");
+  return (
+    <div className="pad">
+      <div className="head">
+        <Icon name={icon} className="m" />
+        <h1>{LIST_NAMES[id]}</h1>
+        <span className="gap" />
+        {!full.length ? null : id === "notes" ? (
+          <button type="button" className="btn round" aria-label="More" aria-haspopup="menu" onClick={(event) => menu(event.currentTarget, "All notes", [{ text: "Copy all as Markdown", run: () => copy(all(), "Copied. Paste it into your notes app") }])}>
+            <Icon name="more-1-fill" />
+          </button>
+        ) : (
+          <>
+            {id === "new" && followed ? (
+              <div className="seg" style={vars({ "--i": mine ? 1 : 0 })} role="group" aria-label="Which channels">
+                <button type="button" aria-pressed={!mine} onClick={() => setMine(false)}>All</button>
+                <button type="button" aria-pressed={mine} onClick={() => setMine(true)}>Subscribed</button>
+              </div>
+            ) : null}
+            <Looks page={id} />
+          </>
+        )}
+      </div>
+      {full.length ? (
+        full.map(([name, list]) => (
+          <section key={name} aria-label={name || undefined}>
+            {name ? <h2 className="day">{name}</h2> : <div style={{ height: 12 }} />}
+            {id === "notes" ? (
+              <ul className="rows">
+                {list.map((item) => (
+                  <NoteRow key={item.v} item={item} />
+                ))}
+              </ul>
+            ) : (
+              <Videos videos={list} look={look} day={id === "new"} list={full.flatMap(([, some]) => some.map((item) => item.v))} />
+            )}
+          </section>
+        ))
+      ) : live ? (
+        <Nothing icon={icon} title={title}>{text}</Nothing>
+      ) : null}
+    </div>
+  );
+}
+
+export function WatchPage({ vid, next }: { vid: string; next: string | undefined }) {
+  const { my, video, channel, detail, play, menu, copy } = useApp();
+  const item = video(vid);
+  if (!item) return <Nothing icon="playlist-fill" title="This video isn’t on Matcha TV" action={<a className="btn" href={`https://www.youtube.com/watch?v=${vid}`} target="_blank" rel="noreferrer">Open on YouTube</a>} />;
+  const own = channel(item.c);
+  const seen = Math.min(seenOf(my, item.c), own?.count ?? 0);
+  const saved = my.saved.includes(vid);
+  const about = detail(vid)?.about;
+  const share = (anchor: HTMLElement) => {
+    const link = `https://youtu.be/${vid}`;
+    const seconds = Math.floor(playerTime());
+    menu(anchor, "Share", [
+      { text: "Copy link", run: () => copy(link, "Link copied") },
+      ...(seconds > 0 ? [{ text: `Copy link at ${clock(seconds)}`, run: () => copy(`${link}?t=${seconds}`, `Link copied. It starts at ${clock(seconds)}`) }] : []),
+      "-",
+      { text: "Open on YouTube", run: () => window.open(`${link}${seconds ? `?t=${seconds}` : ""}`, "_blank", "noopener") },
+    ]);
+  };
+  return (
+    <div className="stage">
+      <Pic vid={vid} size="large" className="player" eager />
+      <div className="below">
+        <div>
+          <h1>{item.t}</h1>
+          <div className="who">
+            <A href={to.channel(item.c)}>
+              <Face id={item.c} name={own?.name ?? "?"} size={38} />
+              <span>
+                <b>{short(own?.name ?? "")}</b>
+                {own?.count ? <span className="n">{seen ? `${seen} of ${own.count} seen` : videosOf(own.count)}</span> : null}
+              </span>
+            </A>
+            <span className="gap" />
+            <button type="button" className="btn" aria-pressed={saved} onClick={() => change((now) => ({ ...now, saved: toggled(now.saved, vid, true) }))}>
+              <Icon name={saved ? "bookmark-fill" : "bookmark-line"} />
+              {saved ? "Saved" : "Save"}
+            </button>
+            <button type="button" className="btn" aria-haspopup="menu" onClick={(event) => share(event.currentTarget)}>
+              <Icon name="share-forward-line" />
+              Share
+            </button>
+            {next ? (
+              <button type="button" className="btn" onClick={() => play(next)}>
+                <Icon name="next" />
+                Next
+              </button>
+            ) : null}
+          </div>
+          {item.w || about ? (
+            <div className="words">
+              {item.w ? (
+                <div>
+                  <h2>Why it’s worth watching</h2>
+                  <p>{item.w}</p>
+                </div>
+              ) : null}
+              {about ? (
+                <div>
+                  <h2>What it’s about</h2>
+                  <p>{about}</p>
+                </div>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export const SectionsPage = () => (
+  <div className="pad">
+    <h1>Sections</h1>
+    <Nav phone />
+  </div>
+);
+
+export const NextPage = () => (
+  <div className="pad">
+    <h1>Up next</h1>
+    <UpNext />
+  </div>
+);
+
+const KEYS: [string, string][] = [
+  ["⌘K or /", "Search"],
+  ["Space or K", "Play or pause"],
+  ["J and L", "Back and forward 10 seconds"],
+  ["← and →", "Back and forward 5 seconds"],
+  ["0 to 9", "Jump to a part of the video"],
+  ["N", "Write a note at this moment"],
+  ["Shift N", "Next video"],
+  ["M", "Sound off or on"],
+  ["F", "Full screen"],
+  ["Esc", "Back to the list. The video keeps playing"],
+];
+
+const Out = ({ href, children }: { href: string; children: React.ReactNode }) => (
+  <a href={href} target="_blank" rel="noreferrer">{children}</a>
+);
+
+export function AboutPage() {
+  const { shelf } = useApp();
+  return (
+    <div className="pad">
+      <h1>About Matcha TV</h1>
+      <div className="text" style={{ marginTop: 12 }}>
+        <p>
+          A quiet way to watch YouTube. {new Set(shelf.sections.flatMap((section) => section.channels)).size} channels are sorted into {shelf.sections.length} sections, and a line under each video says why it’s worth your time. You can take notes while you watch, and each line keeps its moment.
+        </p>
+        <h2>Where the videos come from</h2>
+        <p>
+          The sections and channels are picked by hand. Most videos in them, and most of the lines about them, come from <Out href="https://hackertube.org">HackerTube</Out> by Andrej Karpathy, a library of the videos Hacker News readers recommend. It is shared under the <Out href="https://opendatacommons.org/licenses/by/1-0/">Open Data Commons Attribution License</Out>.
+        </p>
+        <h2>Your notes and lists</h2>
+        <p>They stay in this browser. There are no accounts, and Matcha TV doesn’t collect them. Clearing your browser’s data removes them too, so save a backup from Settings now and then.</p>
+        <h2>YouTube</h2>
+        <p>
+          Every video plays in YouTube’s own player, with its ads. Matcha TV uses YouTube’s services. By watching here you agree to <Out href="https://www.youtube.com/t/terms">YouTube’s Terms of Service</Out>, and <Out href="https://policies.google.com/privacy">Google’s Privacy Policy</Out> covers what YouTube collects.
+        </p>
+        <h2>Keys</h2>
+        <dl className="keys">
+          {KEYS.map(([key, text]) => (
+            <div key={key} style={{ display: "contents" }}>
+              <dt>{key}</dt>
+              <dd>{text}</dd>
+            </div>
+          ))}
+        </dl>
+        <h2>Made with</h2>
+        <p>
+          The code is <Out href="https://github.com/Logos52/matchatv">open source</Out>. It began as <Out href="https://github.com/Justmalhar/HTube">HTube</Out> by Malhar Ujawane. The icons are <Out href="https://www.mingcute.com">MingCute</Out>. Matcha TV isn’t made or endorsed by YouTube, Google, Hacker News, or any channel shown here.
+        </p>
+      </div>
+    </div>
+  );
+}

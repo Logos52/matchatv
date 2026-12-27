@@ -41,11 +41,11 @@ export function keepOutOf(creators: readonly KeptOut[]): KeepOut {
  * that names a slug, so a typo elsewhere in it cannot let a creator back in.
  */
 export function readKeepOut(file = KEEP_OUT_FILE): { keepOut: KeepOut; problems: string[] } {
-  if (!fs.existsSync(file)) return { keepOut: NOTHING_KEPT_OUT, problems: [] };
+  if (!fs.existsSync(/*turbopackIgnore: true*/ file)) return { keepOut: NOTHING_KEPT_OUT, problems: [] };
   const where = path.relative(process.cwd(), file) || file;
   let raw: unknown;
   try {
-    raw = JSON.parse(fs.readFileSync(file, "utf8"));
+    raw = JSON.parse(fs.readFileSync(/*turbopackIgnore: true*/ file, "utf8"));
   } catch (error) {
     return { keepOut: NOTHING_KEPT_OUT, problems: [`${where}: ${error instanceof Error ? error.message : "cannot be read"}`] };
   }

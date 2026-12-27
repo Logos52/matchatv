@@ -1,46 +1,33 @@
 import type { Metadata, Viewport } from "next";
 
-import { Shell } from "@/components/shell";
-import { getTiers } from "@/lib/matcha/store";
-import "./globals.css";
-
-const description = "YouTube arranged like TV: networks that carry shows. No accounts.";
-
-// Absolute base for og:image and canonical URLs: explicit site URL, then Vercel's production host.
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  (process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "http://localhost:3000");
+import { KEY } from "@/lib/my";
+import { ABOUT, SITE } from "@/lib/site";
+import "./matcha.css";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
+  metadataBase: new URL(SITE),
   title: { default: "Matcha TV", template: "%s | Matcha TV" },
-  description,
+  description: ABOUT,
   applicationName: "Matcha TV",
-  keywords: ["YouTube", "networks", "shows", "talks", "lectures", "documentaries"],
-  openGraph: { type: "website", siteName: "Matcha TV", title: "Matcha TV", description, locale: "en_US" },
-  twitter: { card: "summary_large_image", title: "Matcha TV", description },
+  openGraph: { type: "website", siteName: "Matcha TV", title: "Matcha TV", description: ABOUT, locale: "en_US" },
+  twitter: { card: "summary_large_image", title: "Matcha TV", description: ABOUT },
 };
 
-export const viewport: Viewport = {
-  viewportFit: "cover",
-  themeColor: "#ffffff",
-};
+export const viewport: Viewport = { viewportFit: "cover", themeColor: "#f5f5f7" };
 
-// Runs before first paint: applies the saved theme so it does not flash.
-// Storage can throw (blocked cookies, some private modes), so the defaults stay on failure.
-const bootScript =
-  "try{var d=document.documentElement,s=localStorage;d.dataset.theme=s.getItem('oht.theme')==='dark'?'dark':'light'}catch(e){}";
+// Runs before the first paint: puts the chosen green on, and notes that this person has things stored
+// here, so the page can wait with what is theirs until it knows. Storage can be blocked.
+const boot = `try{var m=JSON.parse(localStorage.getItem(${JSON.stringify(KEY)})||"null"),d=document.documentElement.dataset;if(m){d.me="";if(m.shade>=1&&m.shade<=5)d.matcha=m.shade}}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // suppressHydrationWarning: bootScript sets data-theme before React hydrates.
-    <html lang="en" className="h-full antialiased" suppressHydrationWarning>
+    // The script above writes on this element before React sees it.
+    <html lang="en" data-matcha="2" suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: bootScript }} />
+        <script dangerouslySetInnerHTML={{ __html: boot }} />
+        <link rel="preconnect" href="https://i.ytimg.com" />
       </head>
-      <body className="min-h-full">
-        <Shell tiers={getTiers().map(({ id, name }) => ({ id, name }))}>{children}</Shell>
-      </body>
+      <body>{children}</body>
     </html>
   );
 }

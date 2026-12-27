@@ -1,0 +1,65 @@
+// What the app shows, in the shape the browser holds it. Short keys: the whole shelf is one download.
+
+/** A video. */
+export type Video = {
+  v: string;
+  /** Title, without the channel's own name at the end. */
+  t: string;
+  /** Channel id: a key of `Shelf.channels`. */
+  c: string;
+  /** One line on why it is worth watching. */
+  w?: string;
+  /** Length in seconds. Known only when the site has a YouTube key. */
+  n?: number;
+  /** New uploads: the day it came out, as 2026-12-24. */
+  d?: string;
+};
+
+export type Channel = {
+  name: string;
+  /** YouTube handle without the @, when it is on the channel list. */
+  handle?: string;
+  about?: string;
+  /** How many of its videos the shelf has. */
+  count: number;
+  /** Best first. Left out until the whole shelf has loaded, unless this page needs it. */
+  videos?: string[];
+};
+
+export type Section = {
+  id: string;
+  name: string;
+  about: string;
+  icon: string;
+  color: string;
+  group: string;
+  /** Place among the pinned ones, for someone who has not chosen their own. */
+  pin?: number;
+  channels: string[];
+  count: number;
+  videos?: string[];
+};
+
+export type Shelf = {
+  groups: string[];
+  sections: Section[];
+  channels: Record<string, Channel>;
+  videos: Record<string, Video>;
+  /** False for the slice a page is served with, true once everything is here. */
+  whole: boolean;
+};
+
+/** What only YouTube knows. Asked for with a key, kept for days at most, never written to a file. */
+export type Extra = {
+  /** Seconds by video id. */
+  lengths: Record<string, number>;
+  /** Channel picture by channel id. */
+  faces: Record<string, string>;
+  /** Uploads of the last 30 days, newest first. */
+  fresh: Video[];
+};
+
+export const NOTHING_EXTRA: Extra = { lengths: {}, faces: {}, fresh: [] };
+
+/** The long text for one video's page, and the video itself for one the shelf does not have. */
+export type Detail = { about?: string; video?: Video; channel?: Channel };
