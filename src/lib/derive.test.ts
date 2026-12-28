@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { after, arranged, front, going, mixed, pinned } from "@/lib/derive";
+import { after, arranged, front, frontOf, going, mixed, pick, pinned, startOf } from "@/lib/derive";
 import { EMPTY, type My } from "@/lib/my";
 import type { Section, Shelf, Video } from "@/lib/shelf-types";
 
@@ -30,6 +30,28 @@ test("Home goes on with the last video, or starts with the first pinned section"
 test("something to play takes turns between the pinned sections and leaves out what is on the page", () => {
   expect(mixed(shelf, EMPTY, new Set(["y1"]), undefined, 4)).toEqual(["y2", "x1", "x2", "x3"]);
   expect(mixed(shelf, EMPTY, new Set(), "y", 2)).toEqual(["x1", "x2"]);
+});
+
+test("a section's front page: the pinned ones, then the best unseen from other channels", () => {
+  const pool = [["a1", "a"], ["a2", "a"], ["b1", "b"], ["t1", "ted"], ["c1", "c"], ["a3", "a"], ["b2", "b"], ["d1", "d"]].map(([v, c]): Video => ({ v, t: v, c }));
+  const own = section("x", pool.map((video) => video.v));
+  const ids = (some: Section, mine = EMPTY) => frontOf(some, mine, pool, (id) => id === "ted").map((pin) => pin.v);
+  expect(ids(own)).toEqual(["a1", "b1", "c1", "d1", "a2", "a3"]);
+  expect(ids(own, my({ seen: { a1: 1, b1: 1 } }))).toEqual(["a2", "c1", "b2", "d1", "a3"]);
+  // Pinned by hand: they stay when they were seen, and one that is not here is passed over.
+  expect(ids({ ...own, front: [{ v: "b2", s: 60 }, { v: "gone" }] }, my({ seen: { b2: 1 } }))).toEqual(["b2", "a1", "c1", "d1", "a2", "b1"]);
+  expect(frontOf({ ...own, front: pool.map(({ v }) => ({ v })) }, EMPTY, pool, () => false).length).toBe(8);
+});
+
+test("a pinned part starts at its beginning, or where someone stopped in it", () => {
+  const pin = { v: "a", s: 100, e: 200 };
+  expect([startOf(pin, EMPTY), startOf(pin, my({ at: { a: [150, 900, 1] } })), startOf(pin, my({ at: { a: [500, 900, 1] } })), startOf(pin, my({ at: { a: [20, 900, 1] } })), startOf({ v: "a" }, EMPTY)]).toEqual([100, 150, 100, 100, undefined]);
+});
+
+test("Home takes a section's pinned videos before the rest", () => {
+  const own: Section = { ...section("x", ["p1", "p2", "x1", "x2"]), front: [{ v: "p1" }, { v: "p2" }] };
+  expect([0, 1, 2].map((day) => pick(own, EMPTY, day, undefined))).toEqual(["p1", "p2", "p1"]);
+  expect(pick(own, my({ seen: { p1: 1, p2: 1 } }), 0, undefined)).toBe("x1");
 });
 
 test("a list by length: filters by it, and puts unknown lengths last", () => {

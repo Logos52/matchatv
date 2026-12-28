@@ -12,7 +12,7 @@ Next.js 16 with React 19. No database, no accounts. The server reads files and a
 
 ## What the server sends
 
-`src/lib/shelf.ts` builds the shelf once: the sections and channels from `channel-list/channels.md`, the looks from `data/matcha/sections.json`, the hand picks from `data/matcha/picks.json`, and the videos of those channels from `data/catalog`. Channels are matched to the library by name.
+`src/lib/shelf.ts` builds the shelf once: the sections in their order, with their pinned videos and channels, from `channel-list/channels.md`, the looks from `data/matcha/sections.json`, lines from `data/matcha/picks.json`, and the videos of those channels from `data/catalog`. `frontOf` in `src/lib/derive.ts` puts a section's front page together in the browser, because it leaves out what someone has seen. Channels are matched to the library by name.
 
 | Address | What |
 |---|---|
@@ -20,7 +20,7 @@ Next.js 16 with React 19. No database, no accounts. The server reads files and a
 | `/shelf.json` | The whole shelf, about 105 KB compressed. Asked for once per visit. |
 | `/extra.json` | Lengths, channel pictures and new uploads. Empty without a YouTube key. |
 | `/api/find?q=` | Search in the whole library, for what is not on the shelf. |
-| `/api/video/<id>` | The longer text about a video, and the video itself when it is not on the shelf. |
+| `/api/video/<id>` | The longer text about a video, its moments, and the video itself when it is not on the shelf. |
 | `/api/channel/<id>` | A channel that is in the library and not on the channel list. |
 
 ## YouTube

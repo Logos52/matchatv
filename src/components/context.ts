@@ -12,6 +12,8 @@ export type PlayOptions = {
   list?: string[];
   /** Open with the notes. */
   notes?: boolean;
+  /** Start here, in seconds, and not where they stopped. */
+  at?: number;
   /** The element that was pressed: its picture grows into the player. */
   from?: Element | null;
 };

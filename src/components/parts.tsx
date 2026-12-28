@@ -5,9 +5,10 @@ import type { AnchorHTMLAttributes, CSSProperties, MouseEvent } from "react";
 import { useApp, type MenuItem } from "@/components/context";
 import { change } from "@/components/use-my";
 import { ICONS, type IconName } from "@/lib/icons";
-import { isSeen, leftOf, markSeen, mins, toggled } from "@/lib/my";
+import { startOf } from "@/lib/derive";
+import { clock, isSeen, leftOf, markSeen, mins, toggled } from "@/lib/my";
 import { to } from "@/lib/route";
-import type { Channel, Section, Video } from "@/lib/shelf-types";
+import type { Channel, Pin, Section, Video } from "@/lib/shelf-types";
 
 export const vars = (values: Record<string, string | number>) => values as CSSProperties;
 
@@ -85,8 +86,8 @@ export function A({ href, onClick, ...rest }: AnchorHTMLAttributes<HTMLAnchorEle
 }
 
 /** A video's title as a link that plays it. Its hit area is the whole row around it. */
-export function Hit({ video, list, notes, children }: { video: Video; list?: string[]; notes?: boolean; children: React.ReactNode }) {
-  const { play } = useApp();
+export function Hit({ video, list, notes, pin, children }: { video: Video; list?: string[]; notes?: boolean; pin?: Pin; children: React.ReactNode }) {
+  const { play, my } = useApp();
   return (
     <a
       className="hit"
@@ -94,7 +95,7 @@ export function Hit({ video, list, notes, children }: { video: Video; list?: str
       onClick={(event) => {
         if (!isPlain(event)) return;
         event.preventDefault();
-        play(video.v, { list, notes, from: event.currentTarget.closest("li, .cont") });
+        play(video.v, { list, notes, at: pin && startOf(pin, my), from: event.currentTarget.closest("li, .cont") });
       }}
     >
       {children}
@@ -128,7 +129,10 @@ const dayName = (day: string, now: number) => {
   return date.toLocaleDateString("en-US", days < 7 ? { weekday: "long" } : { month: "long", day: "numeric" });
 };
 
-export function Meta({ video, day = false, plain = false, before, after }: { video: Video; day?: boolean; plain?: boolean; before?: React.ReactNode; after?: React.ReactNode }) {
+/** Which part of the video is meant. */
+const Part = ({ pin }: { pin: Pin }) => <span className="tag">{pin.e ? `${clock(pin.s!)} to ${clock(pin.e)}` : `from ${clock(pin.s!)}`}</span>;
+
+export function Meta({ video, day = false, plain = false, pin, before, after }: { video: Video; day?: boolean; plain?: boolean; pin?: Pin; before?: React.ReactNode; after?: React.ReactNode }) {
   const { my, now } = useApp();
   return (
     <div className="meta">
@@ -136,7 +140,7 @@ export function Meta({ video, day = false, plain = false, before, after }: { vid
       <By video={video} plain={plain} />
       {after ?? (
         <>
-          <Long video={video} />
+          {pin?.s ? <Part pin={pin} /> : <Long video={video} />}
           {isSeen(my, video.v) ? (
             <span className="tag">
               <Icon name="check-line" />
@@ -187,16 +191,17 @@ export function Dots({ video }: { video: Video }) {
   );
 }
 
-export function Row({ video, list, day, eager, before }: { video: Video; list?: string[]; day?: boolean; eager?: boolean; before?: React.ReactNode }) {
+export function Row({ video, list, day, eager, pin, before }: { video: Video; list?: string[]; day?: boolean; eager?: boolean; pin?: Pin; before?: React.ReactNode }) {
+  const why = pin?.w ?? video.w;
   return (
     <li>
       <Pic vid={video.v} eager={eager} />
       <div>
         <b className="two">
-          <Hit video={video} list={list}>{video.t}</Hit>
+          <Hit video={video} list={list} pin={pin}>{pin?.t ?? video.t}</Hit>
         </b>
-        {video.w ? <span className="why two">{video.w}</span> : null}
-        <Meta video={video} day={day} before={before} />
+        {why ? <span className="why two">{why}</span> : null}
+        <Meta video={video} day={day} pin={pin} before={before} />
       </div>
       <Dots video={video} />
     </li>

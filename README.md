@@ -4,7 +4,7 @@ A quiet way to watch YouTube. Channels are sorted into sections, a line under ea
 
 ## What it does
 
-- **32 sections, 291 channels.** Each section has its videos and its channels. Pin the sections you use most.
+- **32 sections, 290 channels.** Each section opens on a front page: videos pinned by hand, or the best ones you haven't seen. Pin the sections you use most.
 - **List or pictures.** Words first, or thumbnails. Every section remembers which.
 - **A page that never restarts the video.** Go back to the list and the video keeps playing small at the side. Press its title and it is large again.
 - **Notes beside the video.** Press N and write. The video pauses while you type, and each line keeps its time. Press the time to go back there. Copy the lot as Markdown.
@@ -44,9 +44,10 @@ bun run build
 
 | To | Edit |
 |---|---|
-| add or move a channel | `channel-list/channels.md` |
-| put a video first, or write its line | `data/matcha/picks.json` |
-| change a section's icon, color, group or pin | `data/matcha/sections.json` |
+| reorder sections, pin a video to a front page, add a channel | `channel-list/channels.md` |
+| write a line for a library video | `data/matcha/picks.json` |
+| add a summary and moments to a video | `data/matcha/moments/` |
+| change a section's icon, color or group | `data/matcha/sections.json` |
 | keep a creator off the site | `data/matcha/keep-out.json` |
 
 [docs/content.md](docs/content.md) has the formats. `bun test` says when something in them does not fit.
@@ -58,8 +59,8 @@ src/app/           pages, routes and matcha.css, the whole look in one file
 src/components/    the app: frame, pages, player, notes, search
 src/lib/           the shelf, the library, what is stored in the browser, YouTube
 data/catalog/      the HackerTube library
-data/matcha/       sections, picks, keep-out list, and the starter networks
-channel-list/      the public channel list
+data/matcha/       looks, lines, moments, keep-out list, and the starter networks
+channel-list/      the sections in order, with their pinned videos and channels
 docs/              content formats, how it is built, hosting, changes
 design.md          the look, and the rules behind it
 ```

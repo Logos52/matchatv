@@ -1,41 +1,50 @@
 # What is on Matcha TV
 
-The site shows sections. A section has channels, and the videos of those channels. All of it is files in this repository. Change a file, run `bun test`, push, and the site follows.
+The site shows sections. A section has a front page, channels, and the videos of those channels. All of it is files in this repository. Change a file, run `bun test`, push, and the site follows.
 
-## Channels: `channel-list/channels.md`
+## Sections, pinned videos and channels: `channel-list/channels.md`
 
-One heading per section, its subject, and one line per channel:
+One heading per section, its subject, the videos pinned to its front page, and its channels:
 
 ```markdown
-## Yuzu Science
+## Flow Loop Lab
 
-**Subject:** Fun science and play
+**Subject:** AI, learning science and knowledge-craft
+
+**Primary picks (2)**
+
+1. [Its title on YouTube](https://www.youtube.com/watch?v=ID) — Channel name — One sentence on why it is worth watching.
+2. [Its title on YouTube — "Name of the part" (53:54–58:38)](https://www.youtube.com/watch?v=ID&t=3234s) — Channel name — One sentence.
+
+**Channels (1)**
 
 - [Veritasium](https://www.youtube.com/@veritasium) — science and engineering explained through experiments
 ```
 
+- **The order is the order on the site.** The first five sections are the pinned ones and the ones Home picks from. A section at the bottom of this file is at the bottom everywhere.
 - The heading is the section's name. The same name is used in the other files.
-- The link holds the channel's YouTube handle. The words after the dash are shown under the channel's name.
-- A channel can be in more than one section.
-- A channel's videos come from the library in `data/catalog`, matched by the channel's name. One the library does not know is still on the site, with no videos yet. Its new uploads join on their own when the site has a YouTube key.
+- **Pinned videos** are the numbered lines. The first one is large, the others stand beside it. Any YouTube address works, with a start as `t=3234s`, `t=3234` or `t=53m54s`. For a part of a video, its name goes in quotes and its times in brackets. The sentence can be left out. The channel does not have to be on the list.
+- With fewer than six pinned videos, the site fills the front page itself: the best video from each of the section's channels in turn, leaving out what someone has already seen. A section with few videos also shows what its channels put out lately, when the site has a YouTube key.
+- **Channels** hold the YouTube handle in the link. The words after the dash are shown under the channel's name. A channel can be in more than one section, and the order inside a section counts: the first channels come first.
+- A channel's videos come from the library in `data/catalog`, matched by the channel's name. One the library does not know is still on the site, with no videos yet.
 
 ## Looks: `data/matcha/sections.json`
 
 ```json
 { "groups": ["Learn", "Lifestyle", "Entertainment"],
-  "sections": [{ "name": "Yuzu Science", "group": "Learn", "icon": "science-fill", "color": "blue", "pin": 1 }] }
+  "broad": ["TED"],
+  "sections": [{ "name": "Yuzu Science", "group": "Learn", "icon": "science-fill", "color": "blue" }] }
 ```
 
-Sections stand in the order of this file. `icon` is a name from `src/lib/icons.ts`. `color` is one of `blue`, `orange`, `violet`, `teal`, `sky`, `indigo`, `red`, `pink`, `amber`, `fuchsia`. `pin` puts a section among the pinned ones for people who have not chosen their own, in that order.
+`group` is the heading a section stands under in the sidebar. `icon` is a name from `src/lib/icons.ts`. `color` is one of `blue`, `orange`, `violet`, `teal`, `sky`, `indigo`, `red`, `pink`, `amber`, `fuchsia`. `broad` holds the handles of channels with talks about everything. Their videos come after the others and never lead a section by themselves.
 
-## Picks: `data/matcha/picks.json`
+## Lines for library videos: `data/matcha/picks.json`
 
-The videos that come first in a section, with a line on why:
+Videos that come first in a section after the pinned ones, with a line on why:
 
 ```json
 { "Yuzu Science": [
-    { "vid": "AF8d72mA41M", "why": "A gripping story of stubborn persistence, and the start of modern LED light." },
-    { "vid": "EXAMPLE0001", "why": "Why it is worth watching.", "title": "Its title on YouTube", "channel": "Veritasium" }
+    { "vid": "AF8d72mA41M", "why": "A gripping story of stubborn persistence, and the start of modern LED light." }
 ] }
 ```
 
@@ -43,7 +52,23 @@ The videos that come first in a section, with a line on why:
 - `why` is one plain sentence, about 90 characters. Without it the library's own line is shown.
 - `title` and `channel` are needed when the library does not have the video. `channel` is a name from the channel list.
 
-A section shows its picks first, then the rest of its channels' videos, best first by the library's score. A video the library calls news is left out.
+A video the library calls news is left out everywhere.
+
+## Summaries and moments: `data/matcha/moments/<video id>.json`
+
+What a video is about, and three to five moments worth jumping to. They stand under the video:
+
+```json
+{ "vid": "nxi9M5jVTs0", "title": "Its title on YouTube", "channel": "Matt Palmer", "lang": "en",
+  "summary": "One or two plain sentences.",
+  "moments": [{ "at": 95, "label": "What this part is about" }],
+  "from": "captions", "checked": "2026-12-28" }
+```
+
+- `summary` is 240 characters at most. `at` is whole seconds, in order. `label` is 10 words at most, without a period.
+- `lang` is the language spoken. For Chinese the summary and the moments stay folded until someone opens them, so they do not spoil the listening.
+- Everything is in the writer's own words. No lines from a transcript.
+- A file that does not fit is not shown, and `bun test` says what is wrong with it.
 
 ## Kept out: `data/matcha/keep-out.json`
 

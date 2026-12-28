@@ -15,7 +15,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 - One page component draws every address (`src/app/[[...path]]/page.tsx`), so the player is never taken out of the page. Links inside the app go through `A` and `Hit` in `src/components/parts.tsx`. A plain `<a>` to an inside address would stop the video.
 - Nothing may lie on top of YouTube's player, and it is never smaller than 200 by 200 pixels. Those are YouTube's rules.
 - Never show view counts, like counts or subscriber counts. Lengths and upload dates come from YouTube's data service while the site runs. Never write them into a file here.
-- Content is files: `channel-list/channels.md`, `data/matcha/sections.json`, `data/matcha/picks.json`, `data/matcha/keep-out.json`. The formats are in `docs/content.md`. `data/catalog` is not edited by hand.
+- Content is files: `channel-list/channels.md`, `data/matcha/sections.json`, `data/matcha/picks.json`, `data/matcha/moments/`, `data/matcha/keep-out.json`. `channels.md` comes out of a script, so change it there and not here. The formats are in `docs/content.md`. `data/catalog` is not edited by hand.
 - What someone saves or writes stays in their browser under `matcha.v1`. If you change its shape, `read` in `src/lib/my.ts` still has to take the old one.
 - This repository is public, and what is pushed cannot be taken back. No keys, no personal lists, no transcripts, no dictionary text. `data/private` is not to be read.
 - Words: a section holds channels, and a channel holds videos. Say video, not content. No em dashes, no middle dots as separators, no all caps.

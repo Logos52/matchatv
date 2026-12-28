@@ -13,7 +13,7 @@ import { change, myNow, useMy } from "@/components/use-my";
 import { onPop, open, settleScroll, useLive, useMedia, useNav, type Place } from "@/components/use-nav";
 import { after, front, homeOf, mixed, pinned } from "@/lib/derive";
 import { isSeen } from "@/lib/my";
-import { playerNow } from "@/lib/player-bus";
+import { player, playerNow } from "@/lib/player-bus";
 import { watchAction } from "@/lib/player-message";
 import { LIST_NAMES, parse, to, type Route } from "@/lib/route";
 import type { Channel, Detail, Extra, Shelf, Video } from "@/lib/shelf-types";
@@ -107,7 +107,8 @@ export function App({ first }: { first: First }) {
     const vid = route.page === "watch" ? route.vid : (playing ?? "");
     if (!vid) {
       const { lead, picks } = route.page === "home" ? front(shelf, my, first.day, (id) => video(id) !== undefined) : { lead: undefined, picks: [] };
-      return mixed(shelf, my, new Set([lead ?? "", ...picks.map((pick) => pick.vid)]), route.page === "section" ? route.id : undefined, 4);
+      const here = route.page === "section" ? shelf.sections.find((section) => section.id === route.id) : undefined;
+      return mixed(shelf, my, new Set([lead ?? "", ...picks.map((pick) => pick.vid), ...(here?.videos ?? [])]), here?.id, 4);
     }
     if (list) {
       const rest = after(list, vid, my, 12);
@@ -134,13 +135,18 @@ export function App({ first }: { first: First }) {
     setFocus(0);
   }, []);
 
+  /** Where the next video was asked to start. */
+  const asked = useRef<number | undefined>(undefined);
+
   /** Puts a video in the player, in the one that is there when it can take it. */
   const start = useCallback(
     (vid: string, auto = true) => {
       const stored = myNow();
       const [at = 0, length = 0] = stored.at[vid] ?? [];
-      const from = !isSeen(stored, vid) && at >= 10 && (!length || at < length - 5) ? at : 0;
-      if (playing === vid && reel) return;
+      const wish = asked.current;
+      asked.current = undefined;
+      const from = wish ?? (!isSeen(stored, vid) && at >= 10 && (!length || at < length - 5) ? at : 0);
+      if (playing === vid && reel) return wish === undefined ? undefined : player.seek(wish);
       if (!(reel && tube.current?.load(vid, from))) setReel((was) => ({ key: (was?.key ?? 0) + 1, vid, from, auto }));
       setPlaying(vid);
     },
@@ -182,7 +188,7 @@ export function App({ first }: { first: First }) {
   );
 
   const play = useCallback(
-    (vid: string, { list: inside, notes, from }: PlayOptions = {}) => {
+    (vid: string, { list: inside, notes, at, from }: PlayOptions = {}) => {
       const item = video(vid);
       if (item) keepCard(item, channel(item.c));
       if (inside) setList(inside);
@@ -190,6 +196,7 @@ export function App({ first }: { first: First }) {
       change((was) => (was.queue.includes(vid) ? { ...was, queue: was.queue.filter((id) => id !== vid) } : was));
       const picture = from?.querySelector(".pic")?.getBoundingClientRect() ?? null;
       flip.current = picture;
+      asked.current = at;
       // From one video to the next, the back button still leads to the list.
       go(to.watch(vid), route.page === "watch");
       if (route.page === "watch" && route.vid === vid) flip.current = null;
@@ -397,7 +404,8 @@ export function App({ first }: { first: First }) {
         <header className="bar">
           <div>
             <A className="brand" href={to.home} aria-label="Matcha TV, Home">
-              <i />
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/logo.svg" width={28} height={28} alt="" />
               Matcha TV
             </A>
             {back ? (

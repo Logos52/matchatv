@@ -6,6 +6,7 @@ import { getExtra } from "@/lib/extra";
 import { entry, library, search, summary, type Entry } from "@/lib/library";
 import { readKeepOut } from "@/lib/matcha/keep-out";
 import { EMPTY } from "@/lib/my";
+import { readMoments } from "@/lib/moments";
 import { reason } from "@/lib/reason";
 import { isVid, parse, type Route } from "@/lib/route";
 import { shelf as whole, slice, tidy } from "@/lib/shelf";
@@ -49,7 +50,12 @@ export function otherChannel(id: string): { channel: Channel; videos: Video[] } 
 
 /** The long text for a video, and the video itself when it is not on the shelf. Null when the site does not carry it. */
 export async function getDetail(vid: string): Promise<Detail | null> {
-  if (!isVid(vid)) return null;
+  const detail = isVid(vid) ? await getText(vid) : null;
+  // What was written for this site is shorter than the library's own text, and comes with moments.
+  return detail && { ...detail, ...readMoments(vid) };
+}
+
+async function getText(vid: string): Promise<Detail | null> {
   const shelf = whole();
   const item = entry(vid);
   if (item) {

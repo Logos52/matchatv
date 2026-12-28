@@ -2,13 +2,22 @@
 
 A curated set of real YouTube channels for Matcha TV. Every entry is a public channel linked to its official page. This draft is generated from an explicit allowlist; nothing is included by default.
 
-**Sections:** 32 · **Unique channels:** 291
+**Sections:** 32 · **Unique channels:** 290
 
 ---
 
 ## Grok Bot Galaxy
 
 **Subject:** Grok Bot, Claude and AI tools
+
+**Primary picks (6)** — Mattyp and Lauren Tan talks, the primary Grok Bot Galaxy videos
+
+1. [From Assistant to Software Factory - 3 levels](https://www.youtube.com/watch?v=nxi9M5jVTs0) — Matt Palmer
+2. [Software factories, the future of engineering, and mindset with Lauren Tan](https://www.youtube.com/watch?v=7_kbBlaCQ9k) — Matt Palmer
+3. [Why AI Agents Are Turning Into Bots — Lauren Tan & Matt Palmer](https://www.youtube.com/watch?v=wyM8cSv85hk) — Latent Space
+4. [All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI](https://www.youtube.com/watch?v=O_zcc6Xl12g) — AI Engineer
+5. [AI Agents Will Never Replace Humans | Matt Palmer](https://www.youtube.com/watch?v=jcHagEPk5O0) — MTS
+6. [Poteto's secret to quality AI Code](https://www.youtube.com/watch?v=oUxt3qG3QvE) — Syntax
 
 **Channels (35)**
 
@@ -48,11 +57,48 @@ A curated set of real YouTube channels for Matcha TV. Every entry is a public ch
 - [Claude](https://www.youtube.com/@claude) — official Claude channel: product explainers, Claude Code walkthroughs and use cases
 - [Anthropic](https://www.youtube.com/@anthropic-ai) — official Anthropic talks on Claude, safety and research
 
+## Flow Loop Lab
+
+**Subject:** AI, learning science and knowledge-craft
+
+**Primary picks (1)**
+
+1. [Software factories, the future of engineering, and mindset with Lauren Tan — "Everything is developer experience" (53:54–58:38)](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=3234s) — Matt Palmer — headliner: unpacks the DevEx triangle (flow state, feedback loops, cognitive load) and maps all three onto AI agents and human workflows
+
+**Channels (17)**
+
+- [Justin Sung](https://www.youtube.com/@JustinSung) — learning science: how to study, remember and think more effectively
+- [iCanStudy](https://www.youtube.com/@icanstudystudent) — Justin Sung's iCanStudy: step-by-step study systems, priming, note-taking and self-testing
+- [Lex Fridman](https://www.youtube.com/@LexFridman) — long conversations about AI, science, and humanity
+- [Two Minute Papers](https://www.youtube.com/@TwoMinutePapers) — short explainers on new AI research papers
+- [Computerphile](https://www.youtube.com/@Computerphile) — how computers, algorithms and AI work, explained by researchers
+- [AI Explained](https://www.youtube.com/@aiexplained-official) — careful, sober coverage of AI model releases and research
+- [Matt Wolfe](https://www.youtube.com/@mreflow) — Matt Wolfe on AI tools, news and practical workflows
+- [Matthew Berman](https://www.youtube.com/@matthew_berman) — AI model tests, agents and tool demos
+- [Dwarkesh Patel](https://www.youtube.com/@DwarkeshPatel) — in-depth interviews with AI researchers and thinkers
+- [Thomas Frank Explains](https://www.youtube.com/@ThomasFrankExplains) — study methods, note-taking and productivity systems
+- [Ali Abdaal](https://www.youtube.com/@AliAbdaal) — productivity, study techniques and building a life of learning
+- [DeepLearningAI](https://www.youtube.com/@Deeplearningai) — DeepLearning.AI courses and talks on machine learning
+- [OpenAI](https://www.youtube.com/@OpenAI) — official OpenAI product demos and research talks
+- [Anthropic](https://www.youtube.com/@anthropic-ai) — official Anthropic talks on Claude, safety and research
+- [Google DeepMind](https://www.youtube.com/@googledeepmind) — Google DeepMind research and AI explainers
+- [Linking Your Thinking with Nick Milo](https://www.youtube.com/@LinkingYourThinking) — Nick Milo on linking notes and building a personal knowledge system
+- [Peter H. Diamandis](https://www.youtube.com/@peterdiamandis) — Moonshots with Peter Diamandis: long-form interviews and weekly roundups on AI, future tech and longevity
+
+## Study Habits
+
+**Subject:** Study habits: how to learn effectively
+
+**Channels (2)**
+
+- [Justin Sung](https://www.youtube.com/@JustinSung) — a learning coach and former medical doctor on how to learn effectively
+- [iCanStudy](https://www.youtube.com/@icanstudystudent) — evidence-based study methods and learning strategy
+
 ## Dr Eggbot AI Bots
 
 **Subject:** Designing AI bots, agents and automations
 
-**Channels (13)**
+**Channels (12)**
 
 - [IBM Technology](https://www.youtube.com/@IBMTechnology) — short whiteboard explainers on AI, cloud and security
 - [All About AI](https://www.youtube.com/@AllAboutAI) — hands-on AI tool and agent tutorials
@@ -62,35 +108,57 @@ A curated set of real YouTube channels for Matcha TV. Every entry is a public ch
 - [Alex Finn](https://www.youtube.com/@AlexFinnOfficial) — AI agent and productivity tool experiments
 - [Matt Wolfe](https://www.youtube.com/@mreflow) — Matt Wolfe on AI tools, news and practical workflows
 - [Matthew Berman](https://www.youtube.com/@matthew_berman) — AI model tests, agents and tool demos
-- [Andrej Karpathy](https://www.youtube.com/@AndrejKarpathy) — Andrej Karpathy's lessons on neural networks and LLMs from scratch
 - [OpenAI](https://www.youtube.com/@OpenAI) — official OpenAI product demos and research talks
 - [Anthropic](https://www.youtube.com/@anthropic-ai) — official Anthropic talks on Claude, safety and research
 - [Grok Build](https://www.youtube.com/@grok_build) — official Grok Build channel: AI-assisted coding walkthroughs
 - [DeepLearningAI](https://www.youtube.com/@Deeplearningai) — DeepLearning.AI courses and talks on machine learning
 
-## Intake Learning
+## Tofu Design
 
-**Subject:** AI, learning science and knowledge-craft
+**Subject:** Design: UI/UX, front-end and minimal visual design
 
 **Channels (17)**
 
-- [Andrej Karpathy](https://www.youtube.com/@AndrejKarpathy) — Andrej Karpathy's lessons on neural networks and LLMs from scratch
-- [3Blue1Brown](https://www.youtube.com/@3blue1brown) — visual, intuition-first math: linear algebra, calculus, neural networks
-- [Lex Fridman](https://www.youtube.com/@LexFridman) — long conversations about AI, science, and humanity
-- [Two Minute Papers](https://www.youtube.com/@TwoMinutePapers) — short explainers on new AI research papers
-- [Computerphile](https://www.youtube.com/@Computerphile) — how computers, algorithms and AI work, explained by researchers
-- [AI Explained](https://www.youtube.com/@aiexplained-official) — careful, sober coverage of AI model releases and research
-- [Matt Wolfe](https://www.youtube.com/@mreflow) — Matt Wolfe on AI tools, news and practical workflows
-- [Matthew Berman](https://www.youtube.com/@matthew_berman) — AI model tests, agents and tool demos
-- [Dwarkesh Patel](https://www.youtube.com/@DwarkeshPatel) — in-depth interviews with AI researchers and thinkers
-- [Justin Sung](https://www.youtube.com/@JustinSung) — learning science: how to study, remember and think more effectively
-- [Thomas Frank Explains](https://www.youtube.com/@ThomasFrankExplains) — study methods, note-taking and productivity systems
-- [Ali Abdaal](https://www.youtube.com/@AliAbdaal) — productivity, study techniques and building a life of learning
-- [DeepLearningAI](https://www.youtube.com/@Deeplearningai) — DeepLearning.AI courses and talks on machine learning
-- [OpenAI](https://www.youtube.com/@OpenAI) — official OpenAI product demos and research talks
-- [Anthropic](https://www.youtube.com/@anthropic-ai) — official Anthropic talks on Claude, safety and research
-- [Google DeepMind](https://www.youtube.com/@googledeepmind) — Google DeepMind research and AI explainers
-- [Linking Your Thinking with Nick Milo](https://www.youtube.com/@LinkingYourThinking) — Nick Milo on linking notes and building a personal knowledge system
+- [DesignCourse](https://www.youtube.com/@DesignCourse) — UI design, web design and front-end tutorials from Gary Simon
+- [The Futur](https://www.youtube.com/@thefutur) — design, branding and creative business advice from Chris Do
+- [AJ&Smart](https://www.youtube.com/@AJSmart) — design thinking, UX workshops and design sprints from AJ&Smart
+- [NNgroup](https://www.youtube.com/@NNgroup) — Nielsen Norman Group: research-backed UX and usability lessons
+- [Figma](https://www.youtube.com/@figma) — Figma tutorials, design systems and product design talks
+- [Google Design](https://www.youtube.com/@GoogleDesign) — design thinking and product design talks from Google
+- [Erik Kennedy](https://www.youtube.com/@erikdkennedy) — UI design tips and critiques from Erik Kennedy
+- [Elizabeth Alli - DesignerUp](https://www.youtube.com/@DesignerUp) — UX/UI design portfolios, careers and case studies
+- [CharliMarieTV](https://www.youtube.com/@CharliMarieTV) — creative workflows, design tools and visual design tips
+- [Mizko](https://www.youtube.com/@Mizko) — UI/UX design, freelance and design-career advice
+- [Design Theory](https://www.youtube.com/@Design.Theory) — Design Theory: design essays and ideas
+- [99% Invisible](https://www.youtube.com/@99PI) — stories about the hidden design in everyday things
+- [Gareth David Studio](https://www.youtube.com/@GarethDavidStudio) — typography, branding and graphic design skills
+- [Nerdwriter1](https://www.youtube.com/@Nerdwriter1) — video essays on art, design, writing and ideas
+- [Kevin Powell](https://www.youtube.com/@kevinpowell) — CSS and responsive layout, taught clearly
+- [Canva](https://www.youtube.com/@canva) — Canva tutorials for layouts, presentations and visual content
+- [DamiLee](https://www.youtube.com/@DamiLeeArch) — architecture video essays that explain cities, buildings and culture for a general audience
+
+## Mochi UX
+
+**Subject:** UI/UX design: how screens, flows and everyday products are designed for people
+
+**Channels (16)**
+
+- [DesignCourse](https://www.youtube.com/@DesignCourse) — UI design, web design and front-end tutorials from Gary Simon
+- [AJ&Smart](https://www.youtube.com/@AJSmart) — design thinking, UX workshops and design sprints from AJ&Smart
+- [NNgroup](https://www.youtube.com/@NNgroup) — Nielsen Norman Group: research-backed UX and usability lessons
+- [Figma](https://www.youtube.com/@figma) — Figma tutorials, design systems and product design talks
+- [Erik Kennedy](https://www.youtube.com/@erikdkennedy) — UI design tips and critiques from Erik Kennedy
+- [Elizabeth Alli - DesignerUp](https://www.youtube.com/@DesignerUp) — UX/UI design portfolios, careers and case studies
+- [CharliMarieTV](https://www.youtube.com/@CharliMarieTV) — creative workflows, design tools and visual design tips
+- [Mizko](https://www.youtube.com/@Mizko) — UI/UX design, freelance and design-career advice
+- [Google Design](https://www.youtube.com/@GoogleDesign) — design thinking and product design talks from Google
+- [The Futur](https://www.youtube.com/@thefutur) — design, branding and creative business advice from Chris Do
+- [99% Invisible](https://www.youtube.com/@99PI) — stories about the hidden design in everyday things
+- [Design Theory](https://www.youtube.com/@Design.Theory) — Design Theory: design essays and ideas
+- [Will Paterson](https://www.youtube.com/@willpatersondesign) — graphic design and visual identity tutorials
+- [Kevin Powell](https://www.youtube.com/@kevinpowell) — CSS and responsive layout, taught clearly
+- [Adobe Creative Cloud](https://www.youtube.com/@AdobeCreativeCloud) — Adobe Creative Cloud tutorials on design, photo and video tools
+- [DamiLee](https://www.youtube.com/@DamiLeeArch) — architecture video essays that explain cities, buildings and culture for a general audience
 
 ## Wiki Desk Notes
 
@@ -124,23 +192,6 @@ A curated set of real YouTube channels for Matcha TV. Every entry is a public ch
 - [Matt Palmer](https://www.youtube.com/@mattpalmer) — Grok Bot walkthroughs and talks on working with AI agents, including with Lauren Tan
 - [Latent Space](https://www.youtube.com/@LatentSpacePod) — AI engineering interviews, including how Grok Bot's team builds and uses agents
 
-## Botnoulli Math
-
-**Subject:** Math first principles: intuition-first ideas, puzzles and the logic behind quantitative thinking
-
-**Channels (10)**
-
-- [3Blue1Brown](https://www.youtube.com/@3blue1brown) — visual, intuition-first math: linear algebra, calculus, neural networks
-- [Numberphile](https://www.youtube.com/@numberphile) — friendly conversations with mathematicians about numbers and puzzles
-- [Stand-up Maths](https://www.youtube.com/@standupmaths) — Matt Parker's fun, hands-on maths and quirky experiments
-- [Khan Academy](https://www.youtube.com/@khanacademy) — free step-by-step lessons across math, science, economics and more
-- [Mathologer](https://www.youtube.com/@Mathologer) — deep, beautifully animated tours of surprising mathematical ideas
-- [Zach Star](https://www.youtube.com/@zachstar) — animated math and physics with a focus on insight
-- [BriTheMathGuy](https://www.youtube.com/@BriTheMathGuy) — bite-sized math concepts and proofs, light and approachable
-- [Mathemaniac](https://www.youtube.com/@mathemaniac) — animated explanations of ideas in university math
-- [MindYourDecisions](https://www.youtube.com/@MindYourDecisions) — math puzzles, logic problems and everyday probability
-- [TED-Ed](https://www.youtube.com/@TEDEd) — short animated lessons on science, history, language and big ideas
-
 ## Tsuki Everyday Tech
 
 **Subject:** Everyday tech how-tos and life admin: phones, apps, accounts and getting errands done
@@ -161,52 +212,6 @@ A curated set of real YouTube channels for Matcha TV. Every entry is a public ch
 - [Malwarebytes](https://www.youtube.com/@Malwarebytes) — staying safe from malware, scams and phishing
 - [Bitwarden](https://www.youtube.com/@bitwarden) — passwords, two-factor and account security
 - [NerdWallet](https://www.youtube.com/@NerdWallet) — plain-language money, credit and shopping decisions
-
-## Tofu Design
-
-**Subject:** Design: UI/UX, front-end and minimal visual design
-
-**Channels (17)**
-
-- [DesignCourse](https://www.youtube.com/@DesignCourse) — UI design, web design and front-end tutorials from Gary Simon
-- [The Futur](https://www.youtube.com/@thefutur) — design, branding and creative business advice from Chris Do
-- [AJ&Smart](https://www.youtube.com/@AJSmart) — design thinking, UX workshops and design sprints from AJ&Smart
-- [NNgroup](https://www.youtube.com/@NNgroup) — Nielsen Norman Group: research-backed UX and usability lessons
-- [Figma](https://www.youtube.com/@figma) — Figma tutorials, design systems and product design talks
-- [Google Design](https://www.youtube.com/@GoogleDesign) — design thinking and product design talks from Google
-- [Erik Kennedy](https://www.youtube.com/@erikdkennedy) — UI design tips and critiques from Erik Kennedy
-- [Elizabeth Alli - DesignerUp](https://www.youtube.com/@DesignerUp) — UX/UI design portfolios, careers and case studies
-- [CharliMarieTV](https://www.youtube.com/@CharliMarieTV) — creative workflows, design tools and visual design tips
-- [Mizko](https://www.youtube.com/@Mizko) — UI/UX design, freelance and design-career advice
-- [Design Theory](https://www.youtube.com/@Design.Theory) — Design Theory: design essays and ideas
-- [99% Invisible](https://www.youtube.com/@99PI) — stories about the hidden design in everyday things
-- [Gareth David Studio](https://www.youtube.com/@GarethDavidStudio) — typography, branding and graphic design skills
-- [Nerdwriter1](https://www.youtube.com/@Nerdwriter1) — video essays on art, design, writing and ideas
-- [Kevin Powell](https://www.youtube.com/@kevinpowell) — CSS and responsive layout, taught clearly
-- [Canva](https://www.youtube.com/@canva) — Canva tutorials for layouts, presentations and visual content
-- [DamiLee](https://www.youtube.com/@DamiLeeArch) — architecture video essays that explain cities, buildings and culture for a general audience
-
-## Mochi UX
-
-**Subject:** UI/UX design: how screens, flows and everyday products are designed for people
-
-**Channels (15)**
-
-- [DesignCourse](https://www.youtube.com/@DesignCourse) — UI design, web design and front-end tutorials from Gary Simon
-- [AJ&Smart](https://www.youtube.com/@AJSmart) — design thinking, UX workshops and design sprints from AJ&Smart
-- [NNgroup](https://www.youtube.com/@NNgroup) — Nielsen Norman Group: research-backed UX and usability lessons
-- [Figma](https://www.youtube.com/@figma) — Figma tutorials, design systems and product design talks
-- [Erik Kennedy](https://www.youtube.com/@erikdkennedy) — UI design tips and critiques from Erik Kennedy
-- [Elizabeth Alli - DesignerUp](https://www.youtube.com/@DesignerUp) — UX/UI design portfolios, careers and case studies
-- [CharliMarieTV](https://www.youtube.com/@CharliMarieTV) — creative workflows, design tools and visual design tips
-- [Mizko](https://www.youtube.com/@Mizko) — UI/UX design, freelance and design-career advice
-- [Google Design](https://www.youtube.com/@GoogleDesign) — design thinking and product design talks from Google
-- [The Futur](https://www.youtube.com/@thefutur) — design, branding and creative business advice from Chris Do
-- [99% Invisible](https://www.youtube.com/@99PI) — stories about the hidden design in everyday things
-- [Design Theory](https://www.youtube.com/@Design.Theory) — Design Theory: design essays and ideas
-- [Will Paterson](https://www.youtube.com/@willpatersondesign) — graphic design and visual identity tutorials
-- [Kevin Powell](https://www.youtube.com/@kevinpowell) — CSS and responsive layout, taught clearly
-- [Adobe Creative Cloud](https://www.youtube.com/@AdobeCreativeCloud) — Adobe Creative Cloud tutorials on design, photo and video tools
 
 ## Onigiri Storytelling
 
@@ -320,7 +325,7 @@ A curated set of real YouTube channels for Matcha TV. Every entry is a public ch
 
 **Subject:** Visual communication: page layout, typography and making information easy to scan
 
-**Channels (14)**
+**Channels (15)**
 
 - [Canva](https://www.youtube.com/@canva) — Canva tutorials for layouts, presentations and visual content
 - [Figma](https://www.youtube.com/@figma) — Figma tutorials, design systems and product design talks
@@ -336,6 +341,7 @@ A curated set of real YouTube channels for Matcha TV. Every entry is a public ch
 - [Nerdwriter1](https://www.youtube.com/@Nerdwriter1) — video essays on art, design, writing and ideas
 - [99% Invisible](https://www.youtube.com/@99PI) — stories about the hidden design in everyday things
 - [Erik Kennedy](https://www.youtube.com/@erikdkennedy) — UI design tips and critiques from Erik Kennedy
+- [DamiLee](https://www.youtube.com/@DamiLeeArch) — architecture video essays that explain cities, buildings and culture for a general audience
 
 ## Yuzu Science
 
@@ -436,7 +442,7 @@ A curated set of real YouTube channels for Matcha TV. Every entry is a public ch
 
 **Subject:** Long-form interviews on technology, economics and big ideas
 
-**Channels (14)**
+**Channels (15)**
 
 - [All-In Podcast](https://www.youtube.com/@allin) — All-In Podcast: tech, economics and politics conversations
 - [fern](https://www.youtube.com/@fern-tv) — Fern: long-form 3D documentary and investigative essays on world events
@@ -452,6 +458,7 @@ A curated set of real YouTube channels for Matcha TV. Every entry is a public ch
 - [The Diary Of A CEO](https://www.youtube.com/@TheDiaryOfACEO) — long interviews on business, health and psychology
 - [Acquired](https://www.youtube.com/@AcquiredFM) — deep histories of great companies
 - [TED](https://www.youtube.com/@TED) — talks from experts on technology, education, design and life
+- [Peter H. Diamandis](https://www.youtube.com/@peterdiamandis) — Moonshots with Peter Diamandis: long-form interviews and weekly roundups on AI, future tech and longevity
 
 ## Spectator Tech Reviews
 
@@ -647,11 +654,18 @@ A curated set of real YouTube channels for Matcha TV. Every entry is a public ch
 - [That Philippines Life](https://www.youtube.com/@ThatPhilippinesLife) — a Canadian expat's daily experiences and culture across the Philippines
 - [Hour Philippines TV](https://www.youtube.com/@HourPhilippines) — food, travel and nightlife guide to the Philippines
 
-## Study Habits
+## Botnoulli Math
 
-**Subject:** Study habits: how to learn effectively
+**Subject:** Math first principles: intuition-first ideas, puzzles and the logic behind quantitative thinking
 
-**Channels (2)**
+**Channels (9)**
 
-- [Justin Sung](https://www.youtube.com/@JustinSung) — a learning coach and former medical doctor on how to learn effectively
-- [iCanStudy](https://www.youtube.com/@icanstudystudent) — evidence-based study methods and learning strategy
+- [Numberphile](https://www.youtube.com/@numberphile) — friendly conversations with mathematicians about numbers and puzzles
+- [Stand-up Maths](https://www.youtube.com/@standupmaths) — Matt Parker's fun, hands-on maths and quirky experiments
+- [Khan Academy](https://www.youtube.com/@khanacademy) — free step-by-step lessons across math, science, economics and more
+- [Mathologer](https://www.youtube.com/@Mathologer) — deep, beautifully animated tours of surprising mathematical ideas
+- [Zach Star](https://www.youtube.com/@zachstar) — animated math and physics with a focus on insight
+- [BriTheMathGuy](https://www.youtube.com/@BriTheMathGuy) — bite-sized math concepts and proofs, light and approachable
+- [Mathemaniac](https://www.youtube.com/@mathemaniac) — animated explanations of ideas in university math
+- [MindYourDecisions](https://www.youtube.com/@MindYourDecisions) — math puzzles, logic problems and everyday probability
+- [TED-Ed](https://www.youtube.com/@TEDEd) — short animated lessons on science, history, language and big ideas

@@ -7,12 +7,12 @@ import { A, Card, Dots, Face, Hit, Icon, Looks, Meta, Nothing, Pic, Row, Section
 import { UpNext } from "@/components/panel";
 import { Nav } from "@/components/side";
 import { change } from "@/components/use-my";
-import { arranged, front, pinned, seenOf, type Order, type Show, type Size } from "@/lib/derive";
+import { arranged, front, frontOf, pinned, seenOf, startOf, type Order, type Show, type Size } from "@/lib/derive";
 import type { IconName } from "@/lib/icons";
 import { clock, grouped, history, isSeen, markdown, noted, toggled } from "@/lib/my";
-import { playerTime } from "@/lib/player-bus";
+import { player, playerTime } from "@/lib/player-bus";
 import { LIST_NAMES, to, type ListId, type Tab } from "@/lib/route";
-import type { Section, Video } from "@/lib/shelf-types";
+import type { Detail, Pin, Section, Video } from "@/lib/shelf-types";
 
 const there = <T,>(list: (T | undefined)[]): T[] => list.filter((item): item is T => item !== undefined);
 
@@ -128,19 +128,67 @@ function Sort({ choice, choose }: { choice: Choice; choose: (next: Choice) => vo
 
 const Empty = () => <p className="note">Nothing here with those choices.</p>;
 
+/** The top of a section: one large video, the others beside it. */
+function Front({ places, list }: { places: { pin: Pin; video: Video }[]; list: string[] }) {
+  const { play, my } = useApp();
+  const [{ pin, video }, ...others] = places;
+  const why = pin.w ?? video.w;
+  const at = startOf(pin, my);
+  return (
+    <div className={others.length > 2 ? "front mine" : "front few mine"}>
+      <section className="cont" aria-label="First to watch">
+        <Pic vid={video.v} size="large" eager />
+        <div>
+          <h2>
+            <Hit video={video} list={list} pin={pin}>{pin.t ?? video.t}</Hit>
+          </h2>
+          {pin.t ? <p className="of">From “{video.t}”</p> : null}
+          {why ? <p>{why}</p> : null}
+          <Meta video={video} pin={pin} />
+          <button type="button" className="btn go" onClick={(event) => play(video.v, { list, at, from: event.currentTarget.closest(".cont") })}>
+            <Icon name="play" />
+            {at ? `Play from ${clock(at)}` : "Play"}
+          </button>
+        </div>
+      </section>
+      {others.length ? (
+        <ul className="rows">
+          {others.map((item) => (
+            <Row key={item.video.v} video={item.video} pin={item.pin} list={list} eager />
+          ))}
+        </ul>
+      ) : null}
+    </div>
+  );
+}
+
+/** A section with fewer videos than this also shows what its channels put out lately. */
+const FEW = 12;
+
 export function SectionPage({ section, tab }: { section: Section; tab: Tab }) {
-  const { my, play, video, channel, shelf } = useApp();
-  const { list, choice, choose } = useArranged(there((section.videos ?? []).map(video)));
+  const { my, play, video, channel, shelf, extra } = useApp();
+  const fresh = section.count < FEW ? extra.fresh.filter((item) => section.channels.includes(item.c)) : [];
+  const pool = [...there((section.videos ?? []).map(video)), ...fresh];
+  const { list, choice, choose } = useArranged(pool);
   const look = my.look[section.id] ?? "list";
+  const count = section.count + fresh.length;
   const first = list.find((item) => !isSeen(my, item.v)) ?? list[0];
+  // Someone who filters or sorts wants the whole list, not a front page.
+  const asIs = choice.show === "all" && choice.size === "any" && choice.order === "best";
+  const places = asIs ? frontOf(section, my, pool, (id) => Boolean(channel(id)?.broad)).flatMap((pin) => {
+    const found = pool.find((item) => item.v === pin.v);
+    return found ? [{ pin, video: found }] : [];
+  }) : [];
+  const order = list.map((item) => item.v);
+  const below = list.filter((item) => !places.some((place) => place.pin.v === item.v));
   return (
     <div className="pad">
       <div className="head">
         <SectionIcon section={section} />
         <h1>{section.name}</h1>
         <span className="gap" />
-        {tab === "videos" && first ? (
-          <button type="button" className="btn" onClick={() => play(first.v, { list: list.map((item) => item.v) })}>
+        {tab === "videos" && first && !places.length ? (
+          <button type="button" className="btn" onClick={() => play(first.v, { list: order })}>
             <Icon name="play" />
             Play
           </button>
@@ -150,14 +198,14 @@ export function SectionPage({ section, tab }: { section: Section; tab: Tab }) {
       <div className="ctl">
         <div className="seg" style={vars({ "--i": tab === "videos" ? 0 : 1 })}>
           <A href={to.section(section.id)} aria-current={tab === "videos" ? "page" : undefined}>
-            Videos<span className="n">{section.count}</span>
+            Videos<span className="n">{count}</span>
           </A>
           <A href={to.section(section.id, "channels")} aria-current={tab === "channels" ? "page" : undefined}>
             Channels<span className="n">{section.channels.length}</span>
           </A>
         </div>
         <span className="gap" />
-        {tab === "videos" && section.count ? (
+        {tab === "videos" && count ? (
           <>
             <Sort choice={choice} choose={choose} />
             <Looks page={section.id} />
@@ -183,7 +231,15 @@ export function SectionPage({ section, tab }: { section: Section; tab: Tab }) {
           })}
         </ul>
       ) : list.length ? (
-        <Videos videos={list} look={look} />
+        <>
+          {places.length ? <Front places={places} list={order} /> : null}
+          {places.length && below.length ? (
+            <div className="strip">
+              <h2>More videos</h2>
+            </div>
+          ) : null}
+          {below.length ? <Videos videos={below} look={look} list={order} day={fresh.length > 0} /> : null}
+        </>
       ) : section.count ? (
         section.videos && shelf.whole ? <Empty /> : null
       ) : (
@@ -344,6 +400,39 @@ export function ListPage({ id }: { id: ListId }) {
   );
 }
 
+/** What a video is about, and the moments worth jumping to. */
+const About = ({ detail: { about, moments } }: { detail: Detail }) => (
+  <>
+    {about ? (
+      <div>
+        <h2>What it’s about</h2>
+        <p>{about}</p>
+      </div>
+    ) : null}
+    {moments?.length ? (
+      <div>
+        <h2>Worth jumping to</h2>
+        <ul className="jumps">
+          {moments.map(({ at, label }) => (
+            <li key={at}>
+              <button
+                type="button"
+                onClick={() => {
+                  player.seek(at);
+                  player.play();
+                }}
+              >
+                <time>{clock(at)}</time>
+                <span>{label}</span>
+              </button>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ) : null}
+  </>
+);
+
 export function WatchPage({ vid, next }: { vid: string; next: string | undefined }) {
   const { my, video, channel, detail, play, menu, copy } = useApp();
   const item = video(vid);
@@ -351,7 +440,7 @@ export function WatchPage({ vid, next }: { vid: string; next: string | undefined
   const own = channel(item.c);
   const seen = Math.min(seenOf(my, item.c), own?.count ?? 0);
   const saved = my.saved.includes(vid);
-  const about = detail(vid)?.about;
+  const more = detail(vid);
   const share = (anchor: HTMLElement) => {
     const link = `https://youtu.be/${vid}`;
     const seconds = Math.floor(playerTime());
@@ -392,7 +481,7 @@ export function WatchPage({ vid, next }: { vid: string; next: string | undefined
               </button>
             ) : null}
           </div>
-          {item.w || about ? (
+          {item.w || more?.about || more?.moments ? (
             <div className="words">
               {item.w ? (
                 <div>
@@ -400,11 +489,13 @@ export function WatchPage({ vid, next }: { vid: string; next: string | undefined
                   <p>{item.w}</p>
                 </div>
               ) : null}
-              {about ? (
-                <div>
-                  <h2>What it’s about</h2>
-                  <p>{about}</p>
-                </div>
+              {more?.fold ? (
+                <details>
+                  <summary>Show what it’s about</summary>
+                  <About detail={more} />
+                </details>
+              ) : more ? (
+                <About detail={more} />
               ) : null}
             </div>
           ) : null}

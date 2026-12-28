@@ -65,12 +65,13 @@ Sentence case everywhere. Numbers line up (`tabular-nums`).
 
 - **A row**: a picture 164 pixels wide, the title, one line on why, then the channel and the length in grey. The whole row plays the video. The channel's name goes to the channel. The three dots appear when you point at it.
 - **A picture**: 16 to 9, 9 pixel corners, a thin line and a soft shadow so a white thumbnail still has an edge. No badges, no length on top of it.
+- **A section's front page**: one large picture with its title, line and the green button, and up to five small rows beside it. For a pinned part of a video the title is the part's name, and the button says where it starts. It gives way to the plain list when someone filters or sorts.
 - **In pictures**: as many columns of at least 216 pixels as fit.
 - **Buttons**: 32 pixels high, round ends. Grey, or green for the one that starts something.
 - **Two choices** sit in one grey pill with a white thumb that slides.
 - **Menus and search** look like the Mac's own: white, slightly see-through, 13 and 20 pixel corners.
 - **Icons** are MingCute, filled for places and things, outlined for actions. They are in `src/lib/icons.ts`.
-- **The logo** is a green circle for now.
+- **The logo** is supplied artwork, the avatar of the bot that looks after the content, in hojicha brown `#936439`: `public/logo.svg`, with the same drawing in `src/app` and `public/icons`. It is the only brown on the site.
 
 ## Watching
 
@@ -78,6 +79,7 @@ The player is as large as the sheet allows with room left for the title and the 
 
 - Going back keeps the video playing, small, at the top of the right side. In a narrower window it sits at the bottom right. On a phone the video stops, because there is no room for both.
 - Nothing ever lies on top of the player. When you search, it moves aside.
+- Moments are lines with a time in front, under what the video is about. Pressing one jumps there.
 - Notes are a white sheet of their own next to it. The time stands in front of each line. The last line is always empty and shows where the video is now.
 
 ## Sizes of window

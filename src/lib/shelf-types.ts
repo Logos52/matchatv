@@ -20,10 +20,24 @@ export type Channel = {
   /** YouTube handle without the @, when it is on the channel list. */
   handle?: string;
   about?: string;
+  /** Talks about everything. Its videos come after the others and never lead a section by themselves. */
+  broad?: boolean;
   /** How many of its videos the shelf has. */
   count: number;
   /** Best first. Left out until the whole shelf has loaded, unless this page needs it. */
   videos?: string[];
+};
+
+/** A place on a section's front page: a video, or a part of one. */
+export type Pin = {
+  v: string;
+  /** Where the part starts and ends, in seconds. */
+  s?: number;
+  e?: number;
+  /** What the part is called. */
+  t?: string;
+  /** Why this one, here. */
+  w?: string;
 };
 
 export type Section = {
@@ -35,6 +49,8 @@ export type Section = {
   group: string;
   /** Place among the pinned ones, for someone who has not chosen their own. */
   pin?: number;
+  /** What was pinned to the front page by hand. The app fills the rest. */
+  front?: Pin[];
   channels: string[];
   count: number;
   videos?: string[];
@@ -61,5 +77,8 @@ export type Extra = {
 
 export const NOTHING_EXTRA: Extra = { lengths: {}, faces: {}, fresh: [] };
 
-/** The long text for one video's page, and the video itself for one the shelf does not have. */
-export type Detail = { about?: string; video?: Video; channel?: Channel };
+/** A moment worth jumping to, in seconds. */
+export type Moment = { at: number; label: string };
+
+/** The long text for one video's page, and the video itself for one the shelf does not have. `fold`: keep it closed until asked, because reading it would spoil the listening. */
+export type Detail = { about?: string; moments?: Moment[]; fold?: boolean; video?: Video; channel?: Channel };

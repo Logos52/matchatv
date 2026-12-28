@@ -1,7 +1,7 @@
 // What to show, worked out from the shelf and from what this person has done.
 
 import { isSeen, isStarted, underway, type My } from "@/lib/my";
-import type { Section, Shelf, Video } from "@/lib/shelf-types";
+import type { Pin, Section, Shelf, Video } from "@/lib/shelf-types";
 
 export const pinned = (shelf: Shelf, my: My): Section[] => {
   if (my.pins) return my.pins.flatMap((id) => shelf.sections.find((section) => section.id === id) ?? []);
@@ -41,9 +41,33 @@ export function arranged(videos: Video[], my: My, lengths: Record<string, number
   return list;
 }
 
+/** How many videos a section's front page has. More when more are pinned. */
+const FRONT = 6;
+
+/** A section's front page: what was pinned by hand, then the best that was not seen, from as many channels as there are. */
+export function frontOf(section: Section, my: My, pool: readonly Video[], broad: (channel: string) => boolean): Pin[] {
+  const here = new Map(pool.map((video) => [video.v, video]));
+  const pins = (section.front ?? []).filter((pin) => here.has(pin.v));
+  const from = new Set(pins.map((pin) => here.get(pin.v)!.c));
+  const free = pool.filter(({ v, c }) => !pins.some((pin) => pin.v === v) && !isSeen(my, v) && !broad(c));
+  const others = free.filter(({ c }) => !from.has(c) && from.add(c));
+  const rest = [...new Set([...others, ...free])].slice(0, Math.max(0, FRONT - pins.length));
+  return [...pins, ...rest.map(({ v }) => ({ v }))];
+}
+
+/** Where a part starts for this person: where they stopped in it, or its beginning. */
+export function startOf(pin: Pin, my: My): number | undefined {
+  if (!pin.s) return undefined;
+  const [at = 0] = my.at[pin.v] ?? [];
+  return at > pin.s && at < (pin.e ?? 0) - 5 ? at : pin.s;
+}
+
 /** One video from the section, another one each day. */
 export function pick(section: Section, my: My, day: number, not: string | undefined): string | undefined {
-  const some = (section.videos ?? []).filter((vid) => vid !== not && !isSeen(my, vid) && !isStarted(my, vid)).slice(0, 8);
+  const free = (list: readonly string[]) => list.filter((vid) => vid !== not && !isSeen(my, vid) && !isStarted(my, vid));
+  // What someone pinned goes before what the library happens to have.
+  const chosen = free((section.front ?? []).map((pin) => pin.v));
+  const some = chosen.length ? chosen : free(section.videos ?? []).slice(0, 8);
   return some.length ? some[day % some.length] : undefined;
 }
 

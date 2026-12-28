@@ -1,5 +1,14 @@
 # Changelog
 
+## Front pages, December 28, 2026
+
+- Every section opens on a front page. Videos pinned in `channel-list/channels.md` come first, also ones that start partway through. Where nothing is pinned, the site takes the best unseen one from each channel in turn.
+- The order of sections in the channel list is the order on the site, and its first five are the pinned ones. Grok Bot Galaxy leads, Flow Loop Lab (formerly Intake Learning) is second, and Botnoulli Math is last.
+- Channels in a section take turns, so a large one no longer fills the top. TED, TEDx and Y Combinator come after a section's own channels.
+- Room for summaries and moments worth jumping to under a video. The first ones are being written.
+- A new logo.
+- The channel list: Andrej Karpathy and 3Blue1Brown left, Peter H. Diamandis joined Recap Interviews, and DamiLee is in Mochi UX and Butters Visuals too.
+
 ## The new design, December 27, 2026
 
 Matcha TV is built again from the front, on a design that was approved screen by screen. `design.md` describes it.

@@ -13,7 +13,7 @@ const WEEK = 7 * 24 * HOUR;
 /** How many days a new upload stays new, how many of one channel's are shown, and how many in all. */
 const DAYS = 30;
 const EACH = 2;
-const MOST = 60;
+const MOST = 300;
 
 const keptChannels = unstable_cache(channelInfos, ["youtube-channels"], { revalidate: WEEK });
 const keptLengths = unstable_cache(lengths, ["youtube-lengths"], { revalidate: WEEK });
