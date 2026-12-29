@@ -8,11 +8,13 @@ import { connect, isOn, playerNow, report } from "@/lib/player-bus";
 import { isPlayerEnded, parsePlayerInfo, PLAYER_ORIGIN, playerCommand, playerEvent, seekTarget, type PlayerInfo, type WatchAction } from "@/lib/player-message";
 
 /** What to play. `key` changes when the player has to be made anew. */
-export type Reel = { key: number; vid: string; from: number; auto: boolean };
+export type Reel = { key: number; vid: string; from: number; auto: boolean; until?: number };
 
 export type TubeHandle = {
   /** Puts another video in the player that is already there. False when it is not ready to take one. */
-  load: (vid: string, from: number) => boolean;
+  load: (vid: string, from: number, until?: number) => boolean;
+  /** Stop at this second, or play to the end. */
+  stopAt: (until: number | undefined) => void;
   run: (action: Exclude<WatchAction, { type: "next" | "previous" }>) => void;
 };
 
@@ -27,6 +29,8 @@ function videoIn(data: unknown): string | null {
 }
 
 const SAVE_EVERY = 5;
+/** The player tells its time a few times a second. This many seconds past the end of a part is a jump. */
+const PAST = 3;
 /** Time reports of the last video can still arrive after a new one was asked for. After this many ms they are believed again. */
 const PATIENCE = 4000;
 
@@ -46,6 +50,8 @@ export function Tube({ reel, vid, title, poster, flipRef, small, onEnd, children
   const loaded = useRef<{ vid: string; waiting: number }>({ vid: reel.vid, waiting: 0 });
   /** Paused from this page. A paused video can still say it is loading, and that must not count as running. */
   const held = useRef(false);
+  /** Where the part being watched ends. Gone once it was reached, so pressing play goes on from there. */
+  const part = useRef(reel.until);
   const saved = useRef(-SAVE_EVERY);
   const ended = useRef(false);
   const end = useRef(onEnd);
@@ -67,8 +73,12 @@ export function Tube({ reel, vid, title, poster, flipRef, small, onEnd, children
       report(update, true);
     };
     return {
-      load(next, from) {
+      stopAt(until) {
+        part.current = until;
+      },
+      load(next, from, until) {
         if (!ready.current) return false;
+        part.current = until;
         if (next === loaded.current.vid) {
           send("playVideo");
           return true;
@@ -141,6 +151,20 @@ export function Tube({ reel, vid, title, poster, flipRef, small, onEnd, children
         info.current = { ...info.current, ...update };
         report(update);
         save(update.playerState !== undefined && update.playerState !== before && update.playerState !== 1);
+      }
+      // A part of a video ends like a video does. Someone who jumped past its end wants to be there.
+      const time = update?.currentTime;
+      if (part.current !== undefined && time !== undefined && time >= part.current && info.current.playerState === 1) {
+        const reached = time < part.current + PAST;
+        part.current = undefined;
+        if (reached) {
+          held.current = true;
+          send("pauseVideo", []);
+          info.current = { ...info.current, playerState: 2 };
+          report({ playerState: 2 }, true);
+          save(true);
+          end.current();
+        }
       }
       // The end is told twice, by two kinds of message. Playing again makes room for a new one.
       if (info.current.playerState === 1) ended.current = false;

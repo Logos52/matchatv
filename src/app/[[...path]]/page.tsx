@@ -13,7 +13,9 @@ import { shelf } from "@/lib/shelf";
 export const revalidate = 21600;
 
 export function generateStaticParams() {
-  const paths = [to.home, to.about, to.sections, to.next, ...(["new", "later", "saved", "notes", "watched"] as const).map(to.list), ...shelf().sections.flatMap((section) => [section, ...(section.parts ?? [])]).flatMap((section) => [addressOf(section), addressOf(section, "channels")])];
+  const { sections, library } = shelf();
+  const beyond = [to.explore(), ...library!.topics.map((topic) => to.explore(topic.id)), to.series(), ...library!.series.map((series) => to.series(series.id))];
+  const paths = [to.home, to.about, to.sections, to.next, ...beyond, ...(["new", "later", "saved", "notes", "watched"] as const).map(to.list), ...sections.flatMap((section) => [section, ...(section.parts ?? [])]).flatMap((section) => [addressOf(section), addressOf(section, "channels")])];
   return paths.map((path) => ({ path: path.split("/").filter(Boolean) }));
 }
 
@@ -43,18 +45,29 @@ export async function generateMetadata({ params }: PageProps<"/[[...path]]">): P
   }
   if (route.page === "watch") {
     const video = first.shelf.videos[route.vid] ?? first.detail?.video;
-    return page(video?.t ?? "Watch", video?.w ?? first.detail?.about, `https://i.ytimg.com/vi/${route.vid}/hqdefault.jpg`);
+    if (!video) return { title: "Watch", robots: { index: false } };
+    return page(video.t, video.w ?? first.detail?.about, `https://i.ytimg.com/vi/${route.vid}/hqdefault.jpg`);
+  }
+  if (route.page === "explore") {
+    const topic = first.shelf.library!.topics.find((item) => item.id === route.id);
+    const narrow = topic?.topics!.find((item) => item.id === route.topic);
+    const one = narrow ?? topic;
+    return page(one ? (one.name === "Other" ? topic!.name : one.name) : "Explore", `${(one ?? first.shelf.library!).count.toLocaleString("en-US")} videos that readers of Hacker News pass on to each other.`);
+  }
+  if (route.page === "series") {
+    const series = first.shelf.library!.series.find((item) => item.id === route.id);
+    return series ? page(series.name, series.about, `https://i.ytimg.com/vi/${series.cover}/hqdefault.jpg`) : page("Series", "Ready-made lists of videos to watch in order.");
   }
   if (route.page === "about") return page("About");
   // The rest is one person's own, or the same as another page.
   if (route.page === "list") return { ...page(LIST_NAMES[route.id]), robots: { index: route.id === "new" } };
-  if (route.page === "sections" || route.page === "next") return { ...page(route.page === "next" ? "Up next" : "Sections"), robots: { index: false } };
+  if (route.page === "sections" || route.page === "next" || route.page === "search" || route.page === "hidden" || route.page === "own") return { ...page({ sections: "Sections", next: "Up next", search: "Search", hidden: "Hidden", own: "Your list" }[route.page]), robots: { index: false } };
   return { alternates: { canonical: "/" } };
 }
 
 export default async function Page({ params }: PageProps<"/[[...path]]">) {
   const first = await load(params);
   if (!first) notFound();
-  const { path, shelf: part, extra, detail, day } = first;
-  return <App first={{ path, shelf: part, extra, detail, day }} />;
+  const { path, shelf: part, extra, detail, sheet, day } = first;
+  return <App first={{ path, shelf: part, extra, detail, sheet, day }} />;
 }

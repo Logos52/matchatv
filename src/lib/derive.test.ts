@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 
-import { addressOf, after, arranged, front, frontOf, going, homeOf, mixed, pick, pinIn, pinned, pinsFrom, sectionAt, startOf } from "@/lib/derive";
+import { addressOf, after, arranged, freshFirst, freshWithout, front, frontOf, going, goingSeries, homeOf, keyOf, mixed, others, personal, pick, pinIn, pinned, pinsFrom, sectionAt, seriesOf, startOf } from "@/lib/derive";
 import { EMPTY, type My } from "@/lib/my";
-import type { Section, Shelf, Video } from "@/lib/shelf-types";
+import type { Section, Series, Shelf, Video } from "@/lib/shelf-types";
 
 const section = (id: string, videos: string[], pin?: number): Section => ({ id, name: id, about: "", icon: "", color: "", group: "Learn", channels: [], count: videos.length, videos, ...(pin ? { pin } : {}) });
 const shelf: Shelf = { groups: ["Learn"], sections: [section("x", ["x1", "x2", "x3"], 2), section("y", ["y1", "y2"], 1), section("z", ["z1"]), section("none", [], 3)], channels: {}, videos: {}, whole: true };
@@ -90,4 +90,63 @@ test("a list by length: filters by it, and puts unknown lengths last", () => {
 test("channels someone is part way through", () => {
   const card = (c: string) => ({ t: "", c, cn: "" });
   expect(going(my({ cards: { a: card("one"), b: card("one"), c: card("two") }, seen: { a: 5 }, at: { b: [60, 600, 3], c: [60, 600, 9] } }))).toEqual([{ id: "two", seen: 0, when: 9 }, { id: "one", seen: 1, when: 5 }]);
+});
+
+const clip = (v: string, c: string): Video => ({ v, t: v, c });
+const known: Shelf = {
+  groups: ["Learn"],
+  sections: [{ ...section("x", ["a1", "b1", "b2"], 1), channels: ["a", "b"], front: [{ v: "b2" }] }, { ...section("lab", ["a1", "b1"]), channels: ["a", "b"], parts: [{ ...section("flow", ["a1"]), of: "lab" }, { ...section("load", ["b1"]), of: "lab" }] }],
+  channels: { a: { name: "A", count: 1 }, b: { name: "B", count: 2 } },
+  videos: Object.fromEntries([clip("a1", "a"), clip("b1", "b"), clip("b2", "b")].map((video) => [video.v, video])),
+  whole: true,
+};
+
+test("what someone hid is gone from the sections, and still known elsewhere", () => {
+  expect(personal(known, EMPTY)).toBe(known);
+  const one = personal(known, my({ hidden: { b2: "B two" } }));
+  expect([one.sections[0].videos, one.sections[0].front, one.sections[0].count]).toEqual([["a1", "b1"], undefined, 2]);
+  expect(one.videos.b2.t).toBe("b2");
+  const all = personal(known, my({ hidden: { "@b": "B" } }));
+  expect([all.sections[0].videos, all.sections[0].channels, all.sections[1].parts![1].count]).toEqual([["a1"], ["a"], 0]);
+  expect(all.channels.b.name).toBe("B");
+  const extra = { lengths: {}, faces: {}, fresh: [clip("n1", "a"), clip("n2", "b")] };
+  expect(freshWithout(extra, my({ hidden: { "@b": "B" } })).fresh.map((video) => video.v)).toEqual(["n1"]);
+});
+
+test("a video someone put in a section stands on top of it", () => {
+  const cards = { zz: { t: "Mine", c: "me", cn: "Me" } };
+  const mine = personal(known, my({ cards, mine: { x: ["zz", "a1"] } }));
+  expect(mine.sections[0].front).toEqual([{ v: "zz" }, { v: "a1" }, { v: "b2" }]);
+  expect([mine.sections[0].videos, mine.sections[0].count]).toEqual([["zz", "a1", "b1", "b2"], 4]);
+  expect([mine.videos.zz.t, mine.channels.me.name]).toEqual(["Mine", "Me"]);
+  // In a part, it is also one of the whole section's.
+  const part = personal(known, my({ cards, mine: { "lab/flow": ["zz"] } })).sections[1];
+  expect([keyOf(part.parts![0]), part.parts![0].front, part.videos]).toEqual(["lab/flow", [{ v: "zz" }], ["zz", "a1", "b1"]]);
+  // One whose card was lost is left out.
+  expect(personal(known, my({ mine: { x: ["gone"] } }))).toBe(known);
+});
+
+test("other sections take turns on Home, day by day", () => {
+  const many: Shelf = { ...shelf, sections: [section("p", ["p1"], 1), ...Array.from({ length: 8 }, (_, at) => section(`s${at}`, [`v${at}`]))] };
+  expect(others(many, EMPTY, 0).map((item) => item.id)).toEqual(["s0", "s1", "s2", "s3", "s4", "s5"]);
+  expect(others(many, EMPTY, 1).map((item) => item.id)).toEqual(["s6", "s7", "s0", "s1", "s2", "s3"]);
+  expect(front(many, EMPTY, 1, () => true).more.map((item) => item.vid)).toEqual(["v6", "v7", "v0", "v1", "v2", "v3"]);
+  // Pinned ones have a place of their own, and a video is there once.
+  expect(others(many, my({ pins: ["s0", "s1", "s2", "s3", "s4", "s5", "s6"] }), 0).map((item) => item.id)).toEqual(["p", "s7"]);
+});
+
+test("Home shows the series someone is in, or another one every day", () => {
+  const series = (id: string, videos: string[], first = true): Series => ({ id, name: id, about: "", first, cover: videos[0], videos });
+  const some: Shelf = { ...shelf, library: { count: 0, topics: [], series: [series("one", ["a", "b"]), series("two", ["c"]), series("deep", ["d", "e"], false)] } };
+  expect([0, 1, 2].map((day) => seriesOf(some, EMPTY, day)?.id)).toEqual(["one", "two", "one"]);
+  expect(seriesOf(some, my({ series: { deep: 5, one: 3 } }), 1)?.id).toBe("deep");
+  expect(seriesOf(some, my({ series: { deep: 5 }, seen: { d: 1, e: 1 } }), 1)?.id).toBe("two");
+  expect(goingSeries(some, my({ series: { deep: 5, two: 6 }, seen: { d: 1, c: 1 } })).map(({ id, seen }) => [id, seen])).toEqual([["deep", 1]]);
+  expect(seriesOf(shelf, EMPTY, 0)).toBeUndefined();
+});
+
+test("new uploads on Home: one's own channels and pinned sections before the rest", () => {
+  const news = [clip("n1", "far"), clip("n2", "b"), clip("n3", "liked"), clip("n4", "a")];
+  expect(freshFirst(known, EMPTY, news).map((video) => video.v)).toEqual(["n2", "n4", "n1", "n3"]);
+  expect(freshFirst(known, my({ subs: ["liked"] }), news).map((video) => video.v)).toEqual(["n2", "n3", "n4", "n1"]);
 });

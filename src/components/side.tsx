@@ -3,11 +3,12 @@
 import { useRef } from "react";
 
 import { useApp } from "@/components/context";
-import { A, Face, Icon, SectionIcon, short } from "@/components/parts";
+import { looksOf, seriesGroups } from "@/components/library";
+import { A, Face, Icon, SectionIcon, short, vars } from "@/components/parts";
 import { change, myNow } from "@/components/use-my";
 import { addressOf, homeOf, pinned } from "@/lib/derive";
 import type { IconName } from "@/lib/icons";
-import { EMPTY, merged, read } from "@/lib/my";
+import { EMPTY, merged, read, THEMES, type Theme } from "@/lib/my";
 import { LIST_NAMES, LISTS, to, type ListId } from "@/lib/route";
 import type { Section } from "@/lib/shelf-types";
 
@@ -19,8 +20,68 @@ function Item({ href, on, icon, name, count, className = "" }: { href: string; o
     <A className={`item ${className}`} href={href} aria-current={on ? "page" : undefined}>
       {icon}
       <span className="cut">{name}</span>
-      {count ? <span className="n">{count}</span> : null}
+      {count ? <span className="n">{count.toLocaleString("en-US")}</span> : null}
     </A>
+  );
+}
+
+/** The topics of the library, with the narrower ones inside the open one. */
+export function TopicNav() {
+  const { route, shelf } = useApp();
+  const at = route.page === "explore" ? route : undefined;
+  return (
+    <div className="nav">
+      <ul>
+        <li>
+          <Item href={to.explore()} on={Boolean(at && !at.id)} icon={<Icon name="compass-3-fill" />} name="All topics" />
+        </li>
+      </ul>
+      <h3>Topics</h3>
+      <ul>
+        {shelf.library?.topics.map((topic) => (
+          <li key={topic.id}>
+            <Item className={at?.id === topic.id ? "open" : "calm"} href={to.explore(topic.id)} on={at?.id === topic.id && !at.topic} icon={<SectionIcon section={looksOf(topic)} />} name={topic.name} count={topic.count} />
+            {at?.id === topic.id ? (
+              <ul className="in">
+                {topic.topics!.map((item) => (
+                  <li key={item.id}>
+                    <Item href={to.explore(topic.id, item.id)} on={at.topic === item.id} icon={null} name={item.name} />
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+export function SeriesNav() {
+  const { route, shelf } = useApp();
+  const at = route.page === "series" ? route : undefined;
+  return (
+    <div className="nav">
+      <ul>
+        <li>
+          <Item href={to.series()} on={Boolean(at && !at.id)} icon={<Icon name="album-2-fill" />} name="All series" />
+        </li>
+      </ul>
+      {seriesGroups(shelf.library?.series ?? []).map(([name, some]) =>
+        some.length ? (
+          <div key={name}>
+            <h3>{name}</h3>
+            <ul>
+              {some.map((series) => (
+                <li key={series.id}>
+                  <Item href={to.series(series.id)} on={at?.id === series.id} icon={null} name={series.name} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null,
+      )}
+    </div>
   );
 }
 
@@ -93,6 +154,18 @@ export function Nav({ last, phone = false }: { last?: string; phone?: boolean })
           </li>
         ))}
       </ul>
+      {my.lists.length ? (
+        <div>
+          <h3>Your lists</h3>
+          <ul>
+            {my.lists.map((list) => (
+              <li key={list.id}>
+                <Item href={to.own(list.id)} on={route.page === "own" && route.id === list.id} icon={<Icon name="bookmarks-fill" />} name={list.name} count={list.vids.length} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
       {groups.map(([name, sections]) =>
         sections.length ? (
           <div key={name}>
@@ -115,7 +188,10 @@ export function Nav({ last, phone = false }: { last?: string; phone?: boolean })
   );
 }
 
-/** The accent, a backup of what is stored here, and the page about the site. */
+const ACCENTS = ["Blue", "Teal", "Rose", "Violet", "Sky"];
+const THEME_NAMES: Record<Theme, string> = { auto: "Auto", light: "Light", dark: "Dark" };
+
+/** The accent, light or dark, a backup of what is stored here, and the page about the site. */
 export function Settings({ done }: { done?: () => void }) {
   const { my, toast } = useApp();
   const file = useRef<HTMLInputElement>(null);
@@ -142,22 +218,17 @@ export function Settings({ done }: { done?: () => void }) {
   return (
     <>
       <div className="shades">
-        <b>Matcha color</b>
+        <b>Accent color</b>
         <div>
-          {[1, 2, 3, 4, 5].map((shade) => (
-            <button
-              key={shade}
-              type="button"
-              data-matcha={shade}
-              aria-label={`Shade ${shade}`}
-              aria-pressed={my.shade === shade}
-              onClick={() => {
-                change((now) => ({ ...now, shade }));
-                document.documentElement.dataset.matcha = String(shade);
-              }}
-            />
+          {ACCENTS.map((name, at) => (
+            <button key={name} type="button" data-matcha={at + 1} aria-label={name} title={name} aria-pressed={my.shade === at + 1} onClick={() => change((now) => ({ ...now, shade: at + 1 }))} />
           ))}
         </div>
+      </div>
+      <div className="seg three-way" style={vars({ "--k": 3, "--i": THEMES.indexOf(my.theme) })} role="group" aria-label="Light or dark">
+        {THEMES.map((theme) => (
+          <button key={theme} type="button" aria-pressed={my.theme === theme} onClick={() => change((now) => ({ ...now, theme }))}>{THEME_NAMES[theme]}</button>
+        ))}
       </div>
       <div className="sets">
         <button type="button" className="item" onClick={save}>
@@ -169,6 +240,15 @@ export function Settings({ done }: { done?: () => void }) {
           <span>Open a backup</span>
         </button>
         <input ref={file} type="file" accept="application/json,.json" hidden aria-label="Backup file" onChange={(event) => void load(event.target.files?.[0])} />
+        {Object.keys(my.hidden).length ? (
+          <span onClick={done}>
+            <A className="item" href={to.hidden}>
+              <Icon name="eye-close-fill" />
+              <span>Hidden</span>
+              <span className="n">{Object.keys(my.hidden).length}</span>
+            </A>
+          </span>
+        ) : null}
         <span onClick={done}>
           <A className="item" href={to.about}>
             <Icon name="information-fill" />

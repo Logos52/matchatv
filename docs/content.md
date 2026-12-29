@@ -85,9 +85,23 @@ What a video is about, and three to five moments worth jumping to. They stand un
 - Everything is in the writer's own words. No lines from a transcript.
 - A file that does not fit is not shown, and `bun test` says what is wrong with it.
 
+## Topics and series: `data/matcha/topics.json`
+
+Explore shows the library by topic, and Series shows its ready-made lists. Which video is on which topic, and what is in a series, comes from `data/catalog`. This file says how they look here:
+
+```json
+{ "topics": [{ "id": "ai-data", "name": "AI & data", "icon": "ai-fill", "color": "teal" }],
+  "names": { "data-visualization": "Data visualization" },
+  "series": { "hn-canon": { "about": "What it is, in one or two sentences.", "intro": "What to expect.", "notes": { "VIDEO_ID": "Why it is here." } } } }
+```
+
+- `topics` is the order on the site. Every topic of the library has to be in it.
+- `names` holds shorter names for the narrower topics, 24 characters at most, so they fit beside the page.
+- `series` holds other words for a series that lost a video because its creator is kept out. `bun test` says when one needs them.
+
 ## Kept out: `data/matcha/keep-out.json`
 
-Creators that are nowhere on the site: not in a section, not in search, and with no page. The fields are described [further down](#kept-out-datamatchakeep-outjson).
+Creators that are nowhere on the site: not in a section, not in Explore or a series, not in search, and with no page. A pasted link to one of their videos does not open either. The fields are described [further down](#kept-out-datamatchakeep-outjson).
 
 ---
 

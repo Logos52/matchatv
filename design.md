@@ -9,8 +9,8 @@ Everything here is in one file, `src/app/matcha.css`, in this order: colors, fra
 A light grey window with one white sheet in the middle.
 
 - **Top bar**, 56 pixels: the name, search in the center, and what belongs to the right side.
-- **Rail**, 72 pixels: the views, each an icon with its name, and Settings at the bottom.
-- **Sections**, 228 pixels: Home and your lists, then Pinned, Learn, Lifestyle and Entertainment. The open section shows its five biggest channels, or its parts when it is divided.
+- **Rail**, 72 pixels: the views, each an icon with its name, and Settings at the bottom. There are three: Shelves, Explore and Series.
+- **The list beside the page**, 228 pixels, belongs to the view. In Shelves: Home and your lists, then Pinned, Learn, Lifestyle and Entertainment. The open section shows its five biggest channels, or its parts when it is divided. In Explore: the topics, and the narrower ones inside the open one. In Series: the series.
 - **The sheet**: the page itself, 18 pixel corners.
 - **Right side**, 312 pixels: Up next and Keep going. While you watch it is 372 pixels, with Up next and Notes as two tabs.
 
@@ -29,7 +29,7 @@ Greys, one accent, and small colored icons. No gradients, no colored panels.
 | `--grey` | `#67676c` | names, numbers, lengths |
 | `--icon` | `#8e8e93` | icons at rest |
 
-The accent has six values: `--accent` the color, `--accent-hover`, `--accent-contrast` words on top of it, `--accent-focus`, `--accent-tint` a pale one, and `--accent-text` words in it. Light and dark each have their own set. Dark mode follows the system.
+The accent has six values: `--accent` the color, `--accent-hover`, `--accent-contrast` words on top of it, `--accent-focus`, `--accent-tint` a pale one, and `--accent-text` words in it. Light and dark each have their own set. Dark mode follows the system, unless someone chooses light or dark in Settings.
 
 People choose one of five accents in Settings. The second, teal `#0f766e`, is the default. The others are blue `#1d4ed8`, rose `#be123c`, violet `#6d28d9` and sky `#0369a1`.
 
@@ -62,8 +62,12 @@ Sentence case everywhere. Numbers line up (`tabular-nums`).
 - **A divided section**: the video that covers all of it on top, large. Below it each part with its icon in the section's color, its name, a line on what it is about, and its videos as a list or pictures. The name leads to the part's own page, which is built like a section's. The Channels tab is divided the same way.
 - **A section's front page**: one large picture with its title, line and the accent button, and up to five small rows beside it. For a pinned part of a video the title is the part's name, and the button says where it starts. It gives way to the plain list when someone filters or sorts.
 - **In pictures**: as many columns of at least 216 pixels as fit.
+- **A row of pictures**: on Home three, in Explore as many as fit side by side, from three to six. On a phone it runs off the edge and is pushed sideways.
+- **A series** is a picture with the edge of a second one behind it, its name, three lines on what it is, and how many videos it has.
+- **What someone said** about a video stands under why it is worth watching, in quotes, with the year and a link to where they said it.
 - **Buttons**: 32 pixels high, round ends. Grey, or the accent for the one that starts something.
-- **Two choices** sit in one grey pill with a raised thumb that slides.
+- **Two or three choices** sit in one grey pill with a raised thumb that slides. In the dark the thumb is a lighter grey, `#636366`.
+- **Words that open a menu** end in a small arrow: any kind, any level, best first. The menu says how many there are of each.
 - **Menus and search** look like the Mac's own: slightly see-through, 13 and 20 pixel corners. In the dark they use the dark floating surface.
 - **Icons** are MingCute, filled for places and things, outlined for actions. They are in `src/lib/icons.ts`.
 - **The logo** is supplied artwork, the avatar of the bot that looks after the content, in hojicha brown `#936439`: `public/logo.svg`, with the same drawing in `src/app` and `public/icons`. It is the only brown on the site.
@@ -73,7 +77,7 @@ Sentence case everywhere. Numbers line up (`tabular-nums`).
 The player is as large as the sheet allows with room left for the title and the buttons. Under it: the title, the channel, Save, Share, Next, then why it is worth watching and what it is about.
 
 - Going back keeps the video playing, small, at the top of the right side. In a narrower window it sits at the bottom right. On a phone the video stops, because there is no room for both.
-- Nothing ever lies on top of the player. When you search, it moves aside.
+- Nothing ever lies on top of the player. When you search or choose a list, it moves aside. A menu below it stays below it.
 - Moments are lines with a time in front, under what the video is about. Pressing one jumps there.
 - Notes are a white sheet of their own next to it. The time stands in front of each line. The last line is always empty and shows where the video is now.
 
@@ -83,7 +87,7 @@ The player is as large as the sheet allows with room left for the title and the 
 |---|---|
 | over 1240 | all of the above |
 | to 1240 | Up next opens over the page |
-| to 980 | the sections become a page of their own, and what is beside the video goes below it |
+| to 980 | the sections become a page of their own, Explore lists its topics on the page, and what is beside the video goes below it |
 | to 640 | a phone: tabs at the bottom, the player at the top edge |
 
 ## Movement

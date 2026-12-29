@@ -5,8 +5,8 @@ import type { AnchorHTMLAttributes, CSSProperties, MouseEvent } from "react";
 import { useApp, type MenuItem } from "@/components/context";
 import { change } from "@/components/use-my";
 import { ICONS, type IconName } from "@/lib/icons";
-import { startOf } from "@/lib/derive";
-import { clock, isSeen, leftOf, markSeen, mins, toggled } from "@/lib/my";
+import { sectionAt, startOf } from "@/lib/derive";
+import { clock, editList, isSeen, leftOf, markSeen, mins, shownAgain, takeOut, toggled } from "@/lib/my";
 import { to } from "@/lib/route";
 import type { Channel, Pin, Section, Video } from "@/lib/shelf-types";
 
@@ -86,7 +86,7 @@ export function A({ href, onClick, ...rest }: AnchorHTMLAttributes<HTMLAnchorEle
 }
 
 /** A video's title as a link that plays it. Its hit area is the whole row around it. */
-export function Hit({ video, list, notes, pin, children }: { video: Video; list?: string[]; notes?: boolean; pin?: Pin; children: React.ReactNode }) {
+export function Hit({ video, list, series, notes, pin, children }: { video: Video; list?: string[]; series?: string; notes?: boolean; pin?: Pin; children: React.ReactNode }) {
   const { play, my } = useApp();
   return (
     <a
@@ -95,7 +95,7 @@ export function Hit({ video, list, notes, pin, children }: { video: Video; list?
       onClick={(event) => {
         if (!isPlain(event)) return;
         event.preventDefault();
-        play(video.v, { list, notes, at: pin && startOf(pin, my), from: event.currentTarget.closest("li, .cont") });
+        play(video.v, { list, series, notes, at: pin && startOf(pin, my), until: pin?.e, from: event.currentTarget.closest("li, .cont") });
       }}
     >
       {children}
@@ -132,12 +132,12 @@ const dayName = (day: string, now: number) => {
 /** Which part of the video is meant. */
 const Part = ({ pin }: { pin: Pin }) => <span className="tag">{pin.e ? `${clock(pin.s!)} to ${clock(pin.e)}` : `from ${clock(pin.s!)}`}</span>;
 
-export function Meta({ video, day = false, plain = false, pin, before, after }: { video: Video; day?: boolean; plain?: boolean; pin?: Pin; before?: React.ReactNode; after?: React.ReactNode }) {
+export function Meta({ video, day = false, plain = false, by = true, pin, before, after }: { video: Video; day?: boolean; plain?: boolean; by?: boolean; pin?: Pin; before?: React.ReactNode; after?: React.ReactNode }) {
   const { my, now } = useApp();
   return (
     <div className="meta">
       {before}
-      <By video={video} plain={plain} />
+      {by ? <By video={video} plain={plain} /> : null}
       {after ?? (
         <>
           {pin?.s ? <Part pin={pin} /> : <Long video={video} />}
@@ -165,40 +165,63 @@ export function keepCard(video: Video, channel: Channel | undefined) {
   change((my) => ({ ...my, cards: { ...my.cards, [video.v]: { ...my.cards[video.v], ...card } } }), true);
 }
 
-export function Dots({ video }: { video: Video }) {
-  const { menu, my, channel, go, route } = useApp();
-  const items = (): MenuItem[] => {
+/** What can be done with a video, for the menu behind the three dots. */
+export function useVideoMenu(): (video: Video) => MenuItem[] {
+  const { my, shelf, channel, go, route, toast, add } = useApp();
+  return (video) => {
     const own = channel(video.c);
     const touch = (next: Parameters<typeof change>[0]) => {
       keepCard(video, own);
       change(next);
     };
+    const hide = (id: string, name: string) => {
+      change((now) => ({ ...now, hidden: { ...now.hidden, [id]: name } }));
+      toast(`Hidden: ${name}`, { text: "Undo", run: () => change((now) => shownAgain(now, id)) });
+    };
     const seen = isSeen(my, video.v);
+    const queued = my.queue.includes(video.v);
+    // Beside the video itself there is a Save button, and it is playing already.
+    const here = route.page === "watch" && route.vid === video.v;
+    // Where this video stands because someone put it there: their own list, or the top of this section.
+    const list = route.page === "own" ? my.lists.find((item) => item.id === route.id && item.vids.includes(video.v)) : undefined;
+    const puts = route.page === "section" ? Object.keys(my.mine).filter((key) => key.split("/")[0] === route.id && my.mine[key].includes(video.v)) : [];
     return [
-      { text: my.queue.includes(video.v) ? "Remove from Up next" : "Add to Up next", run: () => touch((now) => ({ ...now, queue: toggled(now.queue, video.v) })) },
+      ...(!here && my.queue.length && my.queue[0] !== video.v ? [{ text: "Play next", run: () => touch((now) => ({ ...now, queue: [video.v, ...now.queue.filter((vid) => vid !== video.v)] })) }] : []),
+      ...(here ? [] : [{ text: queued ? "Remove from Up next" : "Add to Up next", run: () => touch((now) => ({ ...now, queue: toggled(now.queue, video.v) })) }]),
       { text: my.later.includes(video.v) ? "Remove from Watch later" : "Watch later", run: () => touch((now) => ({ ...now, later: toggled(now.later, video.v, true) })) },
-      { text: my.saved.includes(video.v) ? "Remove from Saved" : "Save", run: () => touch((now) => ({ ...now, saved: toggled(now.saved, video.v, true) })) },
+      ...(here ? [] : [{ text: my.saved.includes(video.v) ? "Remove from Saved" : "Save", run: () => touch((now) => ({ ...now, saved: toggled(now.saved, video.v, true) })) }]),
+      { text: "Add to a list or section", run: () => add(video.v) },
+      ...(list ? [{ text: `Remove from ${list.name}`, run: () => change((now) => editList(now, list.id, (was) => ({ ...was, vids: was.vids.filter((vid) => vid !== video.v) }))) }] : []),
+      ...puts.map((key) => ({ text: `Remove from the top of ${sectionAt(shelf.sections, ...(key.split("/") as [string, string?]))?.name}`, run: () => change((now) => takeOut(now, key, video.v)) })),
       "-",
       { text: seen ? "Mark as not seen" : "Mark as seen", run: () => touch((now) => markSeen(now, video.v, !seen, Date.now())) },
-      ...(route.page === "channel" || !own ? [] : ["-" as const, { text: `Open ${short(own.name)}`, run: () => go(to.channel(video.c)) }]),
+      ...(route.page === "channel" || !own ? [] : [{ text: `Open ${short(own.name)}`, run: () => go(to.channel(video.c)) }]),
+      "-",
+      my.hidden[video.v] === undefined ? { text: "Hide this video", run: () => hide(video.v, video.t) } : { text: "Show this video again", run: () => change((now) => shownAgain(now, video.v)) },
+      ...(own && my.hidden[`@${video.c}`] === undefined ? [{ text: `Hide ${short(own.name)}`, run: () => hide(`@${video.c}`, own.name) }] : []),
     ];
   };
+}
+
+export function Dots({ video }: { video: Video }) {
+  const { menu } = useApp();
+  const items = useVideoMenu();
   const label = `More for ${video.t}`;
   return (
-    <button type="button" className="dots" aria-label={label} aria-haspopup="menu" onClick={(event) => menu(event.currentTarget, label, items())}>
+    <button type="button" className="dots" aria-label={label} aria-haspopup="menu" onClick={(event) => menu(event.currentTarget, label, items(video))}>
       <Icon name="more-1-fill" />
     </button>
   );
 }
 
-export function Row({ video, list, day, eager, pin, before }: { video: Video; list?: string[]; day?: boolean; eager?: boolean; pin?: Pin; before?: React.ReactNode }) {
+export function Row({ video, list, series, day, eager, pin, before }: { video: Video; list?: string[]; series?: string; day?: boolean; eager?: boolean; pin?: Pin; before?: React.ReactNode }) {
   const why = pin?.w ?? video.w;
   return (
     <li>
       <Pic vid={video.v} eager={eager} />
       <div>
         <b className="two">
-          <Hit video={video} list={list} pin={pin}>{pin?.t ?? video.t}</Hit>
+          <Hit video={video} list={list} series={series} pin={pin}>{pin?.t ?? video.t}</Hit>
         </b>
         {why ? <span className="why two">{why}</span> : null}
         <Meta video={video} day={day} pin={pin} before={before} />
@@ -208,14 +231,15 @@ export function Row({ video, list, day, eager, pin, before }: { video: Video; li
   );
 }
 
-export function Card({ video, list, day, eager, pin }: { video: Video; list?: string[]; day?: boolean; eager?: boolean; pin?: Pin }) {
+export function Card({ video, list, series, day, eager, pin, before }: { video: Video; list?: string[]; series?: string; day?: boolean; eager?: boolean; pin?: Pin; before?: React.ReactNode }) {
   return (
     <li>
       <Pic vid={video.v} size="medium" eager={eager} />
       <b className="three">
-        <Hit video={video} list={list} pin={pin}>{pin?.t ?? video.t}</Hit>
+        <Hit video={video} list={list} series={series} pin={pin}>{pin?.t ?? video.t}</Hit>
       </b>
-      <Meta video={video} day={day} pin={pin} />
+      {/* A picture is narrow. Where it is from says more than who made it. */}
+      <Meta video={video} day={day} pin={pin} before={before} by={!before} />
       <Dots video={video} />
     </li>
   );

@@ -8,6 +8,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { lasting, series, topics } from "@/lib/explore";
 import { library, type Entry } from "@/lib/library";
 import { readKeepOut } from "@/lib/matcha/keep-out";
 import { reason } from "@/lib/reason";
@@ -234,14 +235,14 @@ export function buildShelf(): Shelf {
     const all = only(front.map((pin) => pin.v), chosen, by(false), by(true));
     return { ...base, count: all.length, videos: all };
   });
-  return { groups: looks.groups, sections, channels, videos, whole: true };
+  return { groups: looks.groups, sections, channels, videos, library: { count: lasting().length, topics: topics(), series: series() }, whole: true };
 }
 
 let built: Shelf | null = null;
 export const shelf = (): Shelf => (process.env.NODE_ENV === "production" ? (built ??= buildShelf()) : buildShelf());
 
 /** The part of the shelf a page needs before the rest arrives. */
-export function slice(whole: Shelf, need: { videos: string[]; section?: string; channel?: string }): Shelf {
+export function slice(whole: Shelf, need: { videos: string[]; section?: string; channel?: string; library?: boolean }): Shelf {
   const videos: Shelf["videos"] = {};
   const channels: Shelf["channels"] = {};
   const name = (id: string, full = false) => {
@@ -268,5 +269,5 @@ export function slice(whole: Shelf, need: { videos: string[]; section?: string; 
     name(need.channel, true);
     channels[need.channel].videos = channels[need.channel].videos!.filter((id) => videos[id]);
   }
-  return { groups: whole.groups, sections, channels, videos, whole: false };
+  return { groups: whole.groups, sections, channels, videos, ...(need.library ? { library: whole.library } : {}), whole: false };
 }

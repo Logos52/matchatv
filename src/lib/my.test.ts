@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { addLine, clock, dayGroup, editLine, EMPTY, history, isSeen, isStarted, leftOf, markdown, markSeen, merged, mins, played, pruned, read, underway, type My } from "@/lib/my";
+import { addLine, clock, dayGroup, editLine, editList, EMPTY, history, isHidden, isSeen, isStarted, leftOf, markdown, markSeen, merged, mins, played, pruned, putIn, read, shownAgain, takeOut, underway, withList, type My } from "@/lib/my";
 
 const with_ = (part: Partial<My>): My => ({ ...EMPTY, ...part });
 
@@ -70,4 +70,37 @@ test("times and days in words", () => {
   const now = new Date(2026, 11, 27, 9).getTime();
   const on = (month: number, day: number, year = 2026) => dayGroup(new Date(year, month - 1, day, 23).getTime(), now);
   expect([on(12, 27), on(12, 26), on(12, 21), on(12, 1), on(10, 3), on(10, 3, 2025)]).toEqual(["Today", "Yesterday", "Previous 7 days", "Previous 30 days", "October", "October 2025"]);
+});
+
+test("lists: made, changed and deleted, and never two with one id", () => {
+  const { my: one, list } = withList(EMPTY, "  For the weekend ", ["a"], 1000);
+  expect(one.lists).toEqual([{ id: list.id, name: "For the weekend", vids: ["a"] }]);
+  const { my: two, list: other } = withList(one, "Talks", [], 1000);
+  expect(other.id).not.toBe(list.id);
+  expect(editList(two, list.id, (was) => ({ ...was, name: "Sunday" })).lists.map((item) => item.name)).toEqual(["Sunday", "Talks"]);
+  expect(editList(two, list.id, () => null).lists.map((item) => item.name)).toEqual(["Talks"]);
+});
+
+test("one's own videos in a section: the last one first, and an empty section leaves nothing behind", () => {
+  const some = putIn(putIn(EMPTY, "x", "a"), "x", "b");
+  expect(some.mine).toEqual({ x: ["b", "a"] });
+  expect(putIn(some, "x", "a").mine).toEqual({ x: ["a", "b"] });
+  expect(takeOut(takeOut(some, "x", "a"), "x", "b").mine).toEqual({});
+});
+
+test("a hidden channel hides its videos, until it is shown again", () => {
+  const some = with_({ hidden: { "@a": "A", v9: "Nine" } });
+  expect([isHidden(some, { v: "v1", c: "a" }), isHidden(some, { v: "v9", c: "b" }), isHidden(some, { v: "v1", c: "b" })]).toEqual([true, true, false]);
+  expect(shownAgain(some, "@a").hidden).toEqual({ v9: "Nine" });
+});
+
+test("lists, own videos and what is hidden survive storage, a backup and a clean-up", () => {
+  const card = (t: string) => ({ t, c: "c", cn: "C" });
+  const some = with_({ cards: { a: card("A"), b: card("B"), z: card("Z") }, lists: [{ id: "l", name: "L", vids: ["a"] }], mine: { x: ["b"] }, series: { s: 5 }, hidden: { q: "Q" }, theme: "dark" });
+  expect(read(JSON.parse(JSON.stringify(some)))).toEqual(some);
+  expect(Object.keys(pruned(some).cards)).toEqual(["a", "b"]);
+  expect(read({ lists: [{ id: "", name: "x" }, { id: "k", name: " " }, { id: "ok", name: "Ok", vids: ["a", 3] }], theme: "pink", mine: { x: [] }, hidden: { a: 3 } })).toEqual({ ...EMPTY, lists: [{ id: "ok", name: "Ok", vids: ["a"] }] });
+  const both = merged(with_({ lists: [{ id: "l", name: "Mine", vids: ["b"] }], mine: { x: ["c"], y: ["d"] }, series: { s: 9 } }), some);
+  expect(both.lists).toEqual([{ id: "l", name: "Mine", vids: ["b", "a"] }]);
+  expect([both.mine, both.series, both.hidden, both.theme]).toEqual([{ x: ["c", "b"], y: ["d"] }, { s: 9 }, { q: "Q" }, "auto"]);
 });

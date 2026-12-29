@@ -1,8 +1,8 @@
 // What to show, worked out from the shelf and from what this person has done.
 
-import { isSeen, isStarted, underway, type My } from "@/lib/my";
+import { isHidden, isSeen, isStarted, underway, type My } from "@/lib/my";
 import { to, type Tab } from "@/lib/route";
-import type { Pin, Section, Shelf, Video } from "@/lib/shelf-types";
+import type { Extra, Pin, Section, Series, Shelf, Video } from "@/lib/shelf-types";
 
 /** Where a section is, or a part of one. */
 export const addressOf = (section: Section, tab?: Tab): string => (section.of ? to.section(section.of, tab, section.id) : to.section(section.id, tab));
@@ -12,6 +12,45 @@ export function sectionAt(sections: Section[], id: string, part?: string): Secti
   const section = sections.find((item) => item.id === id);
   return part === undefined ? section : section?.parts?.find((item) => item.id === part);
 }
+
+/** Where a video someone put in a section is kept: by the section's id, with its own section's before it for a part. */
+export const keyOf = (section: Section): string => (section.of ? `${section.of}/${section.id}` : section.id);
+
+/**
+ * The shelf as this person has it: without what they hid, and with the videos they put in a section on top
+ * of it. Hidden videos stay known, for the lists they are in and for their channel's page.
+ */
+export function personal(shelf: Shelf, my: My): Shelf {
+  const hides = Object.keys(my.hidden).length > 0;
+  const added = Object.values(my.mine).flat().filter((vid) => my.cards[vid] || shelf.videos[vid]);
+  if (!hides && !added.length) return shelf;
+  const videos = { ...shelf.videos };
+  const channels = { ...shelf.channels };
+  for (const vid of added) {
+    const card = my.cards[vid];
+    if (videos[vid] || !card) continue;
+    videos[vid] = { v: vid, t: card.t, c: card.c, ...(card.n ? { n: card.n } : {}) };
+    channels[card.c] ??= { name: card.cn, count: 0, more: true };
+  }
+  const gone = (vid: string) => my.hidden[vid] !== undefined || (videos[vid] !== undefined && isHidden(my, videos[vid]));
+  const change = (section: Section): Section => {
+    const own = (my.mine[keyOf(section)] ?? []).filter((vid) => videos[vid]);
+    const front = [...own.map((v): Pin => section.front?.find((pin) => pin.v === v) ?? { v }), ...(section.front ?? []).filter((pin) => !own.includes(pin.v))].filter((pin) => !gone(pin.v));
+    const parts = section.parts?.map(change);
+    const list = section.videos && [...new Set([...own, ...(parts ?? []).flatMap((part) => my.mine[keyOf(part)]?.filter((vid) => videos[vid]) ?? []), ...section.videos])].filter((vid) => !gone(vid));
+    return {
+      ...section,
+      channels: hides ? section.channels.filter((id) => my.hidden[`@${id}`] === undefined) : section.channels,
+      count: list && shelf.whole ? list.length : section.count,
+      ...(list ? { videos: list } : {}),
+      ...(front.length ? { front } : { front: undefined }),
+      ...(parts ? { parts } : {}),
+    };
+  };
+  return { ...shelf, videos, channels, sections: shelf.sections.map(change) };
+}
+
+export const freshWithout = (extra: Extra, my: My): Extra => (Object.keys(my.hidden).length ? { ...extra, fresh: extra.fresh.filter((video) => !isHidden(my, video)) } : extra);
 
 export const pinned = (shelf: Shelf, my: My): Section[] => {
   if (my.pins) return my.pins.flatMap((id) => shelf.sections.find((section) => section.id === id) ?? []);
@@ -83,6 +122,12 @@ export function startOf(pin: Pin, my: My): number | undefined {
   return at > pin.s && at < (pin.e ?? 0) - 5 ? at : pin.s;
 }
 
+/** New uploads for Home: from the channels someone subscribed to and those in their pinned sections, then from the others. */
+export function freshFirst(shelf: Shelf, my: My, fresh: readonly Video[]): Video[] {
+  const near = new Set([...my.subs, ...pinned(shelf, my).flatMap((section) => section.channels)]);
+  return [...fresh.filter((video) => near.has(video.c)), ...fresh.filter((video) => !near.has(video.c))];
+}
+
 /** One video from the section, another one each day. */
 export function pick(section: Section, my: My, day: number, not: string | undefined): string | undefined {
   const free = (list: readonly string[]) => list.filter((vid) => vid !== not && !isSeen(my, vid) && !isStarted(my, vid));
@@ -92,16 +137,38 @@ export function pick(section: Section, my: My, day: number, not: string | undefi
   return some.length ? some[day % some.length] : undefined;
 }
 
-/** What Home opens with: the video to go on with, or one to start with, and one from each pinned section. */
-export function front(shelf: Shelf, my: My, day: number, known: (vid: string) => boolean): { lead: string | undefined; started: boolean; picks: { section: Section; vid: string }[] } {
+/** How many of the sections that are not pinned have a video on Home. Others every day. */
+export const MORE = 6;
+
+/** The sections that are not pinned and have a turn on Home today. */
+export function others(shelf: Shelf, my: My, day: number): Section[] {
+  const pins = new Set(pinned(shelf, my).map((section) => section.id));
+  const rest = shelf.sections.filter((section) => section.count > 0 && !pins.has(section.id));
+  return Array.from({ length: Math.min(MORE, rest.length) }, (_, at) => rest[(day * MORE + at) % rest.length]);
+}
+
+/** The series on Home: the one they are in the middle of, or another one every day. */
+export function seriesOf(shelf: Shelf, my: My, day: number): Series | undefined {
+  const good = (shelf.library?.series ?? []).filter((series) => series.first && series.videos.some((vid) => !isSeen(my, vid)));
+  return goingSeries(shelf, my)[0]?.series ?? good[day % good.length];
+}
+
+type Picked = { section: Section; vid: string };
+
+/** What Home opens with: the video to go on with, or one to start with, one from each pinned section, and one from some others. */
+export function front(shelf: Shelf, my: My, day: number, known: (vid: string) => boolean): { lead: string | undefined; started: boolean; picks: Picked[]; more: Picked[] } {
   const pins = pinned(shelf, my).filter((section) => section.count > 0);
   const going = underway(my).find(known);
   const lead = going ?? pins[0]?.videos?.find((vid) => !isSeen(my, vid));
-  const picks = pins.flatMap((section) => {
-    const vid = pick(section, my, day, lead);
-    return vid ? [{ section, vid }] : [];
-  });
-  return { lead, started: going !== undefined, picks };
+  const from = (sections: Section[]) =>
+    sections.flatMap((section): Picked[] => {
+      const vid = pick(section, my, day, lead);
+      return vid ? [{ section, vid }] : [];
+    });
+  const picks = from(pins);
+  // A video can be in two sections. Once on the page is enough.
+  const more = from(others(shelf, my, day)).filter(({ vid }, at, all) => !picks.some((pick) => pick.vid === vid) && all.findIndex((other) => other.vid === vid) === at);
+  return { lead, started: going !== undefined, picks, more };
 }
 
 /** Something to play for someone who has queued nothing: the pinned sections in turn, without what is on the page. */
@@ -113,6 +180,16 @@ export function mixed(shelf: Shelf, my: My, not: ReadonlySet<string>, here: stri
 }
 
 export type Going = { id: string; seen: number; when: number };
+
+/** The series someone is in the middle of, the last one first. */
+export function goingSeries(shelf: Shelf, my: My): (Going & { series: Series })[] {
+  return (shelf.library?.series ?? [])
+    .flatMap((series) => {
+      const seen = series.videos.filter((vid) => isSeen(my, vid)).length;
+      return my.series[series.id] && seen < series.videos.length ? [{ id: series.id, seen, when: my.series[series.id], series }] : [];
+    })
+    .sort((a, b) => b.when - a.when);
+}
 
 /** Channels someone is part way through, the last one watched first. */
 export function going(my: My): Going[] {

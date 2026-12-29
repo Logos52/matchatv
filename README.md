@@ -7,12 +7,17 @@ A quiet way to watch YouTube. Channels are sorted into sections, a line under ea
 ## What it does
 
 - **33 sections, 300 channels.** Each section opens on a front page: videos pinned by hand, or the best ones you haven't seen. A section can have parts, each with a page of its own. Pin the sections you use most.
+- **Explore.** 5,860 videos that readers of Hacker News pass on to each other, in 16 topics with 150 narrower ones. Filter by kind of video and by who it is for.
+- **Series.** 27 ready-made lists to watch in order, with a line on why each video is in it.
+- **Your own videos and lists.** Paste any YouTube link into search and watch it here. Put it in a list of your own, or on top of a section. Only you see it.
 - **List or pictures.** Words first, or thumbnails. Every section remembers which.
 - **A page that never restarts the video.** Go back to the list and the video keeps playing small at the side. Press its title and it is large again.
 - **Notes beside the video.** Press N and write. The video pauses while you type, and each line keeps its time. Press the time to go back there. Copy the lot as Markdown.
-- **Continue, Up next, Watch later, Saved, Watched.** Videos go on from where you stopped.
-- **Search with ⌘K.** Sections, channels, about 5,900 videos, and your own notes.
-- **New uploads and video lengths**, when the site has a YouTube key.
+- **Continue, Up next, Watch later, Saved, Watched.** Videos go on from where you stopped. A part of a video stops at its end.
+- **Search with ⌘K.** Sections, channels, about 5,900 videos, your lists and your own notes. All results have a page.
+- **Hide** a video or a channel you don't want to see. Settings brings it back.
+- **Light or dark**, like the device or as you choose, with five accent colors.
+- **New uploads, channel pictures and video lengths**, when the site has a YouTube key.
 
 There are no accounts. Lists and notes stay in the browser, and Settings can save a backup file.
 
@@ -50,6 +55,7 @@ bun run build
 | write a line for a library video | `data/matcha/picks.json` |
 | add a summary and moments to a video | `data/matcha/moments/` |
 | change a section's icon, color or group | `data/matcha/sections.json` |
+| rename a topic in Explore, or change its icon | `data/matcha/topics.json` |
 | keep a creator off the site | `data/matcha/keep-out.json` |
 
 [docs/content.md](docs/content.md) has the formats. `bun test` says when something in them does not fit.

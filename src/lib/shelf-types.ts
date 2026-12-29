@@ -13,6 +13,10 @@ export type Video = {
   n?: number;
   /** New uploads: the day it came out, as 2026-12-24. */
   d?: string;
+  /** On the pages of the library: what kind of video it is, who it is for, and its narrower topics. */
+  k?: string;
+  l?: string;
+  g?: string[];
 };
 
 export type Channel = {
@@ -63,11 +67,22 @@ export type Section = {
   videos?: string[];
 };
 
+/** A topic of the library, or a narrower one inside it. */
+export type Topic = { id: string; name: string; count: number; icon?: string; color?: string; topics?: Topic[] };
+
+/** A ready-made list, in the order to watch it. `first`: a good one to start with. `cover`: the video whose picture it has. */
+export type Series = { id: string; name: string; about: string; first: boolean; cover: string; videos: string[] };
+
+/** The library beyond the sections: how many videos it has, its topics and its series. */
+export type Library = { count: number; topics: Topic[]; series: Series[] };
+
 export type Shelf = {
   groups: string[];
   sections: Section[];
   channels: Record<string, Channel>;
   videos: Record<string, Video>;
+  /** Left out of the slice for pages that don't show it. */
+  library?: Library;
   /** False for the slice a page is served with, true once everything is here. */
   whole: boolean;
 };
@@ -84,8 +99,24 @@ export type Extra = {
 
 export const NOTHING_EXTRA: Extra = { lengths: {}, faces: {}, fresh: [] };
 
+/** The videos of a page that is not on the shelf: a topic, a series, or the results of a search. */
+export type Sheet = {
+  videos: Video[];
+  channels: Record<string, Channel>;
+  /** On the page of all topics: which of the videos stand for which topic. */
+  best?: Record<string, string[]>;
+  /** On a series: a few words before it, and a line for each video. */
+  intro?: string;
+  notes?: string[];
+  /** False when only the first ones are here. */
+  whole: boolean;
+};
+
 /** A moment worth jumping to, in seconds. */
 export type Moment = { at: number; label: string };
 
 /** The long text for one video's page, and the video itself for one the shelf does not have. `fold`: keep it closed until asked, because reading it would spoil the listening. */
-export type Detail = { about?: string; moments?: Moment[]; fold?: boolean; video?: Video; channel?: Channel };
+export type Detail = { about?: string; moments?: Moment[]; fold?: boolean; said?: Said; video?: Video; channel?: Channel };
+
+/** What someone on Hacker News wrote about a video. `id` is the comment's number there. */
+export type Said = { x: string; year?: string; id?: number };

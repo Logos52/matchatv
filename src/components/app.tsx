@@ -2,23 +2,25 @@
 
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
-import { AppContext, useApp, type AppApi, type MenuItem, type PlayOptions } from "@/components/context";
-import { AboutPage, ChannelPage, HomePage, ListPage, NextPage, SectionPage, SectionsPage, WatchPage } from "@/components/pages";
+import { AppContext, useApp, type Action, type AppApi, type MenuItem, type PlayOptions } from "@/components/context";
+import { ExplorePage, OneSeriesPage, SearchPage, SeriesPage, TopicPage } from "@/components/library";
+import { AddTo, OwnListPage } from "@/components/lists";
+import { AboutPage, ChannelPage, HiddenPage, HomePage, ListPage, NextPage, SectionPage, SectionsPage, WatchPage } from "@/components/pages";
 import { Paper, Sides, UpNext, useNext, WatchNext, type Side } from "@/components/panel";
 import { A, Icon, keepCard, Long, Nothing, short, thumb } from "@/components/parts";
-import { Nav, Settings } from "@/components/side";
+import { Nav, SeriesNav, Settings, TopicNav } from "@/components/side";
 import { Spotlight } from "@/components/spotlight";
 import { Tube, type Reel, type TubeHandle } from "@/components/tube";
 import { change, myNow, useMy } from "@/components/use-my";
 import { onPop, open, settleScroll, useLive, useMedia, useNav, type Place } from "@/components/use-nav";
-import { addressOf, after, front, homeOf, mixed, pinned, sectionAt } from "@/lib/derive";
-import { isSeen } from "@/lib/my";
+import { addressOf, after, freshWithout, front, homeOf, mixed, personal, pinned, sectionAt, seriesOf } from "@/lib/derive";
+import { EMPTY, isSeen, type My } from "@/lib/my";
 import { player, playerNow } from "@/lib/player-bus";
 import { watchAction } from "@/lib/player-message";
-import { LIST_NAMES, parse, to, type Route } from "@/lib/route";
-import type { Channel, Detail, Extra, Shelf, Video } from "@/lib/shelf-types";
+import { LIST_NAMES, parse, sheetOf, to, viewOf, type Route, type View } from "@/lib/route";
+import type { Channel, Detail, Extra, Sheet, Shelf, Video } from "@/lib/shelf-types";
 
-export type First = { path: string; shelf: Shelf; extra: Extra; detail: Detail | null; day: number };
+export type First = { path: string; shelf: Shelf; extra: Extra; detail: Detail | null; sheet: Sheet | null; day: number };
 
 type OpenMenu = { anchor: HTMLElement; label: string; items: MenuItem[] };
 const PHONE = "(max-width: 640px)";
@@ -45,11 +47,17 @@ export function App({ first }: { first: First }) {
   const nav = useNav(first.path);
   const route: Route = useMemo(() => parse(nav.path) ?? { page: "home" }, [nav.path]);
 
-  const [shelf, setShelf] = useState(first.shelf);
-  const [extra, setExtra] = useState(first.extra);
+  const [allOfIt, setShelf] = useState(first.shelf);
+  const [everything, setExtra] = useState(first.extra);
+  const shelf = useMemo(() => personal(allOfIt, my), [allOfIt, my]);
+  const extra = useMemo(() => freshWithout(everything, my), [everything, my]);
+  /** The pages that are not on the shelf, by address. */
+  const [sheets, setSheets] = useState<Record<string, Sheet>>(() => (first.sheet ? { [sheetFor(route, first.shelf, EMPTY, first.day) ?? ""]: first.sheet } : {}));
+  /** The view someone is in. A channel or a video opened from it leaves it as it is. */
+  const [view, setView] = useState<View>(viewOf(route) ?? "shelves");
   /** What was asked for one by one: long texts, and videos and channels that are not on the shelf. */
   const [details, setDetails] = useState<Record<string, Detail>>(() => (first.detail && route.page === "watch" ? { [route.vid]: first.detail } : {}));
-  const [others, setOthers] = useState<{ videos: Record<string, Video>; channels: Record<string, Channel> }>({ videos: {}, channels: {} });
+  const [others, setOthers] = useState<Others>(() => withSheet({ videos: {}, channels: {} }, first.sheet));
   const [lost, setLost] = useState<string | null>(null);
 
   const [reel, setReel] = useState<Reel | null>(null);
@@ -61,9 +69,11 @@ export function App({ first }: { first: First }) {
 
   const [menu, setMenu] = useState<OpenMenu | null>(null);
   const [finding, setFinding] = useState(false);
+  /** The video someone is choosing a place for. */
+  const [adding, setAdding] = useState<string | null>(null);
   const [over, setOver] = useState(false);
   const [pop, setPop] = useState(false);
-  const [said, setSaid] = useState<{ text: string; id: number } | null>(null);
+  const [said, setSaid] = useState<{ text: string; id: number; action?: Action } | null>(null);
   const [soon, setSoon] = useState<{ vid: string; left: number } | null>(null);
   const [now, setNow] = useState(first.day * 86_400_000);
 
@@ -95,11 +105,19 @@ export function App({ first }: { first: First }) {
       if (at.page === "section") return sectionAt(shelf.sections, at.id, at.part)?.name ?? "Section";
       if (at.page === "channel") return short(channel(at.id)?.name ?? "Channel");
       if (at.page === "list") return LIST_NAMES[at.id];
+      if (at.page === "own") return my.lists.find((list) => list.id === at.id)?.name ?? "Your list";
       if (at.page === "about") return "About";
       if (at.page === "sections") return "Sections";
+      if (at.page === "hidden") return "Hidden";
+      if (at.page === "search") return "Results";
+      if (at.page === "explore") {
+        const topic = shelf.library?.topics.find((item) => item.id === at.id);
+        return (at.topic && topic?.topics?.find((item) => item.id === at.topic)?.name) || topic?.name || "Explore";
+      }
+      if (at.page === "series") return shelf.library?.series.find((item) => item.id === at.id)?.name ?? "Series";
       return at.page === "next" ? "Up next" : "Back";
     },
-    [shelf.sections, channel],
+    [shelf.sections, shelf.library, my.lists, channel],
   );
 
   // ---------- what follows
@@ -107,9 +125,9 @@ export function App({ first }: { first: First }) {
   const follows = useMemo(() => {
     const vid = route.page === "watch" ? route.vid : (playing ?? "");
     if (!vid) {
-      const { lead, picks } = route.page === "home" ? front(shelf, my, first.day, (id) => video(id) !== undefined) : { lead: undefined, picks: [] };
+      const { lead, picks, more } = route.page === "home" ? front(shelf, my, first.day, (id) => video(id) !== undefined) : { lead: undefined, picks: [], more: [] };
       const here = route.page === "section" ? shelf.sections.find((section) => section.id === route.id) : undefined;
-      return mixed(shelf, my, new Set([lead ?? "", ...picks.map((pick) => pick.vid), ...(here?.videos ?? [])]), here?.id, 4);
+      return mixed(shelf, my, new Set([lead ?? "", ...[...picks, ...more].map((pick) => pick.vid), ...(here?.videos ?? [])]), here?.id, 4);
     }
     if (list) {
       const rest = after(list, vid, my, 12);
@@ -130,14 +148,16 @@ export function App({ first }: { first: First }) {
   const quiet = useCallback(() => {
     setMenu(null);
     setFinding(false);
+    setAdding(null);
     setOver(false);
     setPop(false);
     setSoon(null);
     setFocus(0);
   }, []);
 
-  /** Where the next video was asked to start. */
+  /** Where the next video was asked to start, and to stop. */
   const asked = useRef<number | undefined>(undefined);
+  const until = useRef<number | undefined>(undefined);
 
   /** Puts a video in the player, in the one that is there when it can take it. */
   const start = useCallback(
@@ -145,10 +165,15 @@ export function App({ first }: { first: First }) {
       const stored = myNow();
       const [at = 0, length = 0] = stored.at[vid] ?? [];
       const wish = asked.current;
-      asked.current = undefined;
+      const last = until.current;
+      asked.current = until.current = undefined;
       const from = wish ?? (!isSeen(stored, vid) && at >= 10 && (!length || at < length - 5) ? at : 0);
-      if (playing === vid && reel) return wish === undefined ? undefined : player.seek(wish);
-      if (!(reel && tube.current?.load(vid, from))) setReel((was) => ({ key: (was?.key ?? 0) + 1, vid, from, auto }));
+      if (playing === vid && reel) {
+        if (wish === undefined) return;
+        tube.current?.stopAt(last);
+        return player.seek(wish);
+      }
+      if (!(reel && tube.current?.load(vid, from, last))) setReel((was) => ({ key: (was?.key ?? 0) + 1, vid, from, auto, until: last }));
       setPlaying(vid);
     },
     [playing, reel],
@@ -163,6 +188,7 @@ export function App({ first }: { first: First }) {
   /** The page is about to be `next`: the player goes along, or stays behind and stops. */
   const follow = useCallback(
     (next: Route) => {
+      setView((was) => viewOf(next) ?? was);
       if (next.page === "watch") return start(next.vid);
       if (route.page !== "watch") return;
       const { live: spoken, time, on } = playerNow();
@@ -189,15 +215,17 @@ export function App({ first }: { first: First }) {
   );
 
   const play = useCallback(
-    (vid: string, { list: inside, notes, at, from }: PlayOptions = {}) => {
+    (vid: string, { list: inside, series, notes, at, until: end, from }: PlayOptions = {}) => {
       const item = video(vid);
       if (item) keepCard(item, channel(item.c));
       if (inside) setList(inside);
       if (notes) setSide("notes");
       change((was) => (was.queue.includes(vid) ? { ...was, queue: was.queue.filter((id) => id !== vid) } : was));
+      if (series) change((was) => ({ ...was, series: { ...was.series, [series]: Date.now() } }));
       const picture = from?.querySelector(".pic")?.getBoundingClientRect() ?? null;
       flip.current = picture;
       asked.current = at;
+      until.current = end;
       // From one video to the next, the back button still leads to the list.
       go(to.watch(vid, at), route.page === "watch");
       if (route.page === "watch" && route.vid === vid) flip.current = null;
@@ -237,7 +265,7 @@ export function App({ first }: { first: First }) {
     document.documentElement.dataset.live = "";
     // A video's own page, opened from outside: the player is there, and waits for a press.
     const at = parse(`${window.location.pathname}${window.location.search}`);
-    if (at?.page === "watch") {
+    if (at?.page === "watch" && (first.shelf.videos[at.vid] || first.detail?.video || myNow().cards[at.vid])) {
       if (at.at) asked.current = at.at;
       queueMicrotask(() => start(at.vid, false));
     }
@@ -283,21 +311,54 @@ export function App({ first }: { first: First }) {
     return () => stopped.abort();
   }, [wanted, route]);
 
+  // A phone has no room to put the player aside, and nothing may lie on top of it while it runs.
+  const covered = phone && route.page === "watch" && (finding || adding !== null);
+  useEffect(() => {
+    if (covered) player.pause();
+  }, [covered]);
+
+  // The videos of a topic, a series or a search.
+  // Without a YouTube key there are no channel pictures, and no latest uploads to ask for.
+  const known = route.page !== "channel" || (shelf.channels[route.id] && Object.keys(extra.faces).length > 0);
+  const address = known ? sheetFor(route, shelf, my, first.day) : null;
+  const sheetNow = address ? sheets[address] : undefined;
+  const missing = address && !sheetNow?.whole ? address : null;
+  useEffect(() => {
+    if (!missing) return;
+    const stopped = new AbortController();
+    void (async () => {
+      try {
+        const answer = await fetch(`/api/sheet${missing}`, { signal: stopped.signal });
+        if (!answer.ok) return;
+        const found = (await answer.json()) as Sheet;
+        setSheets((was) => ({ ...was, [missing]: found }));
+        setOthers((was) => withSheet(was, found));
+      } catch {
+        // Left before it came, or no connection.
+      }
+    })();
+    return () => stopped.abort();
+  }, [missing]);
+
   const shown = route.page === "watch" ? video(route.vid) : undefined;
-  const title = route.page === "watch" ? (shown?.t ?? "Watch") : route.page === "home" ? null : label(route);
+  const title = route.page === "watch" ? (shown?.t ?? "Watch") : route.page === "home" ? null : route.page === "search" && route.q ? `${route.q}, results` : label(route);
   useEffect(() => {
     document.title = title ? `${title} | Matcha TV` : "Matcha TV";
   }, [title]);
   useEffect(() => {
     document.documentElement.dataset.matcha = String(my.shade);
   }, [my.shade]);
+  useEffect(() => {
+    if (my.theme === "auto") delete document.documentElement.dataset.theme;
+    else document.documentElement.dataset.theme = my.theme;
+  }, [my.theme]);
 
   // ---------- small things
 
-  const toast = useCallback((text: string) => setSaid({ text, id: Date.now() }), []);
+  const toast = useCallback((text: string, action?: Action) => setSaid({ text, id: Date.now(), action }), []);
   useEffect(() => {
     if (!said) return;
-    const timer = window.setTimeout(() => setSaid(null), 2400);
+    const timer = window.setTimeout(() => setSaid(null), said.action ? 6000 : 2400);
     return () => window.clearTimeout(timer);
   }, [said]);
   const copy = useCallback(
@@ -329,7 +390,8 @@ export function App({ first }: { first: First }) {
     return () => window.clearTimeout(timer);
   }, [soon, route.page, play, start, video, channel]);
 
-  const back: Place | null = route.page === "watch" || route.page === "channel" || (route.page === "section" && route.part) ? (nav.back ?? fallback(route, shelf, video)) : null;
+  const inside = route.page === "watch" || route.page === "channel" || route.page === "search" || route.page === "hidden" || (route.page === "section" && route.part) || (route.page === "explore" && route.topic) || (route.page === "series" && route.id);
+  const back: Place | null = inside ? (nav.back ?? fallback(route, shelf, video)) : null;
   const goBack = useCallback(() => {
     if (!back) return;
     if (nav.back) window.history.back();
@@ -345,12 +407,12 @@ export function App({ first }: { first: First }) {
       }
       if (event.key === "Escape") {
         if (document.fullscreenElement) return;
-        if (menu || finding || over || pop) return quiet();
+        if (menu || finding || adding || over || pop) return quiet();
         if (soon) return setSoon(null);
         if (!busy(event) && route.page === "watch") return goBack();
         return;
       }
-      if (busy(event) || event.metaKey || event.ctrlKey || event.altKey || menu || finding) return;
+      if (busy(event) || event.metaKey || event.ctrlKey || event.altKey || menu || finding || adding) return;
       if (event.key === "/") {
         event.preventDefault();
         return setFinding(true);
@@ -370,7 +432,7 @@ export function App({ first }: { first: First }) {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [menu, finding, over, pop, soon, route.page, quiet, goBack, reel, nextVid, play]);
+  }, [menu, finding, adding, over, pop, soon, route.page, quiet, goBack, reel, nextVid, play]);
 
   // A press anywhere else closes what is open. One on the video itself only shows as the page losing focus.
   useEffect(() => {
@@ -392,13 +454,13 @@ export function App({ first }: { first: First }) {
   }, [menu, pop, over]);
 
   const api: AppApi = useMemo(
-    () => ({ route, shelf, extra, my, live, now, day: first.day, video, channel, detail: (vid) => details[vid], follows, go, play, menu: openMenu, toast, copy }),
-    [route, shelf, extra, my, live, now, first.day, video, channel, details, follows, go, play, openMenu, toast, copy],
+    () => ({ route, shelf, extra, my, live, now, day: first.day, video, channel, detail: (vid) => details[vid], sheet: sheetNow, follows, go, play, menu: openMenu, toast, add: setAdding, copy }),
+    [route, shelf, extra, my, live, now, first.day, video, channel, details, sheetNow, follows, go, play, openMenu, toast, copy],
   );
 
   const current = playing ? video(playing) : undefined;
   // Nothing may lie on top of YouTube's player, so it makes room while someone searches.
-  const mini = Boolean(reel) && (route.page !== "watch" || (finding && !phone));
+  const mini = Boolean(reel) && (route.page !== "watch" || ((finding || adding !== null) && !phone));
   const show = reel && (route.page === "watch" ? playing === route.vid || !shown : true);
   const section = route.page === "section" ? sectionAt(shelf.sections, route.id, route.part) : undefined;
 
@@ -436,7 +498,7 @@ export function App({ first }: { first: First }) {
           <Right side={side} setSide={setSide} setFocus={setFocus} mini={mini} narrow={narrow} toggle={() => (narrow ? setOver((was) => !was) : change((was) => ({ ...was, panel: was.panel === "open" ? "shut" : "open" })))} full={() => playing && go(to.watch(playing))} bye={stop} />
         </header>
         <nav className="rail" aria-label="Views">
-          <A href={to.home} aria-current={route.page === "about" || (narrow && route.page === "sections") ? undefined : "page"}>
+          <A href={to.home} aria-current={view !== "shelves" || route.page === "about" || (narrow && route.page === "sections") ? undefined : "page"}>
             <i>
               <Icon name="rows-3-fill" />
             </i>
@@ -449,6 +511,18 @@ export function App({ first }: { first: First }) {
             </i>
             Sections
           </A>
+          <A href={to.explore()} aria-current={view === "explore" ? "page" : undefined}>
+            <i>
+              <Icon name="compass-3-fill" />
+            </i>
+            Explore
+          </A>
+          <A href={to.series()} aria-current={view === "series" ? "page" : undefined}>
+            <i>
+              <Icon name="album-2-fill" />
+            </i>
+            Series
+          </A>
           <span className="end" />
           <button type="button" aria-haspopup="dialog" aria-expanded={pop} onClick={() => setPop((was) => !was)}>
             <i>
@@ -457,10 +531,8 @@ export function App({ first }: { first: First }) {
             Settings
           </button>
         </nav>
-        <aside className="side" aria-label="Sections">
-          <div>
-            <Nav last={last} />
-          </div>
+        <aside className="side" key={view} aria-label={view === "explore" ? "Topics" : view === "series" ? "Series" : "Sections"}>
+          <div>{view === "explore" ? <TopicNav /> : view === "series" ? <SeriesNav /> : <Nav last={last} />}</div>
         </aside>
         {reel && show ? (
           <Tube key={reel.key} ref={tube} reel={reel} vid={playing ?? reel.vid} title={current?.t ?? "YouTube video"} poster={thumb(playing ?? reel.vid, "medium")} flipRef={flip} small={mini} onEnd={onEnd}>
@@ -481,7 +553,12 @@ export function App({ first }: { first: First }) {
           {route.page === "section" ? section ? <SectionPage key={addressOf(section)} section={section} tab={route.tab} /> : <Nothing icon="folder-fill" title="Section not found" /> : null}
           {route.page === "channel" ? channel(route.id) || lost === route.id ? <ChannelPage key={route.id} id={route.id} /> : null : null}
           {route.page === "list" ? <ListPage key={route.id} id={route.id} /> : null}
+          {route.page === "own" ? <OwnListPage key={route.id} id={route.id} /> : null}
           {route.page === "watch" ? shown || details[route.vid] ? <WatchPage vid={route.vid} next={nextVid} /> : null : null}
+          {route.page === "explore" ? route.id ? <TopicPage key={`${route.id}/${route.topic}`} id={route.id} topic={route.topic} sheet={sheetNow} /> : <ExplorePage sheet={sheetNow} /> : null}
+          {route.page === "series" ? route.id ? <OneSeriesPage key={route.id} id={route.id} sheet={sheetNow} /> : <SeriesPage /> : null}
+          {route.page === "search" ? <SearchPage key={route.q} q={route.q} sheet={sheetNow} /> : null}
+          {route.page === "hidden" ? <HiddenPage /> : null}
           {route.page === "about" ? <AboutPage /> : null}
           {route.page === "sections" ? <SectionsPage /> : null}
           {route.page === "next" ? <NextPage /> : null}
@@ -512,6 +589,10 @@ export function App({ first }: { first: First }) {
           <Icon name="home-4-fill" />
           Home
         </A>
+        <A href={to.explore()} aria-current={route.page === "explore" || route.page === "series" ? "page" : undefined}>
+          <Icon name="compass-3-fill" />
+          Explore
+        </A>
         <A href={to.sections} aria-current={route.page === "sections" || route.page === "section" || route.page === "channel" ? "page" : undefined}>
           <Icon name="folder-fill" />
           Sections
@@ -531,7 +612,8 @@ export function App({ first }: { first: First }) {
         </div>
       ) : null}
       {menu ? <Menu {...menu} close={() => setMenu(null)} /> : null}
-      {finding ? <Spotlight close={() => setFinding(false)} learn={(found) => setOthers((was) => ({ videos: { ...was.videos, ...Object.fromEntries(found.videos.map((item) => [item.v, item])) }, channels: { ...found.channels, ...was.channels } }))} /> : null}
+      {finding ? <Spotlight close={() => setFinding(false)} learn={(found) => setOthers((was) => withSheet(was, found))} /> : null}
+      {adding ? <AddTo vid={adding} close={() => setAdding(null)} /> : null}
       {soon ? (
         <div className="toast" role="status">
           <span className="cut">
@@ -541,11 +623,33 @@ export function App({ first }: { first: First }) {
         </div>
       ) : said ? (
         <div className="toast" role="status" key={said.id}>
-          {said.text}
+          <span className="cut">{said.text}</span>
+          {said.action ? (
+            <button
+              type="button"
+              onClick={() => {
+                said.action?.run();
+                setSaid(null);
+              }}
+            >
+              {said.action.text}
+            </button>
+          ) : null}
         </div>
       ) : null}
     </AppContext.Provider>
   );
+}
+
+type Others = { videos: Record<string, Video>; channels: Record<string, Channel> };
+
+/** What a page brought along, so its videos and channels can be opened. What was known about a channel already stays. */
+const withSheet = (was: Others, sheet: Pick<Sheet, "videos" | "channels"> | null): Others => (sheet ? { videos: { ...was.videos, ...Object.fromEntries(sheet.videos.map((item) => [item.v, item])) }, channels: { ...sheet.channels, ...was.channels } } : was);
+
+/** Where a page's videos come from when they are not on the shelf. Home has one series on it. */
+function sheetFor(route: Route, shelf: Shelf, my: My, day: number): string | null {
+  const series = route.page === "home" ? seriesOf(shelf, my, day) : undefined;
+  return series ? to.series(series.id) : sheetOf(route);
 }
 
 const pickSide = (next: Side, setSide: (side: Side) => void, setFocus: (step: (was: number) => number) => void) => {
@@ -555,6 +659,8 @@ const pickSide = (next: Side, setSide: (side: Side) => void, setFocus: (step: (w
 
 /** Where back leads on a page someone landed on from outside. */
 function fallback(route: Route, shelf: Shelf, video: (vid: string) => Video | undefined): Place {
+  if (route.page === "explore") return { label: shelf.library?.topics.find((item) => item.id === route.id)?.name ?? "Explore", path: to.explore(route.id) };
+  if (route.page === "series") return { label: "Series", path: to.series() };
   const id = route.page === "channel" ? route.id : route.page === "watch" ? video(route.vid)?.c : undefined;
   const section = route.page === "section" ? sectionAt(shelf.sections, route.id) : id ? homeOf(shelf, id) : undefined;
   return section ? { label: section.name, path: to.section(section.id) } : { label: "Home", path: to.home };
@@ -620,8 +726,12 @@ function Menu({ anchor, label, items, close }: OpenMenu & { close: () => void })
     const node = box.current;
     if (!node) return;
     const at = anchor.getBoundingClientRect();
-    const up = at.bottom + node.offsetHeight + 14 > window.innerHeight && at.top > node.offsetHeight + 14;
-    node.style.top = `${Math.max(8, up ? at.top - node.offsetHeight - 6 : Math.min(at.bottom + 6, window.innerHeight - node.offsetHeight - 8))}px`;
+    const tall = node.offsetHeight;
+    // Never on top of YouTube's player: where it would be, the menu covers its own button instead.
+    const video = document.querySelector(".tube .screen")?.getBoundingClientRect();
+    const covers = video !== undefined && video.bottom <= at.top && video.bottom > at.top - tall - 6;
+    const up = at.bottom + tall + 14 > window.innerHeight && at.top > tall + 14 && !covers;
+    node.style.top = `${Math.max(8, up ? at.top - tall - 6 : Math.min(at.bottom + 6, window.innerHeight - tall - 8))}px`;
     node.style.left = `${Math.max(8, Math.min(at.right - node.offsetWidth, window.innerWidth - node.offsetWidth - 8))}px`;
     node.style.setProperty("--o", up ? "bottom right" : "top right");
     anchor.setAttribute("aria-expanded", "true");
@@ -666,6 +776,7 @@ function Menu({ anchor, label, items, close }: OpenMenu & { close: () => void })
           >
             <Icon name="check-line" />
             <span className="cut">{item.text}</span>
+            {item.n !== undefined ? <span className="n">{item.n.toLocaleString("en-US")}</span> : null}
           </button>
         ),
       )}

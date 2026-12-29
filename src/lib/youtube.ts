@@ -64,32 +64,37 @@ export async function lengths(ids: readonly string[]): Promise<Record<string, nu
   return out;
 }
 
-/** `when` is a date and time as YouTube writes them. `list` is the list of uploads it came from, which stands for the channel. */
-export type Upload = { vid: string; title: string; when: string; list: string; seconds: number };
+/** `when` is a date and time as YouTube writes them. */
+export type Upload = { vid: string; title: string; when: string; seconds: number };
 
 /** A Short is at most three minutes long. */
 const SHORT = 180;
 
-/** Videos that came out on `since` or later, newest first. No Shorts, no live streams, and at most `each` from one channel. */
-export async function uploads(lists: readonly string[], since: string, each: number, most: number): Promise<Upload[]> {
+/** The last videos in each list of uploads, newest first. No Shorts and no live streams. One unit for a list, and one for every 50 videos. */
+export async function uploads(lists: readonly string[]): Promise<Record<string, Upload[]>> {
   type Answer = { items?: { snippet?: { title?: string }; contentDetails?: { videoId?: string; videoPublishedAt?: string } }[] };
   const found = await gather(lists, 25, async (list) => {
     const answer = await call<Answer>("playlistItems", { part: "snippet,contentDetails", playlistId: list, maxResults: "15" });
-    return (answer?.items ?? []).flatMap(({ snippet, contentDetails }) => {
+    const videos = (answer?.items ?? []).flatMap(({ snippet, contentDetails }) => {
       const { videoId: vid, videoPublishedAt: when } = contentDetails ?? {};
-      return snippet?.title && vid && when && when >= since ? [{ vid, title: snippet.title, when, list }] : [];
+      return snippet?.title && vid && when ? [{ vid, title: snippet.title, when }] : [];
     });
+    return [list, videos] as const;
   });
-  const recent = found.flat();
-  const long = await lengths(recent.map((upload) => upload.vid));
-  const from = new Map<string, number>();
-  return recent
-    .flatMap((upload) => (long[upload.vid] > SHORT ? [{ ...upload, seconds: long[upload.vid] }] : []))
+  const long = await lengths(found.flatMap(([, videos]) => videos.map(({ vid }) => vid)));
+  return Object.fromEntries(
+    found.flatMap(([list, videos]) => {
+      const own = videos.flatMap((video) => (long[video.vid] > SHORT ? [{ ...video, seconds: long[video.vid] }] : [])).sort((a, b) => b.when.localeCompare(a.when));
+      return own.length ? [[list, own]] : [];
+    }),
+  );
+}
+
+/** What came out on `since` or later in all the lists, newest first, and at most `each` from one. */
+export function recent(all: Readonly<Record<string, readonly Upload[]>>, since: string, each: number, most: number): (Upload & { list: string })[] {
+  return Object.entries(all)
+    .flatMap(([list, videos]) => videos.filter(({ when }) => when >= since).slice(0, each).map((video) => ({ ...video, list })))
     .sort((a, b) => b.when.localeCompare(a.when) || a.title.localeCompare(b.title))
-    .filter(({ list }) => {
-      from.set(list, (from.get(list) ?? 0) + 1);
-      return from.get(list)! <= each;
-    })
     .slice(0, most);
 }
 

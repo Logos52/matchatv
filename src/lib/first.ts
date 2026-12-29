@@ -1,16 +1,17 @@
 // What the server sends with a page, so it can be read before anything else has loaded.
 
 import type { First } from "@/components/app";
-import { pinned, sectionAt } from "@/lib/derive";
-import { getExtra } from "@/lib/extra";
-import { entry, library, search, summary, type Entry } from "@/lib/library";
+import { freshFirst, others, pinned, sectionAt, seriesOf } from "@/lib/derive";
+import { allSeries, bestOf, inTopic } from "@/lib/explore";
+import { getExtra, getFarLengths, getLatest } from "@/lib/extra";
+import { entry, library, search, texts, type Entry } from "@/lib/library";
 import { readKeepOut } from "@/lib/matcha/keep-out";
 import { EMPTY } from "@/lib/my";
 import { readMoments } from "@/lib/moments";
 import { reason } from "@/lib/reason";
-import { isVid, parse, type Route } from "@/lib/route";
+import { isVid, parse, sheetOf, type Route } from "@/lib/route";
 import { shelf as whole, slice, tidy } from "@/lib/shelf";
-import type { Channel, Detail, Extra, Shelf, Video } from "@/lib/shelf-types";
+import type { Channel, Detail, Extra, Sheet, Shelf, Video } from "@/lib/shelf-types";
 import { lookUp } from "@/lib/youtube";
 
 /** As many videos as fill a tall screen. The rest come with the shelf a moment later. */
@@ -51,6 +52,42 @@ export function find(text: string): { videos: Video[]; channels: Record<string, 
   return { videos, channels };
 }
 
+/** On the page of all topics each has a row of these. As many as fit on a wide screen. */
+const ROW = 6;
+/** A page of results is long enough for anyone at this many. */
+const RESULTS = 200;
+
+const dayNow = () => Math.floor(Date.now() / 86_400_000);
+
+/** The videos of a page that is not on the shelf, or null when there is no such page. */
+export async function getSheet(route: Route): Promise<Sheet | null> {
+  const shelf = whole();
+  if (route.page === "channel") return shelf.channels[route.id] ? { videos: await getLatest(shelf, route.id), channels: {}, whole: true } : null;
+  const lengths = await getFarLengths();
+  const pack = (items: Entry[], more: Partial<Sheet> = {}): Sheet => {
+    const channels: Sheet["channels"] = {};
+    const videos = items.map((item) => {
+      const video = videoOf(shelf, item);
+      if (!shelf.channels[video.c]) channels[video.c] ??= { name: item.channel, count: 0 };
+      return { ...video, ...(lengths[item.vid] ? { n: lengths[item.vid] } : {}), k: item.contentType, l: item.level, g: item.categories };
+    });
+    return { videos, channels, whole: true, ...more };
+  };
+  if (route.page === "search") return route.q ? pack(search(route.q, RESULTS)) : null;
+  if (route.page === "series") {
+    const one = allSeries().find((item) => item.id === route.id);
+    return one ? pack(one.items, { intro: one.intro, notes: one.notes }) : null;
+  }
+  if (route.page !== "explore") return null;
+  if (!route.id) {
+    const best = Object.entries(bestOf(ROW, dayNow()));
+    return pack(best.flatMap(([, items]) => items), { best: Object.fromEntries(best.map(([id, items]) => [id, items.map((item) => item.vid)])) });
+  }
+  const topic = shelf.library!.topics.find((item) => item.id === route.id);
+  if (!topic || (route.topic && !topic.topics!.some((item) => item.id === route.topic))) return null;
+  return pack(inTopic(route.id));
+}
+
 /** A channel that is in the library but not on the list, with all its videos. Pinned ones first. */
 export function otherChannel(id: string): { channel: Channel; videos: Video[] } | null {
   const shelf = whole();
@@ -73,10 +110,10 @@ async function getText(vid: string): Promise<Detail | null> {
   const shelf = whole();
   const item = entry(vid);
   if (item) {
-    const about = summary(vid);
-    if (shelf.videos[vid]) return { about };
+    const long = texts(vid);
+    if (shelf.videos[vid]) return long;
     const video = videoOf(shelf, item);
-    return { about, video, channel: shelf.channels[video.c] ? undefined : { name: item.channel, count: 0 } };
+    return { ...long, video, channel: shelf.channels[video.c] ? undefined : { name: item.channel, count: 0 } };
   }
   if (shelf.videos[vid]) return {};
   // A new upload that someone kept. It is shown when its channel is one of ours.
@@ -84,6 +121,22 @@ async function getText(vid: string): Promise<Detail | null> {
   const id = found?.handle?.toLowerCase();
   if (!found || !id || !shelf.channels[id] || readKeepOut().keepOut.handles.has(`@${id}`)) return null;
   return { video: { v: vid, t: tidy(found.title, found.channel), c: id } };
+}
+
+/** Any video on YouTube, for someone who has its link. `kept`: its channel is on the keep-out list. Null when YouTube does not know it, or does not let it play elsewhere. */
+export async function getAny(vid: string): Promise<{ video: Video; channel: Channel } | { kept: string } | null> {
+  const shelf = whole();
+  const here = isVid(vid) ? (shelf.videos[vid] ?? (await getText(vid))?.video) : undefined;
+  if (here) return { video: here, channel: shelf.channels[here.c] ?? { name: entry(vid)?.channel ?? here.c, count: 0 } };
+  const found = isVid(vid) ? await lookUp(vid) : null;
+  if (!found) return null;
+  const { keepOut } = readKeepOut();
+  const handle = found.handle?.toLowerCase();
+  if ((handle && keepOut.handles.has(`@${handle}`)) || keepOut.creators.some((creator) => plain(creator.name) === plain(found.channel))) return { kept: found.channel };
+  // The library can have the channel without its handle.
+  const far = library().find((item) => plain(item.channel) === plain(found.channel));
+  const id = listedAs(shelf, found.channel) ?? (far ? channelId(shelf, far) : (handle ?? plain(found.channel)));
+  return { video: { v: vid, t: tidy(found.title, found.channel), c: id }, channel: shelf.channels[id] ?? { name: found.channel, count: 0, ...(found.handle ? { handle: found.handle } : {}) } };
 }
 
 const some = (extra: Extra, videos: string[], channels: string[], fresh: Video[]): Extra => ({
@@ -105,9 +158,18 @@ export async function getFirst(path: string): Promise<(First & { route: Route })
   let section: string | undefined;
   let channel: string | undefined;
   let detail: Detail | null = null;
-  let fresh = all.fresh.slice(0, 3);
+  let fresh = (route.page === "home" ? freshFirst(shelf, EMPTY, all.fresh) : all.fresh).slice(0, 3);
 
-  if (route.page === "home") pins.forEach((pin) => add(pin.videos, 9));
+  // The rest of a long page comes a moment later.
+  const today = dayNow();
+  const homeSeries = route.page === "home" ? seriesOf(shelf, EMPTY, today) : undefined;
+  const found = homeSeries ? await getSheet({ page: "series", id: homeSeries.id }) : sheetOf(route) ? await getSheet(route) : null;
+  if ((route.page === "explore" || (route.page === "series" && route.id)) && !found) return null;
+  const own = route.page === "explore" && route.topic ? found!.videos.filter((video) => video.g!.includes(route.topic!)) : (found?.videos ?? []);
+  const sheet = found && (route.page === "explore" && route.id ? { ...found, videos: own.slice(0, SCREEN), whole: false } : found);
+
+  const turn = route.page === "home" ? others(shelf, EMPTY, today) : [];
+  if (route.page === "home") [...pins, ...turn].forEach((one) => add(one.videos, 9));
   if (route.page === "section") {
     const own = sectionAt(shelf.sections, route.id, route.part);
     if (!own) return null;
@@ -124,21 +186,23 @@ export async function getFirst(path: string): Promise<(First & { route: Route })
   if (route.page === "list" && route.id === "new") fresh = all.fresh;
   if (route.page === "watch") {
     const upload = all.fresh.find((item) => item.v === route.vid);
-    detail = upload ? { video: upload } : await getDetail(route.vid);
-    if (!detail) return null;
+    // One the site doesn't know can still be in someone's own lists. Their browser knows.
+    detail = upload ? { video: upload } : ((await getDetail(route.vid)) ?? {});
     add([route.vid], 1);
     const by = shelf.videos[route.vid]?.c ?? detail.video?.c;
     add(by ? shelf.channels[by]?.videos : undefined, 8);
   }
   add(lead, 8);
 
-  const part = slice(shelf, { videos: [...need], section: section ?? pins[0]?.id, channel });
-  // A pinned section's first videos stand in for the section until the rest is here.
+  const library = route.page === "home" || route.page === "explore" || route.page === "series";
+  const part = slice(shelf, { videos: [...need], section: section ?? pins[0]?.id, channel, library });
+  // Home has a series on it, and no topics.
+  if (route.page === "home") part.library = { ...shelf.library!, topics: [] };
+  // The first videos of a section that is on the page stand in for the section until the rest is here.
   part.sections = part.sections.map((item) => {
     const own = shelf.sections.find((one) => one.id === item.id)!;
-    return item.pin || item.id === section ? { ...item, videos: own.videos!.filter((vid) => part.videos[vid]) } : item;
+    return item.pin || item.id === section || turn.includes(own) ? { ...item, videos: own.videos!.filter((vid) => part.videos[vid]) } : item;
   });
-  const day = Math.floor(Date.now() / 86_400_000);
-  return { path, route, shelf: part, extra: some(all, [...need, ...fresh.map((item) => item.v)], [...Object.keys(part.channels), ...fresh.map((item) => item.c)], fresh), detail, day };
+  return { path, route, shelf: part, extra: some(all, [...need, ...fresh.map((item) => item.v)], [...Object.keys(part.channels), ...(sheet?.videos ?? []).map((item) => item.c), ...fresh.map((item) => item.c)], fresh), detail, sheet, day: today };
 }
 

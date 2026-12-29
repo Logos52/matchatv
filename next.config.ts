@@ -18,7 +18,7 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // The server reads these from disk, so a host that ships only what the code imports has to be told.
   outputFileTracingIncludes: {
-    "/*": ["./channel-list/channels.md", "./data/matcha/*.json", "./data/matcha/moments/*.json", "./data/catalog/index.json", "./data/catalog/shards/*.json"],
+    "/*": ["./channel-list/channels.md", "./data/matcha/*.json", "./data/matcha/moments/*.json", "./data/catalog/index.json", "./data/catalog/taxonomy.json", "./data/catalog/playlists.json", "./data/catalog/shards/*.json"],
   },
   async headers() {
     if (process.env.NODE_ENV !== "production") return [];

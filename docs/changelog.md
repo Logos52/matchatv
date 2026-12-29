@@ -1,5 +1,20 @@
 # Changelog
 
+## Explore, Series and your own videos, December 29, 2026
+
+- **Explore**, a view of its own: the whole library in 16 topics, with narrower ones inside. Choose the kind of video, who it is for, its length, and the order. The page of all topics shows others every day.
+- **Series**, a view of its own: 27 ready-made lists to watch in order. One you started is on Home and under Keep going.
+- **Your own videos.** Paste a YouTube link into search and it opens here, with notes and everything else. It stays in your browser.
+- **Your own lists**, and videos you put on top of a section yourself. The three dots next to any video lead there, also under the player.
+- **Home** has everything half watched, a series, and one video each from six sections that are not pinned. New uploads come from your own channels first.
+- **All results** of a search have a page. Whole words come first, so rust no longer begins with trust.
+- **What someone said** about a video on Hacker News stands under it, with a link.
+- **A channel's page** shows its latest uploads. Channels nobody has picked a video from are no longer empty.
+- A pinned part of a video stops at its end. Press play to go on.
+- Hide a video or a channel. Settings has the list, to bring them back.
+- Light, dark or like the device, in Settings. The chosen tab can be seen in the dark.
+- Going back to a list brings back what was chosen on it.
+
 ## Three parts for Flow Loop Lab, December 29, 2026
 
 - Flow Loop Lab is divided into the three parts of the DevEx triangle: Flow state, Cognitive load and Feedback loops. One talk that covers all three opens the page. Each part has its own videos, channels, address and place in the sidebar, and search finds it. Any section can be divided this way in `channel-list/channels.md`.

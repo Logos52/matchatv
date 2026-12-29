@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useApp } from "@/components/context";
 import { A, Face, Hit, Icon, keepCard, Long, Meta, Pic, short, Track, vars } from "@/components/parts";
 import { change } from "@/components/use-my";
-import { going } from "@/lib/derive";
+import { going, goingSeries } from "@/lib/derive";
 import { addLine, clock, dayGroup, editLine, markdown, type Line } from "@/lib/my";
 import { player, playerNow, playerTime, subscribe } from "@/lib/player-bus";
 import { to } from "@/lib/route";
@@ -21,12 +21,14 @@ export function useNext(): { videos: Video[]; queued: boolean } {
 }
 
 export function UpNext() {
-  const { my, channel } = useApp();
+  const { my, shelf, channel } = useApp();
   const { videos, queued } = useNext();
-  const channels = going(my).flatMap((item) => {
-    const own = channel(item.id);
-    return own?.count ? [{ ...item, own }] : [];
+  const channels = going(my).flatMap(({ id, seen, when }) => {
+    const own = channel(id);
+    return own?.count ? [{ key: id, href: to.channel(id), name: short(own.name), icon: <Face id={id} name={own.name} size={34} />, seen, count: own.count, when }] : [];
   });
+  const series = goingSeries(shelf, my).map((item) => ({ key: `series ${item.id}`, href: to.series(item.id), name: item.series.name, icon: <Icon name="album-2-fill" />, seen: item.seen, count: item.series.videos.length, when: item.when }));
+  const started = [...channels, ...series].sort((a, b) => b.when - a.when);
   return (
     <>
       {videos.length ? (
@@ -50,21 +52,21 @@ export function UpNext() {
       ) : (
         <p className="note">Nothing lined up. Press the three dots next to a video and choose Add to Up next.</p>
       )}
-      {channels.length ? (
+      {started.length ? (
         <div className="going">
           <h2>Keep going</h2>
           <ul>
-            {channels.slice(0, 4).map(({ id, seen, own }) => (
-              <li key={id}>
-                <Face id={id} name={own.name} size={34} />
+            {started.slice(0, 4).map(({ key, href, name, icon, seen, count }) => (
+              <li key={key}>
+                {icon}
                 <div className="meter">
                   <b className="cut">
-                    <A className="hit" href={to.channel(id)}>{short(own.name)}</A>
+                    <A className="hit" href={href}>{name}</A>
                   </b>
                   <span className="n">
-                    {Math.min(seen, own.count)} of {own.count}
+                    {Math.min(seen, count)} of {count}
                   </span>
-                  <Track part={seen} whole={own.count} />
+                  <Track part={seen} whole={count} />
                 </div>
               </li>
             ))}

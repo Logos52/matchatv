@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useCallback, useState, useSyncExternalStore } from "react";
 
 // Where the app is. Pages change without a page load, so the player is never torn down. The address bar,
 // the back button and links opened in a new tab all work as usual.
@@ -20,7 +20,11 @@ type Kept = { matcha?: { back: Place | null; n: number } };
 
 let current: Nav | null = null;
 const listeners = new Set<() => void>();
-const scrolls = new Map<number, [number, number]>();
+/** How far a page was scrolled, and which row was at the top. Rows change their height with the page's width. */
+type Spot = { inside: number; outside: number; row?: { at: number; off: number } };
+const scrolls = new Map<number, Spot>();
+/** What pages keep for when someone comes back to them, by place in the history. */
+const states = new Map<number, Map<string, unknown>>();
 
 const kept = (state: unknown) => (state as Kept | null)?.matcha;
 
@@ -30,23 +34,62 @@ function load(): Nav {
 }
 
 const sheet = () => document.querySelector(".sheet");
+const rows = () => sheet()?.querySelectorAll(".rows > li, .grid > li") ?? [];
+/** The top edge of what can be seen. On a phone the whole window scrolls, and the sheet's own edge goes with it. */
+const edge = () => Math.max(0, sheet()?.getBoundingClientRect().top ?? 0);
+
 const rememberScroll = () => {
-  if (current) scrolls.set(current.n, [sheet()?.scrollTop ?? 0, window.scrollY]);
+  if (!current) return;
+  const spot: Spot = { inside: sheet()?.scrollTop ?? 0, outside: window.scrollY };
+  if (spot.inside || spot.outside) {
+    const top = edge();
+    const all = [...rows()];
+    const at = all.findIndex((row) => row.getBoundingClientRect().bottom > top + 4);
+    if (at >= 0) spot.row = { at, off: all[at].getBoundingClientRect().top - top };
+  }
+  scrolls.set(current.n, spot);
 };
+
+/** The page slides to its width for a moment when it comes back. Its rows are held in place until then. */
+const SLIDE = 600;
+let holding = 0;
+
+function hold({ at, off }: { at: number; off: number }): void {
+  const turn = holding;
+  const until = performance.now() + SLIDE;
+  const keep = () => {
+    if (turn !== holding) return;
+    const row = rows()[at];
+    const by = row ? row.getBoundingClientRect().top - edge() - off : 0;
+    const box = sheet();
+    if (Math.abs(by) >= 1) {
+      if (box && box.scrollHeight > box.clientHeight) box.scrollTop += by;
+      else window.scrollBy(0, by);
+    }
+    if (performance.now() < until) requestAnimationFrame(keep);
+  };
+  // Someone who scrolls or presses something goes first.
+  for (const kind of ["wheel", "touchstart", "pointerdown", "keydown"]) window.addEventListener(kind, () => void (holding += 1), { once: true, passive: true });
+  keep();
+}
 
 /** Call once the new page is drawn. */
 export function settleScroll(nav: Nav): void {
   if (nav.by === "load") return;
-  const [inside, outside] = (nav.by === "back" && scrolls.get(nav.n)) || [0, 0];
+  holding += 1;
+  const spot = nav.by === "back" ? scrolls.get(nav.n) : undefined;
   const box = sheet();
-  if (box) box.scrollTop = inside;
-  window.scrollTo(0, outside);
+  if (box) box.scrollTop = spot?.inside ?? 0;
+  window.scrollTo(0, spot?.outside ?? 0);
+  if (spot?.row) hold(spot.row);
 }
 
 export function open(path: string, here: Place, replace = false): void {
   const was = load();
   rememberScroll();
   const next: Nav = replace ? { ...was, path, by: "open" } : { path, back: here, n: was.n + 1, by: "open" };
+  // A page that is opened anew starts afresh.
+  for (const n of states.keys()) if (n >= next.n) states.delete(n);
   window.history[replace ? "replaceState" : "pushState"]({ matcha: { back: next.back, n: next.n } }, "", path);
   current = next;
   listeners.forEach((listener) => listener());
@@ -82,6 +125,21 @@ function subscribe(listener: () => void): () => void {
 export function useNav(first: string): Nav {
   const [server] = useState<Nav>({ path: first, back: null, n: 0, by: "load" });
   return useSyncExternalStore(subscribe, load, () => server);
+}
+
+/** Like useState, for what someone chose on a page. Going back to the page brings it back, opening it anew does not. */
+export function usePlaceState<T>(name: string, first: T): [T, (next: T) => void] {
+  const [value, set] = useState<T>(() => (typeof window === "undefined" ? first : ((states.get(load().n)?.get(name) as T | undefined) ?? first)));
+  const keep = useCallback(
+    (next: T) => {
+      const { n } = load();
+      if (!states.has(n)) states.set(n, new Map());
+      states.get(n)!.set(name, next);
+      set(next);
+    },
+    [name],
+  );
+  return [value, keep];
 }
 
 /** False while the page is still the one the server sent, true from then on. */

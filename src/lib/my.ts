@@ -7,6 +7,13 @@ export type Note = { when: number; lines: Line[] };
 /** Enough about a video to draw its row before, or without, asking the server. */
 export type Kept = { t: string; c: string; cn: string; n?: number };
 
+/** A list someone made. */
+export type List = { id: string; name: string; vids: string[] };
+
+export const THEMES = ["auto", "light", "dark"] as const;
+/** Light or dark, or whatever the device is set to. */
+export type Theme = (typeof THEMES)[number];
+
 export type My = {
   /** Videos named anywhere below. */
   cards: Record<string, Kept>;
@@ -24,7 +31,15 @@ export type My = {
   look: Record<string, "list" | "pictures">;
   /** Section ids, once someone has pinned or unpinned one. */
   pins: string[] | null;
+  lists: List[];
+  /** Videos they put in a section themselves, the last one first. By the section's id, or section/part. */
+  mine: Record<string, string[]>;
+  /** Series they started, and when they last watched one of its videos there. */
+  series: Record<string, number>;
+  /** What they don't want to see: a video's id, or a channel's with an @ before it, and its name. */
+  hidden: Record<string, string>;
   shade: number;
+  theme: Theme;
   panel: "open" | "shut";
   /** Play the next video when one ends. */
   auto: boolean;
@@ -45,7 +60,12 @@ export const EMPTY: My = {
   notes: {},
   look: {},
   pins: null,
+  lists: [],
+  mine: {},
+  series: {},
+  hidden: {},
   shade: 2,
+  theme: "auto",
   panel: "open",
   auto: true,
   pause: true,
@@ -83,6 +103,11 @@ export function read(value: unknown): My {
     }),
     look: table(value.look, (item) => (item === "list" || item === "pictures" ? item : undefined)),
     pins: Array.isArray(value.pins) ? strings(value.pins) : null,
+    lists: Array.isArray(value.lists) ? value.lists.flatMap((item) => (isObject(item) && typeof item.id === "string" && item.id && typeof item.name === "string" && item.name.trim() ? [{ id: item.id, name: item.name, vids: strings(item.vids) }] : [])) : [],
+    mine: table(value.mine, (item) => (strings(item).length ? strings(item) : undefined)),
+    series: table(value.series, (item) => (number(item) ? item : undefined)),
+    hidden: table(value.hidden, (item) => (typeof item === "string" ? item : undefined)),
+    theme: THEMES.find((theme) => theme === value.theme) ?? EMPTY.theme,
     shade: [1, 2, 3, 4, 5].includes(value.shade as number) ? (value.shade as number) : EMPTY.shade,
     panel: value.panel === "shut" ? "shut" : "open",
     auto: value.auto !== false,
@@ -127,6 +152,35 @@ export function markSeen(my: My, vid: string, on: boolean, now: number): My {
   return { ...my, seen, at };
 }
 
+/** A new list, with its first video when there is one. */
+export function withList(my: My, name: string, vids: string[], now: number): { my: My; list: List } {
+  let id = now.toString(36);
+  while (my.lists.some((list) => list.id === id)) id += "x";
+  const list = { id, name: name.trim(), vids };
+  return { my: { ...my, lists: [...my.lists, list] }, list };
+}
+
+/** Changes one list. One that comes back as null is gone. */
+export const editList = (my: My, id: string, edit: (list: List) => List | null): My => ({ ...my, lists: my.lists.flatMap((list) => (list.id === id ? (edit(list) ?? []) : list)) });
+
+/** Puts a video on top of a section, for this person alone. */
+export const putIn = (my: My, section: string, vid: string): My => ({ ...my, mine: { ...my.mine, [section]: [vid, ...(my.mine[section] ?? []).filter((id) => id !== vid)] } });
+
+export function takeOut(my: My, section: string, vid: string): My {
+  const { [section]: was = [], ...mine } = my.mine;
+  const left = was.filter((id) => id !== vid);
+  return { ...my, mine: left.length ? { ...mine, [section]: left } : mine };
+}
+
+export const isHidden = (my: My, video: { v: string; c: string }) => my.hidden[video.v] !== undefined || my.hidden[`@${video.c}`] !== undefined;
+
+/** Takes one off the hidden ones. `id` is a video's, or a channel's with an @ before it. */
+export function shownAgain(my: My, id: string): My {
+  const { [id]: _gone, ...hidden } = my.hidden;
+  void _gone;
+  return { ...my, hidden };
+}
+
 export const toggled = (list: string[], id: string, atFront = false) => (list.includes(id) ? list.filter((item) => item !== id) : atFront ? [id, ...list] : [...list, id]);
 
 /** Adds a line to a video's notes, in the order of the video. */
@@ -152,7 +206,7 @@ export const noted = (my: My): [string, number][] => Object.entries(my.notes).ma
 
 /** Leaves out the cards nothing points to any more. */
 export function pruned(my: My): My {
-  const used = new Set([...my.queue, ...my.later, ...my.saved, ...Object.keys(my.seen), ...Object.keys(my.at), ...Object.keys(my.notes)]);
+  const used = new Set([...my.queue, ...my.later, ...my.saved, ...Object.keys(my.seen), ...Object.keys(my.at), ...Object.keys(my.notes), ...my.lists.flatMap((list) => list.vids), ...Object.values(my.mine).flat()]);
   const cards = Object.fromEntries(Object.entries(my.cards).filter(([vid]) => used.has(vid)));
   return { ...my, cards };
 }
@@ -173,6 +227,8 @@ export function merged(here: My, backup: My): My {
     notes[vid] = { when: Math.max(note.when, notes[vid]?.when ?? 0), lines: lines.sort((a, b) => a.s - b.s) };
   }
   const both = (a: string[], b: string[]) => [...new Set([...a, ...b])];
+  const mine = { ...backup.mine };
+  for (const [section, vids] of Object.entries(here.mine)) mine[section] = both(vids, mine[section] ?? []);
   return {
     ...here,
     cards: { ...backup.cards, ...here.cards },
@@ -185,6 +241,10 @@ export function merged(here: My, backup: My): My {
     notes,
     look: { ...backup.look, ...here.look },
     pins: here.pins ?? backup.pins,
+    lists: [...here.lists.map((list) => ({ ...list, vids: both(list.vids, backup.lists.find((other) => other.id === list.id)?.vids ?? []) })), ...backup.lists.filter((list) => !here.lists.some((other) => other.id === list.id))],
+    mine,
+    series: latest(here.series, backup.series),
+    hidden: { ...backup.hidden, ...here.hidden },
   };
 }
 
