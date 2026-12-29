@@ -9,7 +9,7 @@ One heading per section, its subject, the videos pinned to its front page, and i
 ```markdown
 ## Flow Loop Lab
 
-**Subject:** AI, learning science and knowledge-craft
+**Subject:** What the section is about
 
 **Primary picks (2)**
 
@@ -18,14 +18,27 @@ One heading per section, its subject, the videos pinned to its front page, and i
 
 **Channels (1)**
 
-- [Veritasium](https://www.youtube.com/@veritasium) — science and engineering explained through experiments
+- [DX](https://www.youtube.com/@getdx) — what the channel is about
+
+### Flow state
+
+**Subject:** What this part of the section is about
+
+**Primary picks (1)**
+
+1. [Its title on YouTube](https://www.youtube.com/watch?v=ID) — Channel name — One sentence.
+
+**Channels (1)**
+
+- [Cal Newport](https://www.youtube.com/@CalNewportMedia) — what the channel is about
 ```
 
 - **The order is the order on the site.** The first five sections are the pinned ones and the ones Home picks from. A section at the bottom of this file is at the bottom everywhere.
 - The heading is the section's name. The same name is used in the other files.
-- **Pinned videos** are the numbered lines. The first one is large, the others stand beside it. Any YouTube address works, with a start as `t=3234s`, `t=3234` or `t=53m54s`. For a part of a video, its name goes in quotes and its times in brackets. The sentence can be left out. The channel does not have to be on the list.
+- **Pinned videos** are the numbered lines. The first one is large, the others stand beside it. Any YouTube address works, with a start as `t=3234s`, `t=3234` or `t=53m54s`. For a part of a video, its name goes in quotes and its times in brackets. The sentence can be left out. The channel does not have to be on the list. A video pinned in two places keeps the sentence it got first, and shows the other one only where that was written.
 - With fewer than six pinned videos, the site fills the front page itself: the best video from each of the section's channels in turn, leaving out what someone has already seen. A section with few videos also shows what its channels put out lately, when the site has a YouTube key.
 - **Channels** hold the YouTube handle in the link. The words after the dash are shown under the channel's name. A channel can be in more than one section, and the order inside a section counts: the first channels come first.
+- **Parts** divide a section. A smaller heading (`###`) starts one, with its own subject, pinned videos and channels in the same form. What stands before the first part belongs to all of them: a video there opens the page, and channels there are listed first. A divided section shows its pinned videos and nothing else, because few channels are about one thing only. Five or six videos for each part fill it.
 - A channel's videos come from the library in `data/catalog`, matched by the channel's name. One the library does not know is still on the site, with no videos yet.
 
 ## Looks: `data/matcha/sections.json`
@@ -35,6 +48,8 @@ One heading per section, its subject, the videos pinned to its front page, and i
   "broad": ["TED"],
   "sections": [{ "name": "Yuzu Science", "group": "Learn", "icon": "science-fill", "color": "blue" }] }
 ```
+
+For a divided section, `"parts": { "Flow state": "wave-fill" }` gives each part its icon.
 
 `group` is the heading a section stands under in the sidebar. `icon` is a name from `src/lib/icons.ts`. `color` is one of `blue`, `orange`, `violet`, `teal`, `sky`, `indigo`, `red`, `pink`, `amber`, `fuchsia`. `broad` holds the handles of channels with talks about everything. Their videos come after the others and never lead a section by themselves.
 

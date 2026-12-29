@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 
-import { after, arranged, front, frontOf, going, mixed, pick, pinned, startOf } from "@/lib/derive";
+import { addressOf, after, arranged, front, frontOf, going, homeOf, mixed, pick, pinIn, pinned, pinsFrom, sectionAt, startOf } from "@/lib/derive";
 import { EMPTY, type My } from "@/lib/my";
 import type { Section, Shelf, Video } from "@/lib/shelf-types";
 
@@ -52,6 +52,29 @@ test("Home takes a section's pinned videos before the rest", () => {
   const own: Section = { ...section("x", ["p1", "p2", "x1", "x2"]), front: [{ v: "p1" }, { v: "p2" }] };
   expect([0, 1, 2].map((day) => pick(own, EMPTY, day, undefined))).toEqual(["p1", "p2", "p1"]);
   expect(pick(own, my({ seen: { p1: 1, p2: 1 } }), 0, undefined)).toBe("x1");
+});
+
+test("a divided section: its parts have addresses, and Home takes from all of them", () => {
+  const part = (id: string, videos: string[]): Section => ({ ...section(id, videos), of: "lab", front: videos.map((v) => ({ v })) });
+  const lab: Section = { ...section("lab", ["talk", "a1", "b1", "a2"]), front: [{ v: "talk", s: 60 }], parts: [part("a", ["a1", "a2"]), part("b", ["b1"])], channels: ["shared"] };
+  expect([lab, ...lab.parts!].map((item) => addressOf(item))).toEqual(["/section/lab", "/section/lab/a", "/section/lab/b"]);
+  expect(addressOf(lab.parts![1], "channels")).toBe("/section/lab/b/channels");
+  expect([sectionAt([lab], "lab"), sectionAt([lab], "lab", "b"), sectionAt([lab], "lab", "gone"), sectionAt([lab], "a")]).toEqual([lab, lab.parts![1], undefined, undefined]);
+  expect([0, 1, 2, 3, 4].map((day) => pick(lab, EMPTY, day, undefined))).toEqual(["talk", "a1", "b1", "a2", "talk"]);
+  expect([pinIn(lab, "talk"), pinIn(lab, "b1"), pinIn(lab, "gone")]).toEqual([{ v: "talk", s: 60 }, { v: "b1" }, undefined]);
+  // Its own front page holds what covers all of it. The parts follow below.
+  expect(frontOf(lab, EMPTY, lab.videos!.map((v) => ({ v, t: v, c: "c" })), () => false)).toEqual([{ v: "talk", s: 60 }]);
+  // A channel lives where all its videos are, unless someone comes from the divided section.
+  const whole: Shelf = { ...shelf, sections: [lab, { ...section("home", []), channels: ["shared"] }] };
+  expect([homeOf(whole, "shared")?.id, homeOf(whole, "shared", "lab")?.id, homeOf({ ...whole, sections: [lab] }, "shared")?.id]).toEqual(["home", "lab", "lab"]);
+});
+
+test("what was pinned from a channel, wherever it was pinned", () => {
+  const video = (v: string, c: string): Video => ({ v, t: v, c });
+  const lab: Section = { ...section("lab", ["a", "b"]), front: [{ v: "a", s: 60, t: "Part" }], parts: [{ ...section("one", ["b"]), of: "lab", front: [{ v: "b" }] }] };
+  const some: Shelf = { ...shelf, sections: [lab, { ...section("x", ["a", "c"]), front: [{ v: "a" }, { v: "c" }] }], videos: { a: video("a", "ch"), b: video("b", "ch"), c: video("c", "other") } };
+  expect(pinsFrom(some, "ch")).toEqual([{ v: "a", s: 60, t: "Part" }, { v: "b" }]);
+  expect(pinsFrom(some, "nobody")).toEqual([]);
 });
 
 test("a list by length: filters by it, and puts unknown lengths last", () => {

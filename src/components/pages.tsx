@@ -3,11 +3,11 @@
 import { useState } from "react";
 
 import { useApp } from "@/components/context";
-import { A, Card, Dots, Face, Hit, Icon, Looks, Meta, Nothing, Pic, Row, SectionIcon, short, Track, vars, videosOf, Videos } from "@/components/parts";
+import { A, Card, Dots, Face, Hit, Icon, Looks, Meta, Nothing, Pic, Row, SectionIcon, short, Track, vars, videosOf, Videos, type Look } from "@/components/parts";
 import { UpNext } from "@/components/panel";
 import { Nav } from "@/components/side";
 import { change } from "@/components/use-my";
-import { arranged, front, frontOf, homeOf, pinned, seenOf, startOf, type Order, type Show, type Size } from "@/lib/derive";
+import { addressOf, arranged, front, frontOf, pinIn, pinned, pinsFrom, seenOf, startOf, type Order, type Show, type Size } from "@/lib/derive";
 import type { IconName } from "@/lib/icons";
 import { clock, grouped, history, isSeen, markdown, noted, toggled } from "@/lib/my";
 import { player, playerTime } from "@/lib/player-bus";
@@ -16,11 +16,35 @@ import type { Detail, Pin, Section, Video } from "@/lib/shelf-types";
 
 const there = <T,>(list: (T | undefined)[]): T[] => list.filter((item): item is T => item !== undefined);
 
+/** One large video, with what is said about it: on Home, and at the top of a section. */
+function Lead({ video, pin, list, label, started }: { video: Video; pin?: Pin; list?: string[]; label: string; started?: boolean }) {
+  const { play, my } = useApp();
+  const at = pin && startOf(pin, my);
+  const why = pin?.w ?? video.w;
+  return (
+    <section className="cont" aria-label={label}>
+      <Pic vid={video.v} size="large" eager />
+      <div>
+        <h2>
+          <Hit video={video} list={list} pin={pin}>{pin?.t ?? video.t}</Hit>
+        </h2>
+        {pin?.t ? <p className="of">From “{video.t}”</p> : null}
+        {why ? <p>{why}</p> : null}
+        <Meta video={video} pin={pin} />
+        <button type="button" className="btn go" onClick={(event) => play(video.v, { list, at, from: event.currentTarget.closest(".cont") })}>
+          <Icon name="play" />
+          {started ? "Continue" : at ? `Play from ${clock(at)}` : "Play"}
+        </button>
+      </div>
+    </section>
+  );
+}
+
 export function HomePage() {
-  const { my, shelf, extra, day, video, play } = useApp();
+  const { my, shelf, extra, day, video } = useApp();
   const { lead: first, started, picks: chosen } = front(shelf, my, day, (vid) => video(vid) !== undefined);
   const lead = first ? video(first) : undefined;
-  const list = pinned(shelf, my).find((section) => section.count > 0)?.videos;
+  const top = pinned(shelf, my).find((section) => section.count > 0);
   const picks = chosen.flatMap(({ section, vid }) => {
     const found = video(vid);
     return found ? [{ section, video: found }] : [];
@@ -29,20 +53,9 @@ export function HomePage() {
     <div className="pad home">
       <h1>Home</h1>
       {lead ? (
-        <section className="cont mine" aria-label={started ? "Continue watching" : "Start here"}>
-          <Pic vid={lead.v} size="large" eager />
-          <div>
-            <h2>
-              <Hit video={lead} list={list}>{lead.t}</Hit>
-            </h2>
-            {lead.w ? <p>{lead.w}</p> : null}
-            <Meta video={lead} />
-            <button type="button" className="btn go" onClick={(event) => play(lead.v, { list, from: event.currentTarget.closest(".cont") })}>
-              <Icon name="play" />
-              {started ? "Continue" : "Play"}
-            </button>
-          </div>
-        </section>
+        <div className="mine">
+          <Lead video={lead} pin={!started && top ? pinIn(top, lead.v) : undefined} list={top?.videos} label={started ? "Continue watching" : "Start here"} started={started} />
+        </div>
       ) : null}
       {extra.fresh.length ? (
         <>
@@ -69,6 +82,7 @@ export function HomePage() {
               <Row
                 key={item.v}
                 video={item}
+                pin={pinIn(section, item.v)}
                 list={section.videos}
                 before={
                   <A className="from" href={to.section(section.id)}>
@@ -130,27 +144,10 @@ const Empty = () => <p className="note">Nothing here with those choices.</p>;
 
 /** The top of a section: one large video, the others beside it. */
 function Front({ places, list }: { places: { pin: Pin; video: Video }[]; list: string[] }) {
-  const { play, my } = useApp();
   const [{ pin, video }, ...others] = places;
-  const why = pin.w ?? video.w;
-  const at = startOf(pin, my);
   return (
     <div className={others.length > 2 ? "front mine" : "front few mine"}>
-      <section className="cont" aria-label="First to watch">
-        <Pic vid={video.v} size="large" eager />
-        <div>
-          <h2>
-            <Hit video={video} list={list} pin={pin}>{pin.t ?? video.t}</Hit>
-          </h2>
-          {pin.t ? <p className="of">From “{video.t}”</p> : null}
-          {why ? <p>{why}</p> : null}
-          <Meta video={video} pin={pin} />
-          <button type="button" className="btn go" onClick={(event) => play(video.v, { list, at, from: event.currentTarget.closest(".cont") })}>
-            <Icon name="play" />
-            {at ? `Play from ${clock(at)}` : "Play"}
-          </button>
-        </div>
-      </section>
+      <Lead video={video} pin={pin} list={list} label="First to watch" />
       {others.length ? (
         <ul className="rows">
           {others.map((item) => (
@@ -162,15 +159,61 @@ function Front({ places, list }: { places: { pin: Pin; video: Video }[]; list: s
   );
 }
 
+/** The parts of a divided section, one below the other. The heading leads to a part's own page. */
+function Parts({ parts, look, list }: { parts: Section[]; look: Look; list: string[] }) {
+  const { video } = useApp();
+  return parts.map((part) => (
+    <section key={part.id} aria-label={part.name}>
+      <div className="strip">
+        <A className="more" href={addressOf(part)}>
+          <SectionIcon section={part} />
+          <h2>{part.name}</h2>
+          <Icon name="right-line" />
+        </A>
+        <p className="sub">{part.about}</p>
+      </div>
+      <Videos videos={there((part.videos ?? []).slice(0, SOME).map(video))} look={look} list={list} pins={part.front} />
+    </section>
+  ));
+}
+
+function Channels({ ids }: { ids: string[] }) {
+  const { channel } = useApp();
+  return (
+    <ul className="chans">
+      {ids.map((id) => {
+        const own = channel(id);
+        return own ? (
+          <li key={id}>
+            <Face id={id} name={own.name} size={44} />
+            <div>
+              <b className="cut">
+                <A className="hit" href={to.channel(id)}>{own.name}</A>
+              </b>
+              <p className="cut">{own.about}</p>
+            </div>
+            <span className="n">{own.count ? videosOf(own.count) : ""}</span>
+          </li>
+        ) : null;
+      })}
+    </ul>
+  );
+}
+
+/** A part shows this many of its videos on the section's page. All of them are on its own. */
+const SOME = 6;
 /** A section with fewer videos than this also shows what its channels put out lately. */
 const FEW = 12;
 
+/** A section, or one part of a section that is divided. */
 export function SectionPage({ section, tab }: { section: Section; tab: Tab }) {
   const { my, play, video, channel, shelf, extra } = useApp();
-  const fresh = section.count < FEW ? extra.fresh.filter((item) => section.channels.includes(item.c)) : [];
+  const { parts, of } = section;
+  const fresh = section.count < FEW && !parts && !of ? extra.fresh.filter((item) => section.channels.includes(item.c)) : [];
   const pool = [...there((section.videos ?? []).map(video)), ...fresh];
   const { list, choice, choose } = useArranged(pool);
-  const look = my.look[section.id] ?? "list";
+  const page = of ? `${of}/${section.id}` : section.id;
+  const look = my.look[page] ?? "list";
   const count = section.count + fresh.length;
   const first = list.find((item) => !isSeen(my, item.v)) ?? list[0];
   // Someone who filters or sorts wants the whole list, not a front page.
@@ -179,8 +222,10 @@ export function SectionPage({ section, tab }: { section: Section; tab: Tab }) {
     const found = pool.find((item) => item.v === pin.v);
     return found ? [{ pin, video: found }] : [];
   }) : [];
-  const order = list.map((item) => item.v);
-  const below = list.filter((item) => !places.some((place) => place.pin.v === item.v));
+  const divided = asIs ? parts : undefined;
+  // What plays next is what stands next on the page.
+  const order = divided ? [...new Set([...places.map((place) => place.video.v), ...divided.flatMap((part) => part.videos ?? [])])] : list.map((item) => item.v);
+  const below = divided ? [] : list.filter((item) => !places.some((place) => place.pin.v === item.v));
   return (
     <div className="pad">
       <div className="head">
@@ -197,10 +242,10 @@ export function SectionPage({ section, tab }: { section: Section; tab: Tab }) {
       <p className="sub">{section.about}</p>
       <div className="ctl">
         <div className="seg" style={vars({ "--i": tab === "videos" ? 0 : 1 })}>
-          <A href={to.section(section.id)} aria-current={tab === "videos" ? "page" : undefined}>
+          <A href={addressOf(section)} aria-current={tab === "videos" ? "page" : undefined}>
             Videos<span className="n">{count}</span>
           </A>
-          <A href={to.section(section.id, "channels")} aria-current={tab === "channels" ? "page" : undefined}>
+          <A href={addressOf(section, "channels")} aria-current={tab === "channels" ? "page" : undefined}>
             Channels<span className="n">{section.channels.length}</span>
           </A>
         </div>
@@ -208,31 +253,29 @@ export function SectionPage({ section, tab }: { section: Section; tab: Tab }) {
         {tab === "videos" && count ? (
           <>
             <Sort choice={choice} choose={choose} />
-            <Looks page={section.id} />
+            <Looks page={page} />
           </>
         ) : null}
       </div>
       {tab === "channels" ? (
-        <ul className="chans">
-          {section.channels.map((id) => {
-            const own = channel(id);
-            return own ? (
-              <li key={id}>
-                <Face id={id} name={own.name} size={44} />
-                <div>
-                  <b className="cut">
-                    <A className="hit" href={to.channel(id)}>{own.name}</A>
-                  </b>
-                  <p className="cut">{own.about}</p>
+        parts ? (
+          [{ id: "", name: "All parts", channels: section.channels.filter((id) => !parts.some((part) => part.channels.includes(id))) }, ...parts].map((group) =>
+            group.channels.length ? (
+              <section key={group.id} aria-label={group.name}>
+                <div className="strip">
+                  <h2>{group.name}</h2>
                 </div>
-                <span className="n">{own.count ? videosOf(own.count) : ""}</span>
-              </li>
-            ) : null;
-          })}
-        </ul>
+                <Channels ids={group.channels} />
+              </section>
+            ) : null,
+          )
+        ) : (
+          <Channels ids={section.channels} />
+        )
       ) : list.length ? (
         <>
           {places.length ? <Front places={places} list={order} /> : null}
+          {divided ? <Parts parts={divided} look={look} list={order} /> : null}
           {places.length && below.length ? (
             <div className="strip">
               <h2>More videos</h2>
@@ -243,7 +286,7 @@ export function SectionPage({ section, tab }: { section: Section; tab: Tab }) {
       ) : section.count ? (
         section.videos && shelf.whole ? <Empty /> : null
       ) : (
-        <Nothing icon="folder-fill" title="No videos picked yet" action={<A className="btn" href={to.section(section.id, "channels")}>See its channels</A>}>
+        <Nothing icon="folder-fill" title="No videos picked yet" action={<A className="btn" href={addressOf(section, "channels")}>See its channels</A>}>
           This section has its channels, and videos join as they are picked.
         </Nothing>
       )}
@@ -252,7 +295,7 @@ export function SectionPage({ section, tab }: { section: Section; tab: Tab }) {
 }
 
 export function ChannelPage({ id }: { id: string }) {
-  const { my, play, video, channel, extra, menu, shelf, route } = useApp();
+  const { my, play, video, channel, extra, menu, shelf } = useApp();
   const own = channel(id);
   const fresh = extra.fresh.filter((item) => item.c === id);
   const pool = [...fresh, ...there((own?.videos ?? []).map(video))];
@@ -261,16 +304,15 @@ export function ChannelPage({ id }: { id: string }) {
   const look = my.look[`@${id}`] ?? "list";
   const subscribed = my.subs.includes(id);
   const seen = Math.min(seenOf(my, id), own.count);
-  const home = homeOf(shelf, id, route.page === "section" ? route.id : undefined);
   const asIs = choice.show === "all" && choice.size === "any" && choice.order === "best";
-  const pinned = (home?.front ?? []).filter((pin) => pool.some((item) => item.v === pin.v && item.c === id));
+  // On top: what was pinned from this channel, or its best one that was not seen.
+  const pins = pinsFrom(shelf, id);
   const places: { pin: Pin; video: Video }[] = asIs
-    ? (pinned.length ? pinned : pool.filter((item) => !isSeen(my, item.v)).slice(0, 1).map(({ v }) => ({ v }))).flatMap((pin) => {
+    ? (pins.length ? pins : pool.filter((item) => !isSeen(my, item.v)).slice(0, 1).map(({ v }) => ({ v }))).flatMap((pin) => {
         const found = pool.find((item) => item.v === pin.v);
         return found ? [{ pin, video: found }] : [];
       })
     : [];
-  const firstPin = places[0]?.pin;
   const first = list.find((item) => !isSeen(my, item.v)) ?? list[0];
   const order = list.map((item) => item.v);
   const below = list.filter((item) => !places.some((place) => place.pin.v === item.v));
@@ -283,10 +325,11 @@ export function ChannelPage({ id }: { id: string }) {
           <h1>{own.name}</h1>
           {own.about ? <p>{own.about}</p> : null}
           <div className="acts">
-            {first ? (
-              <button type="button" className="btn go" onClick={() => play(firstPin?.v ?? first.v, { list: order, at: firstPin && startOf(firstPin, my) })}>
+            {/* The video on top has a Play button of its own. */}
+            {first && !places.length ? (
+              <button type="button" className="btn go" onClick={() => play(first.v, { list: order })}>
                 <Icon name="play" />
-                {firstPin?.s ? `Play from ${clock(firstPin.s)}` : "Play"}
+                Play
               </button>
             ) : null}
             <button type="button" className="btn mine" aria-pressed={subscribed} onClick={() => change((now) => ({ ...now, subs: toggled(now.subs, id) }))}>

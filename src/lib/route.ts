@@ -6,7 +6,8 @@ export type Tab = "videos" | "channels";
 
 export type Route =
   | { page: "home" }
-  | { page: "section"; id: string; tab: Tab }
+  /** `part` is one part of a section that is divided. */
+  | { page: "section"; id: string; part?: string; tab: Tab }
   | { page: "channel"; id: string }
   | { page: "watch"; vid: string; at?: number }
   | { page: "list"; id: ListId }
@@ -29,15 +30,19 @@ export function startAt(address: string): number | undefined {
 
 export function parse(address: string): Route | null {
   const at = startAt(address);
-  const parts = address.split(/[?#]/)[0].split("/").filter(Boolean);
-  let [kind, id] = parts;
+  let parts = address.split(/[?#]/)[0].split("/").filter(Boolean);
   try {
-    [kind, id] = [kind, id].map((part) => (part === undefined ? part : decodeURIComponent(part))) as [string, string];
+    parts = parts.map(decodeURIComponent);
   } catch {
     return null;
   }
+  const [kind, id, ...rest] = parts;
   if (!kind) return { page: "home" };
-  if (kind === "section" && id && parts.length <= 3 && (parts[2] === undefined || parts[2] === "channels")) return { page: "section", id, tab: parts[2] === "channels" ? "channels" : "videos" };
+  if (kind === "section" && id) {
+    const tab = rest.at(-1) === "channels" ? "channels" : "videos";
+    const [part, ...none] = tab === "channels" ? rest.slice(0, -1) : rest;
+    return none.length || part === "channels" ? null : { page: "section", id, ...(part ? { part } : {}), tab };
+  }
   if (kind === "channel" && id && parts.length === 2) return { page: "channel", id };
   if (kind === "watch" && id && parts.length === 2 && isVid(id)) return { page: "watch", vid: id, ...(at ? { at } : {}) };
   if (parts.length === 1) {
@@ -52,7 +57,7 @@ export const to = {
   sections: "/sections",
   next: "/next",
   about: "/about",
-  section: (id: string, tab: Tab = "videos") => `/section/${encodeURIComponent(id)}${tab === "channels" ? "/channels" : ""}`,
+  section: (id: string, tab: Tab = "videos", part?: string) => `/section/${encodeURIComponent(id)}${part ? `/${encodeURIComponent(part)}` : ""}${tab === "channels" ? "/channels" : ""}`,
   channel: (id: string) => `/channel/${encodeURIComponent(id)}`,
   watch: (vid: string, at?: number) => (at ? `/watch/${vid}?t=${at}` : `/watch/${vid}`),
   list: (id: ListId) => `/${id}`,

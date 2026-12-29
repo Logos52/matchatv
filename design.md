@@ -10,7 +10,7 @@ A light grey window with one white sheet in the middle.
 
 - **Top bar**, 56 pixels: the name, search in the center, and what belongs to the right side.
 - **Rail**, 72 pixels: the views, each an icon with its name, and Settings at the bottom.
-- **Sections**, 228 pixels: Home and your lists, then Pinned, Learn, Lifestyle and Entertainment. The open section shows its five biggest channels.
+- **Sections**, 228 pixels: Home and your lists, then Pinned, Learn, Lifestyle and Entertainment. The open section shows its five biggest channels, or its parts when it is divided.
 - **The sheet**: the page itself, 18 pixel corners.
 - **Right side**, 312 pixels: Up next and Keep going. While you watch it is 372 pixels, with Up next and Notes as two tabs.
 
@@ -65,6 +65,7 @@ Sentence case everywhere. Numbers line up (`tabular-nums`).
 
 - **A row**: a picture 164 pixels wide, the title, one line on why, then the channel and the length in grey. The whole row plays the video. The channel's name goes to the channel. The three dots appear when you point at it.
 - **A picture**: 16 to 9, 9 pixel corners, a thin line and a soft shadow so a white thumbnail still has an edge. No badges, no length on top of it.
+- **A divided section**: the video that covers all of it on top, large. Below it each part with its icon in the section's color, its name, a line on what it is about, and its videos as a list or pictures. The name leads to the part's own page, which is built like a section's. The Channels tab is divided the same way.
 - **A section's front page**: one large picture with its title, line and the green button, and up to five small rows beside it. For a pinned part of a video the title is the part's name, and the button says where it starts. It gives way to the plain list when someone filters or sorts.
 - **In pictures**: as many columns of at least 216 pixels as fit.
 - **Buttons**: 32 pixels high, round ends. Grey, or green for the one that starts something.

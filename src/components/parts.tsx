@@ -208,14 +208,14 @@ export function Row({ video, list, day, eager, pin, before }: { video: Video; li
   );
 }
 
-export function Card({ video, list, day, eager }: { video: Video; list?: string[]; day?: boolean; eager?: boolean }) {
+export function Card({ video, list, day, eager, pin }: { video: Video; list?: string[]; day?: boolean; eager?: boolean; pin?: Pin }) {
   return (
     <li>
       <Pic vid={video.v} size="medium" eager={eager} />
       <b className="three">
-        <Hit video={video} list={list}>{video.t}</Hit>
+        <Hit video={video} list={list} pin={pin}>{pin?.t ?? video.t}</Hit>
       </b>
-      <Meta video={video} day={day} />
+      <Meta video={video} day={day} pin={pin} />
       <Dots video={video} />
     </li>
   );
@@ -223,13 +223,13 @@ export function Card({ video, list, day, eager }: { video: Video; list?: string[
 
 export type Look = "list" | "pictures";
 
-export function Videos({ videos, look, day, list }: { videos: Video[]; look: Look; day?: boolean; list?: string[] }) {
+export function Videos({ videos, look, day, list, pins }: { videos: Video[]; look: Look; day?: boolean; list?: string[]; pins?: Pin[] }) {
   const order = list ?? videos.map((video) => video.v);
   const Item = look === "list" ? Row : Card;
   return (
     <ul className={look === "list" ? "rows" : "grid"}>
       {videos.map((video, at) => (
-        <Item key={video.v} video={video} list={order} day={day} eager={at < 6} />
+        <Item key={video.v} video={video} list={order} day={day} pin={pins?.find((pin) => pin.v === video.v)} eager={at < 6} />
       ))}
     </ul>
   );

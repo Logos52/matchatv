@@ -22,7 +22,9 @@ export type Channel = {
   about?: string;
   /** Talks about everything. Its videos come after the others and never lead a section by themselves. */
   broad?: boolean;
-  /** How many of its videos the shelf has. */
+  /** Not on the channel list, and here for a pinned video. The library has more of its videos than the shelf. */
+  more?: boolean;
+  /** How many of its videos the site has. */
   count: number;
   /** Best first. Left out until the whole shelf has loaded, unless this page needs it. */
   videos?: string[];
@@ -51,6 +53,11 @@ export type Section = {
   pin?: number;
   /** What was pinned to the front page by hand. The app fills the rest. */
   front?: Pin[];
+  /** A section can be divided. It shows its parts one below the other, and each has a page of its own. */
+  parts?: Section[];
+  /** On a part: the section it belongs to. */
+  of?: string;
+  /** In a divided section, also those of its parts. */
   channels: string[];
   count: number;
   videos?: string[];

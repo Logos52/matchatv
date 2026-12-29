@@ -1,17 +1,27 @@
 // What to show, worked out from the shelf and from what this person has done.
 
 import { isSeen, isStarted, underway, type My } from "@/lib/my";
+import { to, type Tab } from "@/lib/route";
 import type { Pin, Section, Shelf, Video } from "@/lib/shelf-types";
+
+/** Where a section is, or a part of one. */
+export const addressOf = (section: Section, tab?: Tab): string => (section.of ? to.section(section.of, tab, section.id) : to.section(section.id, tab));
+
+/** The section, or the part of one, that an address means. */
+export function sectionAt(sections: Section[], id: string, part?: string): Section | undefined {
+  const section = sections.find((item) => item.id === id);
+  return part === undefined ? section : section?.parts?.find((item) => item.id === part);
+}
 
 export const pinned = (shelf: Shelf, my: My): Section[] => {
   if (my.pins) return my.pins.flatMap((id) => shelf.sections.find((section) => section.id === id) ?? []);
   return shelf.sections.filter((section) => section.pin).sort((a, b) => a.pin! - b.pin!);
 };
 
-/** The section a channel is opened in: the one that is open when it holds the channel, or the first that does. */
+/** The section a channel is opened in: the one that is open when it holds the channel, or the first that does. A divided one shows few of a channel's videos, so it comes last. */
 export const homeOf = (shelf: Shelf, channel: string, open?: string): Section | undefined => {
   const holds = shelf.sections.filter((section) => section.channels.includes(channel));
-  return holds.find((section) => section.id === open) ?? holds[0];
+  return holds.find((section) => section.id === open) ?? holds.find((section) => !section.parts) ?? holds[0];
 };
 
 /** What follows `vid` in the list and has not been seen, going round to the start. */
@@ -48,11 +58,22 @@ const FRONT = 6;
 export function frontOf(section: Section, my: My, pool: readonly Video[], broad: (channel: string) => boolean): Pin[] {
   const here = new Map(pool.map((video) => [video.v, video]));
   const pins = (section.front ?? []).filter((pin) => here.has(pin.v));
+  // Its parts are right below.
+  if (section.parts) return pins;
   const from = new Set(pins.map((pin) => here.get(pin.v)!.c));
   const free = pool.filter(({ v, c }) => !pins.some((pin) => pin.v === v) && !isSeen(my, v) && !broad(c));
   const others = free.filter(({ c }) => !from.has(c) && from.add(c));
   const rest = [...new Set([...others, ...free])].slice(0, Math.max(0, FRONT - pins.length));
   return [...pins, ...rest.map(({ v }) => ({ v }))];
+}
+
+/** How a section, or one of its parts, pinned this video. */
+export const pinIn = (section: Section, vid: string): Pin | undefined => [section, ...(section.parts ?? [])].flatMap((item) => item.front ?? []).find((pin) => pin.v === vid);
+
+/** What was pinned from one channel, in whichever section. Each video once. */
+export function pinsFrom(shelf: Shelf, channel: string): Pin[] {
+  const pins = shelf.sections.flatMap((section) => [section, ...(section.parts ?? [])]).flatMap((section) => section.front ?? []);
+  return pins.filter((pin, at) => shelf.videos[pin.v]?.c === channel && pins.findIndex((other) => other.v === pin.v) === at);
 }
 
 /** Where a part starts for this person: where they stopped in it, or its beginning. */
@@ -65,8 +86,8 @@ export function startOf(pin: Pin, my: My): number | undefined {
 /** One video from the section, another one each day. */
 export function pick(section: Section, my: My, day: number, not: string | undefined): string | undefined {
   const free = (list: readonly string[]) => list.filter((vid) => vid !== not && !isSeen(my, vid) && !isStarted(my, vid));
-  // What someone pinned goes before what the library happens to have.
-  const chosen = free((section.front ?? []).map((pin) => pin.v));
+  // What someone pinned goes before what the library happens to have. In a divided section everything was.
+  const chosen = section.parts ? [] : free((section.front ?? []).map((pin) => pin.v));
   const some = chosen.length ? chosen : free(section.videos ?? []).slice(0, 8);
   return some.length ? some[day % some.length] : undefined;
 }

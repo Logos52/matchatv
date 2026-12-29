@@ -2,7 +2,7 @@
 
 A curated set of real YouTube channels for Matcha TV. Every entry is a public channel linked to its official page. This draft is generated from an explicit allowlist; nothing is included by default.
 
-**Sections:** 33 · **Unique channels:** 298
+**Sections:** 33 · **Unique channels:** 300
 
 ---
 
@@ -63,26 +63,67 @@ A curated set of real YouTube channels for Matcha TV. Every entry is a public ch
 
 **Subject:** DevEx and learning science: flow state, cognitive load and feedback loops
 
-**Primary picks (5)**
+**Primary picks (1)**
 
 1. [Software factories, the future of engineering, and mindset with Lauren Tan — "Everything is developer experience" (53:54–58:38)](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=3234s) — Matt Palmer — headliner: unpacks the DevEx triangle (flow state, feedback loops, cognitive load) and maps all three onto AI agents and human workflows
-2. [The Expert Myth](https://www.youtube.com/watch?v=5eW6Eagr9XA) — Veritasium — why timely feedback loops, valid environments and deliberate practice build real expertise
-3. [The Science of Thinking](https://www.youtube.com/watch?v=UBVV8pch1dM) — Veritasium — working-memory limits, cognitive load and System 1 vs. System 2
-4. [Learning how to learn | Barbara Oakley | TEDxOaklandUniversity](https://www.youtube.com/watch?v=O96fE1E-rf8) — TEDx Talks — focused vs. diffuse mode, working memory and active self-testing feedback
-5. [How to Enhance Focus and Improve Productivity | Dr. Cal Newport](https://www.youtube.com/watch?v=p4ZfkezDTXQ) — Andrew Huberman — deep work vs. flow state, context-switching cost and protecting cognitive bandwidth
 
-**Channels (10)**
+**Channels (3)**
 
-- [Justin Sung](https://www.youtube.com/@JustinSung) — learning science: how to study, remember and think more effectively
-- [iCanStudy](https://www.youtube.com/@icanstudystudent) — Justin Sung's iCanStudy: step-by-step study systems, priming, note-taking and self-testing
 - [DX](https://www.youtube.com/@getdx) — creators of the DevEx framework (flow state, cognitive load and feedback loops)
 - [Matt Palmer](https://www.youtube.com/@mattpalmer) — Developer Experience at SpaceXSI: Grok Bot, agentic feedback loops and flow state
 - [The Pragmatic Engineer](https://www.youtube.com/@PragmaticEngineer) — software engineering DevEx, feedback loops and team cognitive load
+
+### Flow state
+
+**Subject:** Deep focus, and how to get into it and stay there
+
+**Primary picks (5)**
+
+1. [How to Enhance Focus and Improve Productivity | Dr. Cal Newport](https://www.youtube.com/watch?v=p4ZfkezDTXQ) — Andrew Huberman — deep work vs. flow state, context-switching cost and protecting cognitive bandwidth
+2. [Hammock Driven Development - Rich Hickey](https://www.youtube.com/watch?v=f84n5oFoZBc) — ClojureTV — Good answers come from long, quiet thinking away from the keyboard.
+3. [Inner Game of Tennis](https://www.youtube.com/watch?v=ieb1lmm9xHk) — TheCoach — A beginner learns tennis in minutes, because her coach gets her to stop thinking about it.
+4. [Your Brain at Work](https://www.youtube.com/watch?v=XeJSXfXep4M) — Google TechTalks — Why focus runs out during a workday, and how to save it for what matters.
+5. [Inside the Mind of a Master Procrastinator | Tim Urban | TED](https://www.youtube.com/watch?v=arj7oStGLkU) — TED — A funny look at why we put things off, for the days when focus won't come.
+
+**Channels (2)**
+
 - [Cal Newport](https://www.youtube.com/@CalNewportMedia) — Deep Work, attention residue and protecting cognitive bandwidth
-- [Benjamin Keep, PhD, JD](https://www.youtube.com/@benjaminkeep) — learning scientist on working memory, cognitive load and retrieval feedback
 - [Andrew Huberman](https://www.youtube.com/@hubermanlab) — neurobiology of focus, flow state and cognitive transitions
-- [Veritasium](https://www.youtube.com/@veritasium) — first-principles science of thinking, working memory and timely feedback loops
+
+### Cognitive load
+
+**Subject:** How much your mind has to hold at once, and how to make that less
+
+**Primary picks (5)**
+
+1. [The Science of Thinking](https://www.youtube.com/watch?v=UBVV8pch1dM) — Veritasium — working-memory limits, cognitive load and System 1 vs. System 2
+2. [Learning how to learn | Barbara Oakley | TEDxOaklandUniversity](https://www.youtube.com/watch?v=O96fE1E-rf8) — TEDx Talks — focused vs. diffuse mode, working memory and active self-testing feedback
+3. ["Simple Made Easy" - Rich Hickey (2011)](https://www.youtube.com/watch?v=SxdOUGdseq4) — Strange Loop Conference — Simple and easy are different things. Tangled parts are what wears your mind out.
+4. [A Philosophy of Software Design | John Ousterhout | Talks at Google](https://www.youtube.com/watch?v=bmSAYlu0NcY) — Talks at Google — How to divide a system so that nobody has to hold all of it in their head.
+5. [The Mental Game of Python - Raymond Hettinger](https://www.youtube.com/watch?v=UANN2Eu6ZnM) — SF Python — We can hold only a few things in mind at once. How to break a problem up so that's enough.
+
+**Channels (4)**
+
+- [Justin Sung](https://www.youtube.com/@JustinSung) — learning science: how to study, remember and think more effectively
+- [iCanStudy](https://www.youtube.com/@icanstudystudent) — Justin Sung's iCanStudy: step-by-step study systems, priming, note-taking and self-testing
+- [Benjamin Keep, PhD, JD](https://www.youtube.com/@benjaminkeep) — learning scientist on working memory, cognitive load and retrieval feedback
 - [TEDx Talks](https://www.youtube.com/@TEDx) — independent local talks, including Barbara Oakley on learning how to learn
+
+### Feedback loops
+
+**Subject:** Seeing quickly what worked, so the next try is better
+
+**Primary picks (5)**
+
+1. [The Expert Myth](https://www.youtube.com/watch?v=5eW6Eagr9XA) — Veritasium — why timely feedback loops, valid environments and deliberate practice build real expertise
+2. [Bret Victor - Inventing on Principle](https://www.youtube.com/watch?v=PUv66718DII) — Rui Oliveira — What people can make when every change shows its result at once.
+3. ["Stop Writing Dead Programs" by Jack Rusher (Strange Loop 2022)](https://www.youtube.com/watch?v=8Ab3ArE8W3s) — Strange Loop Conference — The case for programs you can change while they run, and see the answer right away.
+4. [Tomorrow Corporation Tech Demo](https://www.youtube.com/watch?v=72y2EC5fkcE) — retrogameinternals — A game studio's own tools: change the game while it runs, or rewind it to find the bug.
+5. [Agile is Dead • Pragmatic Dave Thomas • GOTO 2015](https://www.youtube.com/watch?v=a-BOSpxYJ9M) — GOTO Conferences — Take a small step, look at what happened, adjust. What agile meant before it was an industry.
+
+**Channels (1)**
+
+- [Veritasium](https://www.youtube.com/@veritasium) — first-principles science of thinking, working memory and timely feedback loops
 
 ## Study Habits
 
@@ -113,7 +154,7 @@ A curated set of real YouTube channels for Matcha TV. Every entry is a public ch
 4. [AI Model vs Agentic Harness: What Actually Drives AI](https://www.youtube.com/watch?v=ZELPNFXJ4_o) — IBM Technology — Separates the model from the harness around it, a first-principles way to understand agents.
 5. [Building more effective AI agents](https://www.youtube.com/watch?v=uhJJgc-0iTQ) — Anthropic — Anthropic engineers explain the simple patterns behind agents that work well.
 
-**Channels (13)**
+**Channels (15)**
 
 - [IBM Technology](https://www.youtube.com/@IBMTechnology) — short whiteboard explainers on AI, cloud and security
 - [All About AI](https://www.youtube.com/@AllAboutAI) — hands-on AI tool and agent tutorials
@@ -128,6 +169,8 @@ A curated set of real YouTube channels for Matcha TV. Every entry is a public ch
 - [Grok Build](https://www.youtube.com/@grok_build) — official Grok Build channel: AI-assisted coding walkthroughs
 - [DeepLearningAI](https://www.youtube.com/@Deeplearningai) — DeepLearning.AI courses and talks on machine learning
 - [AI Explained](https://www.youtube.com/@aiexplained-official) — careful, sober coverage of AI model releases and research
+- [Two Minute Papers](https://www.youtube.com/@TwoMinutePapers) — short explainers on new AI research papers
+- [Google DeepMind](https://www.youtube.com/@googledeepmind) — Google DeepMind research and AI explainers
 
 ## Tofu Design
 

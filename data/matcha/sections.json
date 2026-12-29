@@ -3,7 +3,7 @@
   "broad": ["TED", "TEDx", "ycombinator"],
   "sections": [
     {"name": "Grok Bot Galaxy", "group": "Learn", "icon": "robot-fill", "color": "teal"},
-    {"name": "Flow Loop Lab", "group": "Learn", "icon": "brain-fill", "color": "violet"},
+    {"name": "Flow Loop Lab", "group": "Learn", "icon": "brain-fill", "color": "violet", "parts": {"Flow state": "wave-fill", "Cognitive load": "layers-fill", "Feedback loops": "refresh-3-fill"}},
     {"name": "Study Habits", "group": "Learn", "icon": "mortarboard-fill", "color": "violet"},
     {"name": "Dr Eggbot AI Bots", "group": "Learn", "icon": "egg-fill", "color": "amber"},
     {"name": "Tofu Design", "group": "Learn", "icon": "palette-fill", "color": "pink"},

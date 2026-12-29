@@ -11,7 +11,7 @@ import { Spotlight } from "@/components/spotlight";
 import { Tube, type Reel, type TubeHandle } from "@/components/tube";
 import { change, myNow, useMy } from "@/components/use-my";
 import { onPop, open, settleScroll, useLive, useMedia, useNav, type Place } from "@/components/use-nav";
-import { after, front, homeOf, mixed, pinned } from "@/lib/derive";
+import { addressOf, after, front, homeOf, mixed, pinned, sectionAt } from "@/lib/derive";
 import { isSeen } from "@/lib/my";
 import { player, playerNow } from "@/lib/player-bus";
 import { watchAction } from "@/lib/player-message";
@@ -80,7 +80,8 @@ export function App({ first }: { first: First }) {
   );
   const channel = useCallback(
     (id: string): Channel | undefined => {
-      const known = shelf.channels[id] ?? others.channels[id] ?? Object.values(details).find((detail) => detail.video?.c === id)?.channel;
+      const listed = shelf.channels[id];
+      const known = (listed?.more ? others.channels[id] : undefined) ?? listed ?? others.channels[id] ?? Object.values(details).find((detail) => detail.video?.c === id)?.channel;
       if (known) return known;
       const card = Object.values(my.cards).find((item) => item.c === id);
       return card ? { name: card.cn, count: 0 } : undefined;
@@ -91,7 +92,7 @@ export function App({ first }: { first: First }) {
   const label = useCallback(
     (at: Route): string => {
       if (at.page === "home") return "Home";
-      if (at.page === "section") return shelf.sections.find((section) => section.id === at.id)?.name ?? "Section";
+      if (at.page === "section") return sectionAt(shelf.sections, at.id, at.part)?.name ?? "Section";
       if (at.page === "channel") return short(channel(at.id)?.name ?? "Channel");
       if (at.page === "list") return LIST_NAMES[at.id];
       if (at.page === "about") return "About";
@@ -259,7 +260,8 @@ export function App({ first }: { first: First }) {
   }, []);
 
   // The long text of a video, and anything that is not on the shelf.
-  const wanted = route.page === "watch" && !details[route.vid] ? `/api/video/${route.vid}` : route.page === "channel" && shelf.whole && !shelf.channels[route.id] && !others.channels[route.id]?.videos && lost !== route.id ? `/api/channel/${encodeURIComponent(route.id)}` : null;
+  const partly = route.page === "channel" && shelf.whole && (!shelf.channels[route.id] || shelf.channels[route.id].more) && !others.channels[route.id]?.videos && lost !== route.id;
+  const wanted = route.page === "watch" && !details[route.vid] ? `/api/video/${route.vid}` : route.page === "channel" && partly ? `/api/channel/${encodeURIComponent(route.id)}` : null;
   useEffect(() => {
     if (!wanted) return;
     const stopped = new AbortController();
@@ -327,7 +329,7 @@ export function App({ first }: { first: First }) {
     return () => window.clearTimeout(timer);
   }, [soon, route.page, play, start, video, channel]);
 
-  const back: Place | null = route.page === "watch" || route.page === "channel" ? (nav.back ?? fallback(route, shelf, video)) : null;
+  const back: Place | null = route.page === "watch" || route.page === "channel" || (route.page === "section" && route.part) ? (nav.back ?? fallback(route, shelf, video)) : null;
   const goBack = useCallback(() => {
     if (!back) return;
     if (nav.back) window.history.back();
@@ -398,7 +400,7 @@ export function App({ first }: { first: First }) {
   // Nothing may lie on top of YouTube's player, so it makes room while someone searches.
   const mini = Boolean(reel) && (route.page !== "watch" || (finding && !phone));
   const show = reel && (route.page === "watch" ? playing === route.vid || !shown : true);
-  const section = route.page === "section" ? shelf.sections.find((one) => one.id === route.id) : undefined;
+  const section = route.page === "section" ? sectionAt(shelf.sections, route.id, route.part) : undefined;
 
   return (
     <AppContext.Provider value={api}>
@@ -476,7 +478,7 @@ export function App({ first }: { first: First }) {
         ) : null}
         <main className="sheet" id="sheet" ref={sheet} tabIndex={-1}>
           {route.page === "home" ? <HomePage /> : null}
-          {route.page === "section" ? section ? <SectionPage key={section.id} section={section} tab={route.tab} /> : <Nothing icon="folder-fill" title="Section not found" /> : null}
+          {route.page === "section" ? section ? <SectionPage key={addressOf(section)} section={section} tab={route.tab} /> : <Nothing icon="folder-fill" title="Section not found" /> : null}
           {route.page === "channel" ? channel(route.id) || lost === route.id ? <ChannelPage key={route.id} id={route.id} /> : null : null}
           {route.page === "list" ? <ListPage key={route.id} id={route.id} /> : null}
           {route.page === "watch" ? shown || details[route.vid] ? <WatchPage vid={route.vid} next={nextVid} /> : null : null}
@@ -554,7 +556,7 @@ const pickSide = (next: Side, setSide: (side: Side) => void, setFocus: (step: (w
 /** Where back leads on a page someone landed on from outside. */
 function fallback(route: Route, shelf: Shelf, video: (vid: string) => Video | undefined): Place {
   const id = route.page === "channel" ? route.id : route.page === "watch" ? video(route.vid)?.c : undefined;
-  const section = id ? homeOf(shelf, id) : undefined;
+  const section = route.page === "section" ? sectionAt(shelf.sections, route.id) : id ? homeOf(shelf, id) : undefined;
   return section ? { label: section.name, path: to.section(section.id) } : { label: "Home", path: to.home };
 }
 

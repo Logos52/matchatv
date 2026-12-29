@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 
 import { App } from "@/components/app";
+import { addressOf, sectionAt } from "@/lib/derive";
 import { getFirst } from "@/lib/first";
 import { LIST_NAMES, to } from "@/lib/route";
 import { shelf } from "@/lib/shelf";
@@ -12,7 +13,7 @@ import { shelf } from "@/lib/shelf";
 export const revalidate = 21600;
 
 export function generateStaticParams() {
-  const paths = [to.home, to.about, to.sections, to.next, ...(["new", "later", "saved", "notes", "watched"] as const).map(to.list), ...shelf().sections.flatMap((section) => [to.section(section.id), to.section(section.id, "channels")])];
+  const paths = [to.home, to.about, to.sections, to.next, ...(["new", "later", "saved", "notes", "watched"] as const).map(to.list), ...shelf().sections.flatMap((section) => [section, ...(section.parts ?? [])]).flatMap((section) => [addressOf(section), addressOf(section, "channels")])];
   return paths.map((path) => ({ path: path.split("/").filter(Boolean) }));
 }
 
@@ -33,8 +34,8 @@ export async function generateMetadata({ params }: PageProps<"/[[...path]]">): P
     twitter: { card: "summary_large_image", title, description, images: [image] },
   });
   if (route.page === "section") {
-    const section = first.shelf.sections.find((item) => item.id === route.id)!;
-    return page(section.name, `${section.about}. ${section.channels.length} YouTube channels.`);
+    const section = sectionAt(first.shelf.sections, route.id, route.part)!;
+    return page(section.name, `${section.about}. ${section.of ? `${section.count} videos picked by hand` : `${section.channels.length} YouTube channels`}.`);
   }
   if (route.page === "channel") {
     const channel = first.shelf.channels[route.id];

@@ -142,7 +142,7 @@ a.by{position:relative;z-index:1}a.by:hover{color:var(--md);text-decoration:unde
 /* channels in a section */
 .chans li{position:relative;display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:11px 0}
 .chans li+li{border-top:1px solid var(--hair)}
-.chans b{font-size:15px;font-weight:600;letter-spacing:-.012em}.chans p{color:var(--grey)}.chans li:hover b{color:var(--md)}
+.chans b{font-size:15px;font-weight:600;letter-spacing:-.012em}.chans p{color:var(--grey)}.chans p::first-letter{text-transform:uppercase}.chans li:hover b{color:var(--md)}
 
 /* home: one video to go back to, then what's new, then one from each pinned section */
 .cont{position:relative;display:grid;grid-template-columns:minmax(0,1.34fr) minmax(0,1fr);gap:28px;align-items:center;margin-top:18px}
@@ -156,7 +156,9 @@ a.by{position:relative;z-index:1}a.by:hover{color:var(--md);text-decoration:unde
 .cont p.of{margin-top:5px;font-size:13px;color:var(--grey)}
 .front:not(.few)>.rows{margin-top:-8px}.front:not(.few)>.rows li{grid-template-columns:112px minmax(0,1fr) 24px;gap:0 14px;padding:9px 0}.front:not(.few)>.rows li+li::after{left:126px}.front:not(.few)>.rows b{font-size:14px}.front:not(.few)>.rows .why{display:none}
 .strip{margin:34px 0 2px}.strip h2{font-size:17px;line-height:1.3;font-weight:640;letter-spacing:-.016em}.home .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
-.more{display:inline-flex;align-items:center;gap:1px;border-radius:6px}.more svg{margin-top:1px;font-size:17px;color:#98989d;transition:translate .2s var(--ease)}.more:hover svg{translate:2px 0}
+.more{display:inline-flex;align-items:center;gap:1px;border-radius:6px}.more h2+svg{margin-top:1px;font-size:17px;color:#98989d;transition:translate .2s var(--ease)}.more:hover h2+svg{translate:2px 0}
+/* a part of a divided section: its icon, its name, and what it is about */
+.more>svg:first-child{margin-right:7px;font-size:19px;color:color-mix(in oklab,var(--c) 76%,#fff)}.strip .sub{margin-top:2px}
 .from{position:relative;z-index:1;display:inline-flex;align-items:center;gap:5px;flex:none;font-size:13px;color:var(--grey)}.from:hover{color:var(--md)}.from svg{font-size:15px;color:color-mix(in oklab,var(--c) 76%,#fff)}
 .day{padding:24px 0 6px}.day:first-child{padding-top:20px}
 .rows .said{margin-top:3px;font-size:14.5px;color:var(--text)}

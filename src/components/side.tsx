@@ -5,7 +5,7 @@ import { useRef } from "react";
 import { useApp } from "@/components/context";
 import { A, Face, Icon, SectionIcon, short } from "@/components/parts";
 import { change, myNow } from "@/components/use-my";
-import { homeOf, pinned } from "@/lib/derive";
+import { addressOf, homeOf, pinned } from "@/lib/derive";
 import type { IconName } from "@/lib/icons";
 import { EMPTY, merged, read } from "@/lib/my";
 import { LIST_NAMES, LISTS, to, type ListId } from "@/lib/route";
@@ -26,32 +26,39 @@ function Item({ href, on, icon, name, count, className = "" }: { href: string; o
 
 function SectionItem({ section, open, isPinned }: { section: Section; open: boolean; isPinned: boolean }) {
   const { route, shelf, channel } = useApp();
-  const here = route.page === "section" && route.id === section.id;
+  const here = route.page === "section" && route.id === section.id ? route : undefined;
   const pin = () =>
     change((now) => {
       const pins = now.pins ?? pinned(shelf, now).map((item) => item.id);
       return { ...now, pins: isPinned ? pins.filter((id) => id !== section.id) : [...pins, section.id] };
     });
-  // The ones with the most to watch stand for the section. The rest are one press away.
-  const few = open ? section.channels.toSorted((a, b) => (channel(b)?.count ?? 0) - (channel(a)?.count ?? 0)).slice(0, SHOWN) : [];
-  if (open && route.page === "channel" && section.channels.includes(route.id) && !few.includes(route.id)) few[SHOWN - 1] = route.id;
+  const row = (id: string) => {
+    const own = channel(id);
+    return own ? (
+      <li key={id}>
+        <Item href={to.channel(id)} on={route.page === "channel" && route.id === id} icon={<Face id={id} name={own.name} size={19} />} name={short(own.name)} count={own.count} />
+      </li>
+    ) : null;
+  };
+  // The ones with the most to watch stand for the section. The rest are one press away. A divided section shows its parts instead.
+  const few = open && !section.parts ? section.channels.toSorted((a, b) => (channel(b)?.count ?? 0) - (channel(a)?.count ?? 0)).slice(0, SHOWN) : [];
+  const at = open && route.page === "channel" && section.channels.includes(route.id) ? route.id : undefined;
+  if (at && !section.parts && !few.includes(at)) few[SHOWN - 1] = at;
   return (
     <li>
-      <Item className={open ? "open" : "calm"} href={to.section(section.id, section.count ? "videos" : "channels")} on={here} icon={<SectionIcon section={section} />} name={section.name} count={section.count} />
+      <Item className={open ? "open" : "calm"} href={to.section(section.id, section.count ? "videos" : "channels")} on={Boolean(here && !here.part)} icon={<SectionIcon section={section} />} name={section.name} count={section.count} />
       <button type="button" className="pin" aria-label={`${isPinned ? "Unpin" : "Pin"} ${section.name}`} title={isPinned ? "Unpin" : "Pin"} onClick={pin}>
         <Icon name={isPinned ? "pin-fill" : "pin-line"} />
       </button>
       {open ? (
         <ul className="in">
-          {few.map((id) => {
-            const own = channel(id);
-            return own ? (
-              <li key={id}>
-                <Item href={to.channel(id)} on={route.page === "channel" && route.id === id} icon={<Face id={id} name={own.name} size={19} />} name={short(own.name)} count={own.count} />
-              </li>
-            ) : null;
-          })}
-          {section.channels.length > few.length ? (
+          {section.parts?.map((part) => (
+            <li key={part.id}>
+              <Item href={addressOf(part)} on={here?.part === part.id} icon={<SectionIcon section={part} />} name={part.name} count={part.count} />
+            </li>
+          ))}
+          {section.parts ? at && row(at) : few.map(row)}
+          {!section.parts && section.channels.length > few.length ? (
             <li>
               <A className="item all" href={to.section(section.id, "channels")}>
                 <span>{section.channels.length - few.length} more</span>

@@ -6,7 +6,7 @@ Next.js 16 with React 19. No database, no accounts. The server reads files and a
 
 `src/app/[[...path]]/page.tsx` catches every address and draws `App` (`src/components/app.tsx`). After the first load, moving around changes the address with `history.pushState` and redraws. It never loads a new page. That is what keeps a video playing while the page around it changes: an iframe that is moved or put back in the page starts over.
 
-- `src/lib/route.ts` reads and writes addresses: `/`, `/section/<id>`, `/section/<id>/channels`, `/channel/<id>`, `/watch/<video id>`, `/new`, `/later`, `/saved`, `/notes`, `/watched`, `/sections`, `/next`, `/about`.
+- `src/lib/route.ts` reads and writes addresses: `/`, `/section/<id>`, `/section/<id>/channels`, `/section/<id>/<part>` for a part of a divided section, `/channel/<id>`, `/watch/<video id>` (`?t=3234` starts it there), `/new`, `/later`, `/saved`, `/notes`, `/watched`, `/sections`, `/next`, `/about`.
 - `src/components/use-nav.ts` holds where the app is, which page it came from, and the scroll position of each place in the history.
 - Links work as usual in a new tab, and without the app's script they still lead to a full page.
 

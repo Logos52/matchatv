@@ -1,7 +1,7 @@
 // What the server sends with a page, so it can be read before anything else has loaded.
 
 import type { First } from "@/components/app";
-import { pinned } from "@/lib/derive";
+import { pinned, sectionAt } from "@/lib/derive";
 import { getExtra } from "@/lib/extra";
 import { entry, library, search, summary, type Entry } from "@/lib/library";
 import { readKeepOut } from "@/lib/matcha/keep-out";
@@ -17,7 +17,18 @@ import { lookUp } from "@/lib/youtube";
 const SCREEN = 24;
 
 const plain = (text: string) => text.normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]/gu, "");
-const listedAs = (shelf: Shelf, name: string) => Object.entries(shelf.channels).find(([, channel]) => plain(channel.name) === plain(name))?.[0];
+
+/** Channel ids by name, worked out once for a shelf. The library asks for thousands. */
+const names = new WeakMap<Shelf, Map<string, string>>();
+function listedAs(shelf: Shelf, name: string): string | undefined {
+  let ids = names.get(shelf);
+  if (!ids) {
+    ids = new Map();
+    for (const [id, channel] of Object.entries(shelf.channels)) if (!ids.has(plain(channel.name))) ids.set(plain(channel.name), id);
+    names.set(shelf, ids);
+  }
+  return ids.get(plain(name));
+}
 
 /** A channel's id: from the channel list when it is there, or from the library. */
 function channelId(shelf: Shelf, item: Entry): string {
@@ -40,12 +51,15 @@ export function find(text: string): { videos: Video[]; channels: Record<string, 
   return { videos, channels };
 }
 
-/** A channel that is in the library but not on the list, with its videos. */
+/** A channel that is in the library but not on the list, with all its videos. Pinned ones first. */
 export function otherChannel(id: string): { channel: Channel; videos: Video[] } | null {
   const shelf = whole();
-  if (shelf.channels[id]) return null;
+  const pins = shelf.channels[id];
+  if (pins && !pins.more) return null;
   const own = library().filter((item) => item.shelfLife !== "news" && channelId(shelf, item) === id).sort((a, b) => b.score - a.score || b.recommenders - a.recommenders);
-  return own.length ? { channel: { name: own[0].channel, count: own.length }, videos: own.map((item) => videoOf(shelf, item)) } : null;
+  const first = new Set(pins?.videos);
+  const videos = [...[...first].map((vid) => shelf.videos[vid]), ...own.filter((item) => !first.has(item.vid)).map((item) => videoOf(shelf, item))];
+  return videos.length ? { channel: { name: pins?.name ?? own[0].channel, count: videos.length }, videos } : null;
 }
 
 /** The long text for a video, and the video itself when it is not on the shelf. Null when the site does not carry it. */
@@ -95,9 +109,9 @@ export async function getFirst(path: string): Promise<(First & { route: Route })
 
   if (route.page === "home") pins.forEach((pin) => add(pin.videos, 9));
   if (route.page === "section") {
-    const own = shelf.sections.find((item) => item.id === route.id);
+    const own = sectionAt(shelf.sections, route.id, route.part);
     if (!own) return null;
-    section = own.id;
+    section = route.id;
     add(own.videos, SCREEN);
   }
   if (route.page === "channel") {

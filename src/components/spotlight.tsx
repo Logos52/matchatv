@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { useApp } from "@/components/context";
 import { Face, Icon, SectionIcon, short, vars } from "@/components/parts";
-import { pinned } from "@/lib/derive";
+import { addressOf, pinned } from "@/lib/derive";
 import { clock } from "@/lib/my";
 import { to } from "@/lib/route";
 import type { Channel, Video } from "@/lib/shelf-types";
@@ -52,7 +52,8 @@ export function Spotlight({ close, learn }: { close: () => void; learn: (found: 
     close();
     run();
   };
-  const sections = words.length ? shelf.sections.filter((section) => has(section.name, words)).slice(0, 4) : pinned(shelf, my).slice(0, 4);
+  const nameOf = new Map(shelf.sections.map((section) => [section.id, section.name]));
+  const sections = words.length ? shelf.sections.flatMap((section) => [section, ...(section.parts ?? [])]).filter((section) => has(section.name, words)).slice(0, 4) : pinned(shelf, my).slice(0, 4);
   const channels = words.length ? Object.entries(shelf.channels).filter(([, own]) => has(own.name, words)).sort((a, b) => b[1].count - a[1].count).slice(0, 5) : [];
   const near = words.length
     ? [...extra.fresh, ...Object.values(shelf.videos)]
@@ -65,7 +66,7 @@ export function Spotlight({ close, learn }: { close: () => void; learn: (found: 
   const notes = words.length ? Object.entries(my.notes).flatMap(([vid, note]) => note.lines.filter((line) => has(line.x, words)).map((line) => ({ vid, line }))).slice(0, 4) : [];
 
   const groups: [string, Choice[]][] = [
-    ["Sections", sections.map((section) => ({ key: section.id, icon: <SectionIcon section={section} />, text: section.name, side: `${section.channels.length} channels`, run: () => go(to.section(section.id, section.count ? "videos" : "channels")) }))],
+    ["Sections", sections.map((section) => ({ key: addressOf(section), icon: <SectionIcon section={section} />, text: section.name, side: (section.of && nameOf.get(section.of)) || `${section.channels.length} channels`, run: () => go(addressOf(section, section.count ? "videos" : "channels")) }))],
     ["Channels", channels.map(([id, own]) => ({ key: id, icon: <Face id={id} name={own.name} size={28} />, text: own.name, side: own.count ? `${own.count} videos` : "", run: () => go(to.channel(id)) }))],
     [
       "Videos",

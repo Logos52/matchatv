@@ -1,5 +1,17 @@
 # Changelog
 
+## Three parts for Flow Loop Lab, December 29, 2026
+
+- Flow Loop Lab is divided into the three parts of the DevEx triangle: Flow state, Cognitive load and Feedback loops. One talk that covers all three opens the page. Each part has its own videos, channels, address and place in the sidebar, and search finds it. Any section can be divided this way in `channel-list/channels.md`.
+- It shows only what was picked for it: 16 videos. Fifteen of its channels left, most of them about AI in general. Twelve were in other sections already. Two Minute Papers, AI Explained and Google DeepMind are in Dr Eggbot AI Bots now. DX, Matt Palmer, The Pragmatic Engineer, Cal Newport, Benjamin Keep, Andrew Huberman and Veritasium joined.
+- Ten more sections open on videos picked by hand: Study Habits, Dr Eggbot AI Bots, Tofu Design, Mochi UX, Fixxit Engineering First Principles, Matcha Productivity, Natto Social Media, Taiwan Perspectives, Vietnam Travel & Life, and Philippines (Metro Manila). No section is empty any more.
+- Music is a new section at the end, with game soundtracks.
+- Summaries and moments worth jumping to for the six talks at the top of Grok Bot Galaxy.
+- A channel's page opens on what was pinned from it, or on its best video that was not seen.
+- The address of a video can carry its start, as in `/watch/7_kbBlaCQ9k?t=3234`.
+- Home shows a pinned part as that part, and plays it from there.
+- A channel that is here only for a pinned talk shows all its videos from the library.
+
 ## Front pages, December 28, 2026
 
 - Every section opens on a front page. Videos pinned in `channel-list/channels.md` come first, also ones that start partway through. Where nothing is pinned, the site takes the best unseen one from each channel in turn.

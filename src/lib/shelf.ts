@@ -1,7 +1,7 @@
 // Builds the shelf: 32 sections, their channels, and the library's videos by those channels.
 // Read from files, so it runs on the server and in tests:
-//   channel-list/channels.md    the sections in their order, with their pinned videos and channels
-//   data/matcha/sections.json   icon, color and group for each section
+//   channel-list/channels.md    the sections in their order, with their parts, pinned videos and channels
+//   data/matcha/sections.json   icon, color and group for each section, and an icon for each part
 //   data/matcha/picks.json      library videos that come first in a section, with their own line
 //   data/catalog/index.json     the HackerTube library
 
@@ -24,9 +24,9 @@ const PINNED = 5;
 export type Listed = { name: string; handle: string; about: string };
 /** `title` is the video's own. `part` names the piece between `start` and `end`. */
 export type ListedPick = { vid: string; title: string; channel: string; why?: string; start?: number; end?: number; part?: string };
-export type ListedSection = { name: string; about: string; picks: ListedPick[]; channels: Listed[] };
+export type ListedSection = { name: string; about: string; picks: ListedPick[]; channels: Listed[]; parts: ListedSection[] };
 
-type Look = { name: string; group: string; icon: string; color: string };
+type Look = { name: string; group: string; icon: string; color: string; parts?: Record<string, string> };
 /** `title` and `channel` are for a video the library does not have. `channel` is a name from the channel list. */
 type Pick = { vid: string; why?: string; title?: string; channel?: string };
 
@@ -78,13 +78,15 @@ export function readPick(line: string): ListedPick | null {
 /** The channel list as Sencha's builder writes it. */
 export function readList(text: string): ListedSection[] {
   const sections: ListedSection[] = [];
+  let now: ListedSection | undefined;
   for (const line of text.split("\n")) {
-    const heading = /^## (.+)$/.exec(line);
+    const heading = /^(###?) (.+)$/.exec(line);
     if (heading) {
-      sections.push({ name: heading[1].trim(), about: "", picks: [], channels: [] });
+      now = { name: heading[2].trim(), about: "", picks: [], channels: [], parts: [] };
+      // A smaller heading divides the section above it.
+      (heading[1] === "##" ? sections : sections.at(-1)?.parts)?.push(now);
       continue;
     }
-    const now = sections.at(-1);
     if (!now) continue;
     const subject = /^\*\*Subject:\*\* (.+)$/.exec(line);
     if (subject) now.about = subject[1].trim();
@@ -93,8 +95,11 @@ export function readList(text: string): ListedSection[] {
     const pick = readPick(line);
     if (pick) now.picks.push(pick);
   }
-  return sections.filter((section) => section.channels.length);
+  return sections.filter((section) => channelsIn(section).length);
 }
+
+/** A section's channels, with those of its parts. */
+export const channelsIn = ({ channels, parts }: ListedSection): Listed[] => [...channels, ...parts.flatMap((part) => part.channels)];
 
 /** "A title | PBS Space Time" by PBS Space Time loses the ending: the channel is named right below it. */
 export function tidy(title: string, channel: string): string {
@@ -148,7 +153,7 @@ export function buildShelf(): Shelf {
   };
 
   for (const section of list)
-    for (const { name, handle, about } of section.channels) {
+    for (const { name, handle, about } of channelsIn(section)) {
       const id = handle.toLowerCase();
       if (channels[id]) continue;
       idOf.set(plain(name), id);
@@ -163,7 +168,7 @@ export function buildShelf(): Shelf {
     if (listed) return listed;
     if (!plain(name) || keepOut.slugs.has(slug(name))) return undefined;
     const id = channels[slug(name)] ? `x-${slug(name)}` : slug(name);
-    channels[id] = { name: name.trim(), count: 0, videos: [] };
+    channels[id] = { name: name.trim(), ...(byName.has(plain(name)) ? { more: true } : {}), count: 0, videos: [] };
     idOf.set(plain(name), id);
     return id;
   };
@@ -179,29 +184,55 @@ export function buildShelf(): Shelf {
     const own = channels[c];
     if (!own.videos!.includes(vid)) {
       own.videos!.splice(first.get(c) ?? 0, 0, vid);
-      own.count = own.videos!.length;
+      own.count = new Set([...own.videos!, ...(own.more ? byName.get(plain(own.name))!.map((item) => item.vid) : [])]).size;
       first.set(c, (first.get(c) ?? 0) + 1);
     }
     return true;
   };
 
-  const sections: Section[] = list.map(({ name, about, picks: pinned, channels: listed }, place) => {
-    const look = lookOf.get(name);
-    const ids = listed.map(({ handle }) => handle.toLowerCase());
-    const front = pinned.flatMap(({ vid, title, channel, why, start, end, part }): Pin[] => {
+  /** Videos with a reason written for them here. The first section to give one speaks for the video everywhere. */
+  const said = new Set<string>();
+  const speak = (vid: string, why: string | undefined): boolean => {
+    if (!why || said.has(vid)) return false;
+    said.add(vid);
+    videos[vid].w = why;
+    return true;
+  };
+  const pinsOf = (pinned: ListedPick[]) =>
+    pinned.flatMap(({ vid, title, channel, why, start, end, part }): Pin[] => {
       if (!add(vid, title, channelOf(channel))) return [];
-      // What is said about a part would be wrong for the whole video.
-      if (why && !part) videos[vid].w = why;
-      return [{ v: vid, ...(start ? { s: start } : {}), ...(end ? { e: end } : {}), ...(part ? { t: part } : {}), ...(why && part ? { w: why } : {}) }];
+      // What is said about a part would be wrong for the whole video. A second reason holds only where it was given.
+      const here = part || !speak(vid, why) ? why : undefined;
+      return [{ v: vid, ...(start ? { s: start } : {}), ...(end ? { e: end } : {}), ...(part ? { t: part } : {}), ...(here ? { w: here } : {}) }];
     });
+  const idsOf = (listed: Listed[]) => [...new Set(listed.map(({ handle }) => handle.toLowerCase()))];
+  const only = (...lists: string[][]) => [...new Set(lists.flat())];
+
+  const sections: Section[] = list.map((listed, place) => {
+    const { name, about } = listed;
+    const look = lookOf.get(name);
+    const ids = idsOf(channelsIn(listed));
+    const front = pinsOf(listed.picks);
+    const shown = { icon: look?.icon ?? "folder-fill", color: look?.color ?? "sky", group: look?.group ?? looks.groups[0] };
+    const base = { id: slug(name), name, about, ...shown, ...(place < PINNED ? { pin: place + 1 } : {}), ...(front.length ? { front } : {}), channels: ids };
+    if (listed.parts.length) {
+      // A part is about one thing, and few channels are. So a divided section shows what was picked for it, and no more.
+      const parts = listed.parts.map((part): Section => {
+        const own = pinsOf(part.picks);
+        const all = only(own.map((pin) => pin.v));
+        return { ...shown, id: slug(part.name), of: base.id, name: part.name, about: part.about, icon: look?.parts?.[part.name] ?? shown.icon, ...(own.length ? { front: own } : {}), channels: idsOf(part.channels), count: all.length, videos: all };
+      });
+      const all = only(front.map((pin) => pin.v), inTurn(parts.map((part) => part.videos!)));
+      return { ...base, parts, count: all.length, videos: all };
+    }
     const chosen = (picks[name] ?? []).flatMap(({ vid, why, title, channel }) => {
       if (!add(vid, title, idOf.get(plain(channel ?? byId.get(vid)?.channel ?? "")))) return [];
-      if (why) videos[vid].w = why;
+      speak(vid, why);
       return [vid];
     });
     const by = (wide: boolean) => inTurn(ids.filter((id) => Boolean(channels[id].broad) === wide).map((id) => channels[id].videos ?? []));
-    const all = [...new Set([...front.map((pin) => pin.v), ...chosen, ...by(false), ...by(true)])];
-    return { id: slug(name), name, about, icon: look?.icon ?? "folder-fill", color: look?.color ?? "sky", group: look?.group ?? looks.groups[0], ...(place < PINNED ? { pin: place + 1 } : {}), ...(front.length ? { front } : {}), channels: ids, count: all.length, videos: all };
+    const all = only(front.map((pin) => pin.v), chosen, by(false), by(true));
+    return { ...base, count: all.length, videos: all };
   });
   return { groups: looks.groups, sections, channels, videos, whole: true };
 }
@@ -223,10 +254,15 @@ export function slice(whole: Shelf, need: { videos: string[]; section?: string; 
     videos[id] = video;
     if (!channels[video.c]) name(video.c);
   }
-  const sections = whole.sections.map(({ videos: own, ...section }) => {
-    if (section.id !== need.section) return section;
-    section.channels.forEach((id) => channels[id] ?? name(id));
-    return { ...section, videos: own!.filter((id) => videos[id]) };
+  const cut = ({ videos: own, parts, ...section }: Section, full: boolean): Section => ({
+    ...section,
+    ...(parts ? { parts: parts.map((part) => cut(part, full)) } : {}),
+    ...(full ? { videos: own!.filter((id) => videos[id]) } : {}),
+  });
+  const sections = whole.sections.map((section) => {
+    const full = section.id === need.section;
+    if (full) section.channels.forEach((id) => channels[id] ?? name(id));
+    return cut(section, full);
   });
   if (need.channel && whole.channels[need.channel]) {
     name(need.channel, true);
