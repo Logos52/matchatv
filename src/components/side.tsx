@@ -115,7 +115,7 @@ export function Nav({ last, phone = false }: { last?: string; phone?: boolean })
   );
 }
 
-/** The green, a backup of what is stored here, and the page about the site. */
+/** The accent, a backup of what is stored here, and the page about the site. */
 export function Settings({ done }: { done?: () => void }) {
   const { my, toast } = useApp();
   const file = useRef<HTMLInputElement>(null);

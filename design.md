@@ -18,7 +18,7 @@ There are four kinds of page: a **list**, the same in **pictures**, a **channel*
 
 ## Color
 
-Greys, one green, and small colored icons. No gradients, no colored panels.
+Greys, one accent, and small colored icons. No gradients, no colored panels.
 
 | Name | Value | For |
 |---|---|---|
@@ -29,21 +29,15 @@ Greys, one green, and small colored icons. No gradients, no colored panels.
 | `--grey` | `#67676c` | names, numbers, lengths |
 | `--icon` | `#8e8e93` | icons at rest |
 
-The green comes in five shades. People choose one in Settings, and the second is the default. Each shade has four values: `--m` the color, `--mi` words on top of it, `--md` words in it, `--mt` a pale one.
+The accent has six values: `--accent` the color, `--accent-hover`, `--accent-contrast` words on top of it, `--accent-focus`, `--accent-tint` a pale one, and `--accent-text` words in it. Light and dark each have their own set. Dark mode follows the system.
 
-| Shade | `--m` | `--md` |
-|---|---|---|
-| 1 | `#b7c49a` | `#636f47` |
-| 2 | `#a5b886` | `#5e6f3f` |
-| 3 | `#94ab75` | `#596d3d` |
-| 4 | `#92af85` | `#546e47` |
-| 5 | `#869a73` | `#586a45` |
+People choose one of five accents in Settings. The second, teal `#0f766e`, is the default. The others are blue `#1d4ed8`, rose `#be123c`, violet `#6d28d9` and sky `#0369a1`.
 
-Green marks what you can press to start (Play, Continue), where you are in the rail, and progress. One green button to a page.
+The accent marks what you can press to start (Play, Continue), where you are in the rail, and progress. One accent button to a page.
 
 Section icons are grey until a section is open or pointed at. Then they take the section's own color, softened. Ten colors are defined in the stylesheet: blue, orange, violet, teal, sky, indigo, red, pink, amber, fuchsia.
 
-Words keep a contrast of at least 4.5 to 1 in all five shades.
+Words keep a contrast of at least 4.5 to 1. UI and focus rings keep at least 3 to 1.
 
 ## Type
 
@@ -66,11 +60,11 @@ Sentence case everywhere. Numbers line up (`tabular-nums`).
 - **A row**: a picture 164 pixels wide, the title, one line on why, then the channel and the length in grey. The whole row plays the video. The channel's name goes to the channel. The three dots appear when you point at it.
 - **A picture**: 16 to 9, 9 pixel corners, a thin line and a soft shadow so a white thumbnail still has an edge. No badges, no length on top of it.
 - **A divided section**: the video that covers all of it on top, large. Below it each part with its icon in the section's color, its name, a line on what it is about, and its videos as a list or pictures. The name leads to the part's own page, which is built like a section's. The Channels tab is divided the same way.
-- **A section's front page**: one large picture with its title, line and the green button, and up to five small rows beside it. For a pinned part of a video the title is the part's name, and the button says where it starts. It gives way to the plain list when someone filters or sorts.
+- **A section's front page**: one large picture with its title, line and the accent button, and up to five small rows beside it. For a pinned part of a video the title is the part's name, and the button says where it starts. It gives way to the plain list when someone filters or sorts.
 - **In pictures**: as many columns of at least 216 pixels as fit.
-- **Buttons**: 32 pixels high, round ends. Grey, or green for the one that starts something.
-- **Two choices** sit in one grey pill with a white thumb that slides.
-- **Menus and search** look like the Mac's own: white, slightly see-through, 13 and 20 pixel corners.
+- **Buttons**: 32 pixels high, round ends. Grey, or the accent for the one that starts something.
+- **Two choices** sit in one grey pill with a raised thumb that slides.
+- **Menus and search** look like the Mac's own: slightly see-through, 13 and 20 pixel corners. In the dark they use the dark floating surface.
 - **Icons** are MingCute, filled for places and things, outlined for actions. They are in `src/lib/icons.ts`.
 - **The logo** is supplied artwork, the avatar of the bot that looks after the content, in hojicha brown `#936439`: `public/logo.svg`, with the same drawing in `src/app` and `public/icons`. It is the only brown on the site.
 
