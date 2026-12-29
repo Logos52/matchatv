@@ -85,6 +85,36 @@ What a video is about, and three to five moments worth jumping to. They stand un
 - Everything is in the writer's own words. No lines from a transcript.
 - A file that does not fit is not shown, and `bun test` says what is wrong with it.
 
+## Study notes: `data/matcha/notes/<video id>.md`
+
+Notes to study a talk by. They stand under the video, folded, with the time they take to read. Plain Markdown, about 600 words:
+
+```markdown
+# Its title
+
+Channel · [Watch on YouTube](https://www.youtube.com/watch?v=ID)
+
+What the talk says, in a paragraph or two.
+
+## Core takeaways
+
+- One idea to a line.
+
+## Worth studying
+
+- [18:53](https://www.youtube.com/watch?v=ID&t=1133s) What this moment is about.
+```
+
+- The title and the line with the channel are left out on the site, because the page has them.
+- Only these forms are read: headings with `##`, paragraphs, lists with `-`, `**bold**`, links, and one kind of figure. Anything else shows as plain words.
+- A link into the same video jumps there. The last list is the moments, in the order of the video.
+- A figure is `<figure>` with an `<img>` that has an `alt`, and a `<figcaption>`. Its picture comes from `public/notes/<video id>.light.svg` and `.dark.svg`.
+- Everything is in the writer's own words. `bun test` checks the form, the pictures and the order.
+
+## Gone: `data/matcha/gone.json`
+
+Videos of the library that are private or deleted on YouTube, by id. They are left out everywhere. With a YouTube key, a video in Explore that has no length is likely one of them.
+
 ## Topics and series: `data/matcha/topics.json`
 
 Explore shows the library by topic, and Series shows its ready-made lists. Which video is on which topic, and what is in a series, comes from `data/catalog`. This file says how they look here:

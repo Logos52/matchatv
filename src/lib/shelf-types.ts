@@ -116,7 +116,14 @@ export type Sheet = {
 export type Moment = { at: number; label: string };
 
 /** The long text for one video's page, and the video itself for one the shelf does not have. `fold`: keep it closed until asked, because reading it would spoil the listening. */
-export type Detail = { about?: string; moments?: Moment[]; fold?: boolean; said?: Said; video?: Video; channel?: Channel };
+export type Detail = { about?: string; moments?: Moment[]; fold?: boolean; said?: Said; study?: Study; video?: Video; channel?: Channel };
+
+/** A piece of a line: words, bold words, a moment in the video, or a link. */
+export type Bit = string | { b: string } | { at: number; x: string } | { href: string; x: string };
+/** `fig` names a picture in public/notes, with a light and a dark one. */
+export type Block = { h: string } | { p: Bit[] } | { ul: Bit[][] } | { fig: string; alt: string; cap?: string };
+/** Notes someone wrote about the video, to study it by. `mins`: how long they take to read. */
+export type Study = { mins: number; blocks: Block[] };
 
 /** What someone on Hacker News wrote about a video. `id` is the comment's number there. */
 export type Said = { x: string; year?: string; id?: number };

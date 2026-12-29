@@ -13,7 +13,7 @@ import type { IconName } from "@/lib/icons";
 import { clock, grouped, history, isSeen, markdown, noted, shownAgain, toggled, underway } from "@/lib/my";
 import { player, playerTime } from "@/lib/player-bus";
 import { LIST_NAMES, to, type ListId, type Tab } from "@/lib/route";
-import type { Detail, Pin, Said, Section, Video } from "@/lib/shelf-types";
+import type { Bit, Detail, Moment, Pin, Said, Section, Study, Video } from "@/lib/shelf-types";
 
 const there = <T,>(list: (T | undefined)[]): T[] => list.filter((item): item is T => item !== undefined);
 
@@ -475,6 +475,25 @@ export function ListPage({ id }: { id: ListId }) {
   );
 }
 
+/** Goes to a moment in the video and plays from there. */
+const jump = (at: number) => {
+  player.seek(at);
+  player.play();
+};
+
+const Jumps = ({ moments }: { moments: Moment[] }) => (
+  <ul className="jumps">
+    {moments.map(({ at, label }) => (
+      <li key={at}>
+        <button type="button" onClick={() => jump(at)}>
+          <time>{clock(at)}</time>
+          <span>{label}</span>
+        </button>
+      </li>
+    ))}
+  </ul>
+);
+
 /** What someone wrote about the video, with a way to where they wrote it. */
 const Quote = ({ said }: { said: Said }) => (
   <figure className="quote">
@@ -503,25 +522,73 @@ const About = ({ detail: { about, moments } }: { detail: Detail }) => (
     {moments?.length ? (
       <div>
         <h2>Worth jumping to</h2>
-        <ul className="jumps">
-          {moments.map(({ at, label }) => (
-            <li key={at}>
-              <button
-                type="button"
-                onClick={() => {
-                  player.seek(at);
-                  player.play();
-                }}
-              >
-                <time>{clock(at)}</time>
-                <span>{label}</span>
-              </button>
-            </li>
-          ))}
-        </ul>
+        <Jumps moments={moments} />
       </div>
     ) : null}
   </>
+);
+
+function Bits({ bits }: { bits: Bit[] }) {
+  return bits.map((bit, at) =>
+    typeof bit === "string" ? (
+      bit
+    ) : "b" in bit ? (
+      <b key={at}>{bit.b}</b>
+    ) : "at" in bit ? (
+      <button key={at} type="button" onClick={() => jump(bit.at)}>{bit.x}</button>
+    ) : (
+      <a key={at} href={bit.href} target="_blank" rel="noreferrer">{bit.x}</a>
+    ),
+  );
+}
+
+/** Notes to study a video by, folded until someone wants them. Where the player stays in place, what was opened moves up to it. */
+const StudyNotes = ({ study }: { study: Study }) => (
+  <details
+    className="study"
+    onToggle={(event) => {
+      if (event.currentTarget.open && window.matchMedia("(min-width: 981px)").matches) event.currentTarget.scrollIntoView({ block: "start" });
+    }}
+  >
+    <summary>
+      Study notes <span className="n">{study.mins} min read</span>
+      <Icon name="down-line" />
+    </summary>
+    <div className="text">
+      {study.blocks.map((block, at) => {
+        if ("h" in block) return <h2 key={at}>{block.h}</h2>;
+        if ("p" in block)
+          return (
+            <p key={at}>
+              <Bits bits={block.p} />
+            </p>
+          );
+        if ("ul" in block) {
+          // A list of moments looks like the one above it.
+          const moments = block.ul.flatMap(([first, ...rest]) => (typeof first === "object" && "at" in first ? [{ at: first.at, label: rest.map((bit) => (typeof bit === "string" ? bit : "b" in bit ? bit.b : bit.x)).join("").trim() }] : []));
+          if (moments.length === block.ul.length) return <Jumps key={at} moments={moments} />;
+          return (
+            <ul key={at}>
+              {block.ul.map((bits, line) => (
+                <li key={line}>
+                  <Bits bits={bits} />
+                </li>
+              ))}
+            </ul>
+          );
+        }
+        return (
+          <figure key={at}>
+            {(["light", "dark"] as const).map((mode) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img key={mode} className={`on-${mode}`} src={`/notes/${block.fig}.${mode}.svg`} alt={block.alt} loading="lazy" />
+            ))}
+            {block.cap ? <figcaption>{block.cap}</figcaption> : null}
+          </figure>
+        );
+      })}
+    </div>
+  </details>
 );
 
 export function WatchPage({ vid, next }: { vid: string; next: string | undefined }) {
@@ -601,6 +668,7 @@ export function WatchPage({ vid, next }: { vid: string; next: string | undefined
               ) : null}
             </div>
           ) : null}
+          {more?.study ? <StudyNotes study={more.study} /> : null}
         </div>
       </div>
     </div>

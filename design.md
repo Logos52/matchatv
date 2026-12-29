@@ -79,6 +79,7 @@ The player is as large as the sheet allows with room left for the title and the 
 - Going back keeps the video playing, small, at the top of the right side. In a narrower window it sits at the bottom right. On a phone the video stops, because there is no room for both.
 - Nothing ever lies on top of the player. When you search or choose a list, it moves aside. A menu below it stays below it.
 - Moments are lines with a time in front, under what the video is about. Pressing one jumps there.
+- Study notes stand under all that, folded, with the time they take to read. Opened, they make the player smaller, so there is room to read. Their pictures have a light and a dark one.
 - Notes are a white sheet of their own next to it. The time stands in front of each line. The last line is always empty and shows where the video is now.
 
 ## Sizes of window

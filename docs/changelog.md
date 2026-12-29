@@ -9,6 +9,7 @@
 - **Home** has everything half watched, a series, and one video each from six sections that are not pinned. New uploads come from your own channels first.
 - **All results** of a search have a page. Whole words come first, so rust no longer begins with trust.
 - **What someone said** about a video on Hacker News stands under it, with a link.
+- **Study notes** under the six talks at the top of Grok Bot Galaxy, folded, with diagrams and moments to go back to.
 - **A channel's page** shows its latest uploads. Channels nobody has picked a video from are no longer empty.
 - A pinned part of a video stops at its end. Press play to go on.
 - Hide a video or a channel. Settings has the list, to bring them back.

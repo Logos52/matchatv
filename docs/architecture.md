@@ -22,7 +22,7 @@ Next.js 16 with React 19. No database, no accounts. The server reads files and a
 | `/shelf.json` | The whole shelf, with the names of all topics and series, about 115 KB compressed. Asked for once per visit. |
 | `/extra.json` | Lengths, channel pictures and new uploads. Empty without a YouTube key. |
 | `/api/find?q=` | Search in the whole library, for what is not on the shelf. |
-| `/api/video/<id>` | The longer text about a video, its moments, and the video itself when it is not on the shelf. |
+| `/api/video/<id>` | The longer text about a video, its moments, its study notes, and the video itself when it is not on the shelf. |
 | `/api/channel/<id>` | A channel that is in the library and not on the channel list. |
 | `/api/sheet/<address>` | The videos of a topic, a series, a search, or a channel's latest uploads. The address is the page's own. |
 | `/api/any/<id>` | Title and channel of any video on YouTube, for someone who pasted its link. Not for creators who are kept out. |
@@ -30,8 +30,8 @@ Next.js 16 with React 19. No database, no accounts. The server reads files and a
 ## YouTube
 
 - **The player** (`src/components/tube.tsx`) is YouTube's own, from `www.youtube-nocookie.com`. The app talks to it with `postMessage` and keeps its time in `src/lib/player-bus.ts`, which the notes read. It is one element for the whole visit. The styles lay it over its place on the watch page, or make it small at the side. Another video is put into the same player with `loadVideoById`.
-- **The data service** (`src/lib/youtube.ts`, `src/lib/extra.ts`) is asked only when the server has `YOUTUBE_API_KEY`. Each answer is kept once for the whole site: channels and lengths for a week, the last 15 uploads of each channel for six hours. New, and the page of a channel nobody has picked from, are made of those. An answer with many failures is thrown away, not kept. A key may spend 10,000 units a day. The first round costs about 850, and the uploads about 380 every six hours. Pages and `/extra.json` are built apart, so each can cost double.
-- **Shorts** are left out by length: three minutes or less.
+- **The data service** (`src/lib/youtube.ts`, `src/lib/extra.ts`) is asked only when the server has `YOUTUBE_API_KEY`. Each answer is kept once for the whole site: channels and lengths for a week, the last 15 uploads of each channel for six hours. New, and the page of a channel nobody has picked from, are made of those. An answer with many failures is thrown away, not kept. A key may spend 10,000 units a day. The first round costs about 900, and the uploads about 400 every six hours. Pages and `/extra.json` are built apart, so each can cost double.
+- **Shorts** are left out by length: three minutes or less. Where a channel's last 15 videos are nearly all Shorts, the 35 before them are looked at too.
 
 ## What is stored in the browser
 

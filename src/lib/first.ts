@@ -11,6 +11,7 @@ import { readMoments } from "@/lib/moments";
 import { reason } from "@/lib/reason";
 import { isVid, parse, sheetOf, type Route } from "@/lib/route";
 import { shelf as whole, slice, tidy } from "@/lib/shelf";
+import { readStudy } from "@/lib/study";
 import type { Channel, Detail, Extra, Sheet, Shelf, Video } from "@/lib/shelf-types";
 import { lookUp } from "@/lib/youtube";
 
@@ -103,7 +104,8 @@ export function otherChannel(id: string): { channel: Channel; videos: Video[] } 
 export async function getDetail(vid: string): Promise<Detail | null> {
   const detail = isVid(vid) ? await getText(vid) : null;
   // What was written for this site is shorter than the library's own text, and comes with moments.
-  return detail && { ...detail, ...readMoments(vid) };
+  const study = detail ? readStudy(vid) : undefined;
+  return detail && { ...detail, ...readMoments(vid), ...(study ? { study } : {}) };
 }
 
 async function getText(vid: string): Promise<Detail | null> {

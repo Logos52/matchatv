@@ -31,12 +31,13 @@ export type Entry = {
 let entries: Entry[] | null = null;
 let byVid: Map<string, Entry> | null = null;
 
-/** Every video, without the creators on the keep-out list. */
+/** Every video, without the creators on the keep-out list and without what is gone from YouTube. */
 export function library(): Entry[] {
   if (entries) return entries;
   const { keepOut } = readKeepOut();
   const all = JSON.parse(fs.readFileSync(path.join(ROOT, "index.json"), "utf8")) as Entry[];
-  return (entries = all.filter((entry) => !keepOut.slugs.has(entry.channelSlug)));
+  const gone = new Set((JSON.parse(fs.readFileSync(path.join(process.cwd(), "data", "matcha", "gone.json"), "utf8")) as { videos: string[] }).videos);
+  return (entries = all.filter((entry) => !keepOut.slugs.has(entry.channelSlug) && !gone.has(entry.vid)));
 }
 
 export function entry(vid: string): Entry | undefined {

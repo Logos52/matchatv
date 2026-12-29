@@ -47,6 +47,15 @@ test("uploads: no Shorts and no live streams, and the new ones are a few from ea
   expect(recent(all, "2026-12-05", 2, 2).map(({ vid }) => vid)).toEqual(["b1", "a1"]);
 });
 
+test("a channel that mostly makes Shorts is looked at further back", async () => {
+  const items = (list: string) => ({ items: Array.from({ length: 40 }, (_, at) => ({ snippet: { title: `${list}${at}` }, contentDetails: { videoId: `${list}${at}`, videoPublishedAt: `2026-12-${String(28 - Math.floor(at / 2)).padStart(2, "0")}T${String(23 - (at % 2)).padStart(2, "0")}:00:00Z` } })) });
+  answer((url) => (url.pathname.endsWith("playlistItems") ? items(url.searchParams.get("playlistId")!) : { items: url.searchParams.get("id")!.split(",").map((id) => ({ id, contentDetails: { duration: id[0] === "s" && Number(id.slice(1)) < 20 ? "PT50S" : "PT10M" } })) }));
+  const all = await uploads(["s", "m"]);
+  expect([all.s.length, all.s[0].vid, all.m.length, all.m[0].vid]).toEqual([15, "s20", 15, "m0"]);
+  // The other channel's older videos are not asked about.
+  expect(asked.some((url) => url.searchParams.get("id")?.split(",").includes("m20"))).toBe(false);
+});
+
 test("one failure is passed over, many are an error, so a bad moment is never kept", async () => {
   const job = (failing: number) => async (at: number) => {
     if (at < failing) throw new Error("no answer");

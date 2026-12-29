@@ -14,7 +14,7 @@ export const revalidate = 21600;
 
 export function generateStaticParams() {
   const { sections, library } = shelf();
-  const beyond = [to.explore(), ...library!.topics.map((topic) => to.explore(topic.id)), to.series(), ...library!.series.map((series) => to.series(series.id))];
+  const beyond = [to.explore(), ...library!.topics.flatMap((topic) => [to.explore(topic.id), ...topic.topics!.map((item) => to.explore(topic.id, item.id))]), to.series(), ...library!.series.map((series) => to.series(series.id))];
   const paths = [to.home, to.about, to.sections, to.next, ...beyond, ...(["new", "later", "saved", "notes", "watched"] as const).map(to.list), ...sections.flatMap((section) => [section, ...(section.parts ?? [])]).flatMap((section) => [addressOf(section), addressOf(section, "channels")])];
   return paths.map((path) => ({ path: path.split("/").filter(Boolean) }));
 }

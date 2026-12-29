@@ -70,21 +70,31 @@ export type Upload = { vid: string; title: string; when: string; seconds: number
 /** A Short is at most three minutes long. */
 const SHORT = 180;
 
-/** The last videos in each list of uploads, newest first. No Shorts and no live streams. One unit for a list, and one for every 50 videos. */
+/** How many of a channel's last videos are kept, and how few of them are too few. */
+const LATEST = 15;
+const FEW = 3;
+
+/**
+ * The last videos in each list of uploads, newest first. No Shorts and no live streams. One unit for a list, and one
+ * for every 50 lengths. A list is 50 long, and past the first 15 it is only read where those are nearly all Shorts.
+ */
 export async function uploads(lists: readonly string[]): Promise<Record<string, Upload[]>> {
   type Answer = { items?: { snippet?: { title?: string }; contentDetails?: { videoId?: string; videoPublishedAt?: string } }[] };
   const found = await gather(lists, 25, async (list) => {
-    const answer = await call<Answer>("playlistItems", { part: "snippet,contentDetails", playlistId: list, maxResults: "15" });
+    const answer = await call<Answer>("playlistItems", { part: "snippet,contentDetails", playlistId: list, maxResults: "50" });
     const videos = (answer?.items ?? []).flatMap(({ snippet, contentDetails }) => {
       const { videoId: vid, videoPublishedAt: when } = contentDetails ?? {};
       return snippet?.title && vid && when ? [{ vid, title: snippet.title, when }] : [];
     });
     return [list, videos] as const;
   });
-  const long = await lengths(found.flatMap(([, videos]) => videos.map(({ vid }) => vid)));
+  const ids = (videos: { vid: string }[]) => videos.map(({ vid }) => vid);
+  const long = await lengths(found.flatMap(([, videos]) => ids(videos.slice(0, LATEST))));
+  const thin = found.filter(([, videos]) => videos.slice(0, LATEST).filter(({ vid }) => long[vid] > SHORT).length < FEW);
+  Object.assign(long, await lengths(thin.flatMap(([, videos]) => ids(videos.slice(LATEST)))));
   return Object.fromEntries(
     found.flatMap(([list, videos]) => {
-      const own = videos.flatMap((video) => (long[video.vid] > SHORT ? [{ ...video, seconds: long[video.vid] }] : [])).sort((a, b) => b.when.localeCompare(a.when));
+      const own = videos.flatMap((video) => (long[video.vid] > SHORT ? [{ ...video, seconds: long[video.vid] }] : [])).sort((a, b) => b.when.localeCompare(a.when)).slice(0, LATEST);
       return own.length ? [[list, own]] : [];
     }),
   );
