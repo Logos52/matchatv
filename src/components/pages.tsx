@@ -7,7 +7,7 @@ import { A, Card, Dots, Face, Hit, Icon, Looks, Meta, Nothing, Pic, Row, Section
 import { UpNext } from "@/components/panel";
 import { Nav } from "@/components/side";
 import { change } from "@/components/use-my";
-import { arranged, front, frontOf, pinned, seenOf, startOf, type Order, type Show, type Size } from "@/lib/derive";
+import { arranged, front, frontOf, homeOf, pinned, seenOf, startOf, type Order, type Show, type Size } from "@/lib/derive";
 import type { IconName } from "@/lib/icons";
 import { clock, grouped, history, isSeen, markdown, noted, toggled } from "@/lib/my";
 import { player, playerTime } from "@/lib/player-bus";
@@ -252,15 +252,28 @@ export function SectionPage({ section, tab }: { section: Section; tab: Tab }) {
 }
 
 export function ChannelPage({ id }: { id: string }) {
-  const { my, play, video, channel, extra, menu } = useApp();
+  const { my, play, video, channel, extra, menu, shelf, route } = useApp();
   const own = channel(id);
   const fresh = extra.fresh.filter((item) => item.c === id);
-  const { list, choice, choose } = useArranged([...fresh, ...there((own?.videos ?? []).map(video))]);
+  const pool = [...fresh, ...there((own?.videos ?? []).map(video))];
+  const { list, choice, choose } = useArranged(pool);
   if (!own) return <Nothing icon="folder-fill" title="Channel not found">It isn’t one of the channels on Matcha TV.</Nothing>;
   const look = my.look[`@${id}`] ?? "list";
   const subscribed = my.subs.includes(id);
   const seen = Math.min(seenOf(my, id), own.count);
+  const home = homeOf(shelf, id, route.page === "section" ? route.id : undefined);
+  const asIs = choice.show === "all" && choice.size === "any" && choice.order === "best";
+  const pinned = (home?.front ?? []).filter((pin) => pool.some((item) => item.v === pin.v && item.c === id));
+  const places: { pin: Pin; video: Video }[] = asIs
+    ? (pinned.length ? pinned : pool.filter((item) => !isSeen(my, item.v)).slice(0, 1).map(({ v }) => ({ v }))).flatMap((pin) => {
+        const found = pool.find((item) => item.v === pin.v);
+        return found ? [{ pin, video: found }] : [];
+      })
+    : [];
+  const firstPin = places[0]?.pin;
   const first = list.find((item) => !isSeen(my, item.v)) ?? list[0];
+  const order = list.map((item) => item.v);
+  const below = list.filter((item) => !places.some((place) => place.pin.v === item.v));
   const page = own.handle ? `https://www.youtube.com/@${own.handle}` : `https://www.youtube.com/results?${new URLSearchParams({ search_query: own.name })}`;
   return (
     <div className="pad">
@@ -271,9 +284,9 @@ export function ChannelPage({ id }: { id: string }) {
           {own.about ? <p>{own.about}</p> : null}
           <div className="acts">
             {first ? (
-              <button type="button" className="btn go" onClick={() => play(first.v, { list: list.map((item) => item.v) })}>
+              <button type="button" className="btn go" onClick={() => play(firstPin?.v ?? first.v, { list: order, at: firstPin && startOf(firstPin, my) })}>
                 <Icon name="play" />
-                Play
+                {firstPin?.s ? `Play from ${clock(firstPin.s)}` : "Play"}
               </button>
             ) : null}
             <button type="button" className="btn mine" aria-pressed={subscribed} onClick={() => change((now) => ({ ...now, subs: toggled(now.subs, id) }))}>
@@ -302,7 +315,8 @@ export function ChannelPage({ id }: { id: string }) {
             <Sort choice={choice} choose={choose} />
             <Looks page={`@${id}`} />
           </div>
-          {list.length ? <Videos videos={list} look={look} day /> : own.videos ? <Empty /> : null}
+          {places.length ? <Front places={places} list={order} /> : null}
+          {below.length ? <Videos videos={below} look={look} day /> : list.length ? null : own.videos ? <Empty /> : null}
         </>
       ) : (
         <Nothing icon="playlist-fill" title="No videos picked yet" action={<a className="btn" href={page} target="_blank" rel="noreferrer">Open on YouTube</a>}>

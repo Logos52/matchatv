@@ -1,0 +1,31 @@
+{
+  "vid": "7_kbBlaCQ9k",
+  "title": "Software factories, the future of engineering, and mindset with Lauren Tan",
+  "channel": "Matt Palmer",
+  "lang": "en",
+  "summary": "Lauren Tan and Matt Palmer talk through what a software factory really is: an automated loop that should be fixed before it is automated. They tie it to developer experience, meaning flow state, feedback loops and cognitive load.",
+  "moments": [
+    {
+      "at": 1133,
+      "label": "What a software factory is, and fixing bad loops first"
+    },
+    {
+      "at": 1649,
+      "label": "A factory is just an automation built on feedback loops"
+    },
+    {
+      "at": 2365,
+      "label": "The updated pyramid and why skills burn tokens"
+    },
+    {
+      "at": 3234,
+      "label": "Everything is developer experience"
+    },
+    {
+      "at": 4383,
+      "label": "Shipping at 85 percent instead of building tools"
+    }
+  ],
+  "from": "both",
+  "checked": "2026-12-29"
+}

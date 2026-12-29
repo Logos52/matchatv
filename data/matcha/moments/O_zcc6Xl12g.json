@@ -1,0 +1,31 @@
+{
+  "vid": "O_zcc6Xl12g",
+  "title": "All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI",
+  "channel": "AI Engineer",
+  "lang": "en",
+  "summary": "Lauren Tan argues that agents copy the patterns a codebase already has, so quality comes from investing in their environment. She shows lint rules, architecture constraints and verification that keep thousands of pull requests reliable.",
+  "moments": [
+    {
+      "at": 123,
+      "label": "The trust pyramid for an agent's environment"
+    },
+    {
+      "at": 300,
+      "label": "Architecture constraints that agents cannot sidestep"
+    },
+    {
+      "at": 416,
+      "label": "Replacing code comments with lint rules"
+    },
+    {
+      "at": 812,
+      "label": "11,000 pull requests with a low revert rate"
+    },
+    {
+      "at": 911,
+      "label": "Build the foundations before a software factory"
+    }
+  ],
+  "from": "both",
+  "checked": "2026-12-29"
+}

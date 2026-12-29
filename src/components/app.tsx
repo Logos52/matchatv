@@ -198,7 +198,7 @@ export function App({ first }: { first: First }) {
       flip.current = picture;
       asked.current = at;
       // From one video to the next, the back button still leads to the list.
-      go(to.watch(vid), route.page === "watch");
+      go(to.watch(vid, at), route.page === "watch");
       if (route.page === "watch" && route.vid === vid) flip.current = null;
     },
     [video, channel, go, route],
@@ -235,8 +235,11 @@ export function App({ first }: { first: First }) {
   useEffect(() => {
     document.documentElement.dataset.live = "";
     // A video's own page, opened from outside: the player is there, and waits for a press.
-    const at = parse(window.location.pathname);
-    if (at?.page === "watch") queueMicrotask(() => start(at.vid, false));
+    const at = parse(`${window.location.pathname}${window.location.search}`);
+    if (at?.page === "watch") {
+      if (at.at) asked.current = at.at;
+      queueMicrotask(() => start(at.vid, false));
+    }
     const tick = () => setNow(Date.now());
     queueMicrotask(tick);
     const timer = window.setInterval(tick, 60_000);

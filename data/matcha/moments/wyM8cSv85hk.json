@@ -1,0 +1,31 @@
+{
+  "vid": "wyM8cSv85hk",
+  "title": "Why AI Agents Are Turning Into Bots — Lauren Tan & Matt Palmer",
+  "channel": "Latent Space",
+  "lang": "en",
+  "summary": "Lauren Tan and Matt Palmer join Latent Space to explain how Grok Bot became a teammate that lives in Slack and meetings. They cover shared team bots, skills that restate the task, and how they judge whether a skill works.",
+  "moments": [
+    {
+      "at": 442,
+      "label": "Team bots in Slack and working together"
+    },
+    {
+      "at": 929,
+      "label": "11,000 pull requests and where the work went"
+    },
+    {
+      "at": 1044,
+      "label": "A skill that makes the agent restate the task"
+    },
+    {
+      "at": 1618,
+      "label": "Blind comparisons and evals for skills"
+    },
+    {
+      "at": 2642,
+      "label": "A bot with its own computer feels like a colleague"
+    }
+  ],
+  "from": "both",
+  "checked": "2026-12-29"
+}

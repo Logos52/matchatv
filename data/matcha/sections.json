@@ -33,6 +33,7 @@
     {"name": "Japan Travel & Life", "group": "Lifestyle", "icon": "train-2-fill", "color": "red"},
     {"name": "Vietnam Travel & Life", "group": "Lifestyle", "icon": "location-fill", "color": "orange"},
     {"name": "Philippines (Metro Manila)", "group": "Lifestyle", "icon": "sailboat-fill", "color": "sky"},
-    {"name": "Botnoulli Math", "group": "Learn", "icon": "formula-fill", "color": "orange"}
+    {"name": "Botnoulli Math", "group": "Learn", "icon": "formula-fill", "color": "orange"},
+    {"name": "Music", "group": "Entertainment", "icon": "headphone-fill", "color": "violet"}
   ]
 }

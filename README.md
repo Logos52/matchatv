@@ -4,7 +4,7 @@ A quiet way to watch YouTube. Channels are sorted into sections, a line under ea
 
 ## What it does
 
-- **32 sections, 290 channels.** Each section opens on a front page: videos pinned by hand, or the best ones you haven't seen. Pin the sections you use most.
+- **33 sections, 298 channels.** Each section opens on a front page: videos pinned by hand, or the best ones you haven't seen. Pin the sections you use most.
 - **List or pictures.** Words first, or thumbnails. Every section remembers which.
 - **A page that never restarts the video.** Go back to the list and the video keeps playing small at the side. Press its title and it is large again.
 - **Notes beside the video.** Press N and write. The video pauses while you type, and each line keeps its time. Press the time to go back there. Copy the lot as Markdown.

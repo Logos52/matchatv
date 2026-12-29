@@ -1,36 +1,120 @@
 {
   "Yuzu Science": [
-    {"vid": "AF8d72mA41M", "why": "A gripping story of stubborn persistence, and the start of modern LED light."},
-    {"vid": "fXW-QjBsruE", "why": "An entertaining tour of how we decide what counts as a thing."},
-    {"vid": "LKnqECcg6Gw", "why": "Why blurred colors come out too dark in most image programs."},
-    {"vid": "YI3tsmFsrOg", "why": "The virus that kills bacteria, and why that matters as antibiotics fail."},
-    {"vid": "BickMFHAZR0", "why": "How water gets to the top of a tall tree without a single pump."},
-    {"vid": "s86-Z-CbaHA", "why": "A friendly way into infinity. Worth pausing and watching twice."},
-    {"vid": "bHIhgxav9LY", "why": "Eye-opening, and people still argue about it."},
-    {"vid": "1Hqm0dYKUx4", "why": "A quick, clear answer to why twelve notes never quite fit."},
-    {"vid": "v3y8AIEX_dU", "why": "How you could move the whole solar system, given a few million years."},
-    {"vid": "KBcxuM-qXec", "why": "Why the Moon’s path always curves toward the Sun."},
-    {"vid": "IgF3OX8nT0w", "why": "The machines that predicted the tides, and why they may come back."},
-    {"vid": "SrU9YDoXE88", "why": "The easiest way in to what lies beyond infinity."},
-    {"vid": "tmNXKqeUtJM", "why": "Why anything that spins for long enough ends up flat."},
-    {"vid": "ovJcsL7vyrk", "why": "How one simple equation turns into chaos."},
-    {"vid": "HeQX2HjkcNo", "why": "A clear way into Gödel, and what math can never prove."},
-    {"vid": "LxgMdjyw8uw", "why": "An uplifting answer to climate gloom."},
-    {"vid": "lvTqbM5Dq4Q", "why": "What a quantum computer really does to a secret."},
-    {"vid": "ckSoDW2-wrc", "why": "Extreme chemistry, for fun and from a safe distance."},
-    {"vid": "msVuCEs8Ydo", "why": "The speed limit is about cause and effect, not light."},
-    {"vid": "pTn6Ewhb27k", "why": "The usual reference on light speed, and what physics can’t test."},
-    {"vid": "h6fcK_fRYaI", "why": "A beloved story about empathy and who we are, animated."},
-    {"vid": "RlXdsyctD50", "why": "A friendly introduction to pilot wave theory."},
-    {"vid": "fCn8zs912OE", "why": "An entertaining introduction to Zipf’s law."},
-    {"vid": "mht-1c4wc0Q", "why": "A short, clean, visual answer to what happens as something falls in."},
-    {"vid": "Ztc6QPNUqls", "why": "A clear explanation of where mass actually comes from."},
-    {"vid": "UKxQTvqcpSg", "why": "A good explanation of what gravity does to an object."},
-    {"vid": "3LopI4YeC4I", "why": "A reminder that luck shapes who ends up on top."},
-    {"vid": "gSKzgpt4HBU", "why": "A clearer and deeper look at matter than usual."},
-    {"vid": "YycAzdtUIko", "why": "A bite-sized way into modern physics."}
-  ],
-  "Tofu Design": [
-    {"vid": "CGRtyxEpoGg", "why": "Why it’s hard to solve a problem from inside your own culture."}
+    {
+      "vid": "AF8d72mA41M",
+      "why": "A gripping story of stubborn persistence, and the start of modern LED light."
+    },
+    {
+      "vid": "fXW-QjBsruE",
+      "why": "An entertaining tour of how we decide what counts as a thing."
+    },
+    {
+      "vid": "LKnqECcg6Gw",
+      "why": "Why blurred colors come out too dark in most image programs."
+    },
+    {
+      "vid": "YI3tsmFsrOg",
+      "why": "The virus that kills bacteria, and why that matters as antibiotics fail."
+    },
+    {
+      "vid": "BickMFHAZR0",
+      "why": "How water gets to the top of a tall tree without a single pump."
+    },
+    {
+      "vid": "s86-Z-CbaHA",
+      "why": "A friendly way into infinity. Worth pausing and watching twice."
+    },
+    {
+      "vid": "bHIhgxav9LY",
+      "why": "Eye-opening, and people still argue about it."
+    },
+    {
+      "vid": "1Hqm0dYKUx4",
+      "why": "A quick, clear answer to why twelve notes never quite fit."
+    },
+    {
+      "vid": "v3y8AIEX_dU",
+      "why": "How you could move the whole solar system, given a few million years."
+    },
+    {
+      "vid": "KBcxuM-qXec",
+      "why": "Why the Moon’s path always curves toward the Sun."
+    },
+    {
+      "vid": "IgF3OX8nT0w",
+      "why": "The machines that predicted the tides, and why they may come back."
+    },
+    {
+      "vid": "SrU9YDoXE88",
+      "why": "The easiest way in to what lies beyond infinity."
+    },
+    {
+      "vid": "tmNXKqeUtJM",
+      "why": "Why anything that spins for long enough ends up flat."
+    },
+    {
+      "vid": "ovJcsL7vyrk",
+      "why": "How one simple equation turns into chaos."
+    },
+    {
+      "vid": "HeQX2HjkcNo",
+      "why": "A clear way into Gödel, and what math can never prove."
+    },
+    {
+      "vid": "LxgMdjyw8uw",
+      "why": "An uplifting answer to climate gloom."
+    },
+    {
+      "vid": "lvTqbM5Dq4Q",
+      "why": "What a quantum computer really does to a secret."
+    },
+    {
+      "vid": "ckSoDW2-wrc",
+      "why": "Extreme chemistry, for fun and from a safe distance."
+    },
+    {
+      "vid": "msVuCEs8Ydo",
+      "why": "The speed limit is about cause and effect, not light."
+    },
+    {
+      "vid": "pTn6Ewhb27k",
+      "why": "The usual reference on light speed, and what physics can’t test."
+    },
+    {
+      "vid": "h6fcK_fRYaI",
+      "why": "A beloved story about empathy and who we are, animated."
+    },
+    {
+      "vid": "RlXdsyctD50",
+      "why": "A friendly introduction to pilot wave theory."
+    },
+    {
+      "vid": "fCn8zs912OE",
+      "why": "An entertaining introduction to Zipf’s law."
+    },
+    {
+      "vid": "mht-1c4wc0Q",
+      "why": "A short, clean, visual answer to what happens as something falls in."
+    },
+    {
+      "vid": "Ztc6QPNUqls",
+      "why": "A clear explanation of where mass actually comes from."
+    },
+    {
+      "vid": "UKxQTvqcpSg",
+      "why": "A good explanation of what gravity does to an object."
+    },
+    {
+      "vid": "3LopI4YeC4I",
+      "why": "A reminder that luck shapes who ends up on top."
+    },
+    {
+      "vid": "gSKzgpt4HBU",
+      "why": "A clearer and deeper look at matter than usual."
+    },
+    {
+      "vid": "YycAzdtUIko",
+      "why": "A bite-sized way into modern physics."
+    }
   ]
 }

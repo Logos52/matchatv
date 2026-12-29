@@ -1,0 +1,31 @@
+{
+  "vid": "jcHagEPk5O0",
+  "title": "AI Agents Will Never Replace Humans | Matt Palmer",
+  "channel": "MTS",
+  "lang": "en",
+  "summary": "Matt Palmer talks with MTS about why AI is a tool that helps people do more, not a replacement for them. The conversation covers many bots versus one, chat versus visual interfaces, security, memory and the future of knowledge work.",
+  "moments": [
+    {
+      "at": 56,
+      "label": "Why use many bots instead of one"
+    },
+    {
+      "at": 232,
+      "label": "When chat works better than a visual interface"
+    },
+    {
+      "at": 463,
+      "label": "How a reviewer agent oversees what a bot does"
+    },
+    {
+      "at": 825,
+      "label": "Where frontier models still fall short"
+    },
+    {
+      "at": 1264,
+      "label": "What comes next for knowledge work"
+    }
+  ],
+  "from": "both",
+  "checked": "2026-12-29"
+}

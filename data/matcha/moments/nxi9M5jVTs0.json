@@ -1,0 +1,27 @@
+{
+  "vid": "nxi9M5jVTs0",
+  "title": "From Assistant to Software Factory - 3 levels",
+  "channel": "Matt Palmer",
+  "lang": "en",
+  "summary": "Matt Palmer explains how Grok Bot differs from a chat assistant and lays out three levels of use: an assistant for one-off tasks, a bot with a set job, and a team of bots that hand work to each other.",
+  "moments": [
+    {
+      "at": 31,
+      "label": "What makes Grok Bot a proactive teammate"
+    },
+    {
+      "at": 366,
+      "label": "Level one: using a bot as an assistant"
+    },
+    {
+      "at": 528,
+      "label": "Level two: a shared bot with one job"
+    },
+    {
+      "at": 882,
+      "label": "Level three: a team of bots passing work along"
+    }
+  ],
+  "from": "both",
+  "checked": "2026-12-29"
+}

@@ -8,7 +8,7 @@ export type Route =
   | { page: "home" }
   | { page: "section"; id: string; tab: Tab }
   | { page: "channel"; id: string }
-  | { page: "watch"; vid: string }
+  | { page: "watch"; vid: string; at?: number }
   | { page: "list"; id: ListId }
   /** The sections as a page of their own, for a phone. */
   | { page: "sections" }
@@ -18,7 +18,17 @@ export type Route =
 
 export const isVid = (text: string) => /^[\w-]{11}$/.test(text);
 
+/** Whole seconds from `t=3234`, `t=3234s` or `t=53m54s`. */
+export function startAt(address: string): number | undefined {
+  const query = address.includes("?") ? address.slice(address.indexOf("?") + 1).split("#")[0] : "";
+  const raw = new URLSearchParams(query).get("t") ?? new URLSearchParams(query).get("start") ?? "";
+  const found = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s?)?$/.exec(raw);
+  const start = found ? found.slice(1).reduce((sum, part) => sum * 60 + Number(part ?? 0), 0) : 0;
+  return start || undefined;
+}
+
 export function parse(address: string): Route | null {
+  const at = startAt(address);
   const parts = address.split(/[?#]/)[0].split("/").filter(Boolean);
   let [kind, id] = parts;
   try {
@@ -29,7 +39,7 @@ export function parse(address: string): Route | null {
   if (!kind) return { page: "home" };
   if (kind === "section" && id && parts.length <= 3 && (parts[2] === undefined || parts[2] === "channels")) return { page: "section", id, tab: parts[2] === "channels" ? "channels" : "videos" };
   if (kind === "channel" && id && parts.length === 2) return { page: "channel", id };
-  if (kind === "watch" && id && parts.length === 2 && isVid(id)) return { page: "watch", vid: id };
+  if (kind === "watch" && id && parts.length === 2 && isVid(id)) return { page: "watch", vid: id, ...(at ? { at } : {}) };
   if (parts.length === 1) {
     if ((LISTS as readonly string[]).includes(kind)) return { page: "list", id: kind as ListId };
     if (kind === "sections" || kind === "next" || kind === "about") return { page: kind };
@@ -44,7 +54,7 @@ export const to = {
   about: "/about",
   section: (id: string, tab: Tab = "videos") => `/section/${encodeURIComponent(id)}${tab === "channels" ? "/channels" : ""}`,
   channel: (id: string) => `/channel/${encodeURIComponent(id)}`,
-  watch: (vid: string) => `/watch/${vid}`,
+  watch: (vid: string, at?: number) => (at ? `/watch/${vid}?t=${at}` : `/watch/${vid}`),
   list: (id: ListId) => `/${id}`,
 };
 

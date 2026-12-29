@@ -1,0 +1,31 @@
+{
+  "vid": "oUxt3qG3QvE",
+  "title": "Poteto's secret to quality AI Code",
+  "channel": "Syntax",
+  "lang": "en",
+  "summary": "Lauren Tan joins Syntax to explain how she ships thousands of pull requests a month without letting quality slide. She describes lint rules, formal verification, and putting context into folder structure instead of scattered notes.",
+  "moments": [
+    {
+      "at": 40,
+      "label": "Can thousands of agent pull requests be good code"
+    },
+    {
+      "at": 222,
+      "label": "Code as memory, and thoughts on agent memory"
+    },
+    {
+      "at": 629,
+      "label": "Correcting agents with formal verification"
+    },
+    {
+      "at": 739,
+      "label": "Putting context in folders and file names"
+    },
+    {
+      "at": 1028,
+      "label": "What agents make cheap that used to be hard"
+    }
+  ],
+  "from": "both",
+  "checked": "2026-12-29"
+}

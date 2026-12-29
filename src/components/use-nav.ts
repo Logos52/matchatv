@@ -26,7 +26,7 @@ const kept = (state: unknown) => (state as Kept | null)?.matcha;
 
 function load(): Nav {
   const state = kept(window.history.state);
-  return (current ??= { path: window.location.pathname, back: state?.back ?? null, n: state?.n ?? 0, by: "load" });
+  return (current ??= { path: `${window.location.pathname}${window.location.search}`, back: state?.back ?? null, n: state?.n ?? 0, by: "load" });
 }
 
 const sheet = () => document.querySelector(".sheet");
@@ -61,9 +61,9 @@ export function onPop(run: (path: string) => void): () => void {
 
 const popped = (event: PopStateEvent) => {
   rememberScroll();
-  pops.forEach((run) => run(window.location.pathname));
+  pops.forEach((run) => run(`${window.location.pathname}${window.location.search}`));
   const state = kept(event.state);
-  current = { path: window.location.pathname, back: state?.back ?? null, n: state?.n ?? 0, by: "back" };
+  current = { path: `${window.location.pathname}${window.location.search}`, back: state?.back ?? null, n: state?.n ?? 0, by: "back" };
   listeners.forEach((listener) => listener());
 };
 

@@ -2,7 +2,7 @@
 
 A curated set of real YouTube channels for Matcha TV. Every entry is a public channel linked to its official page. This draft is generated from an explicit allowlist; nothing is included by default.
 
-**Sections:** 32 · **Unique channels:** 290
+**Sections:** 33 · **Unique channels:** 298
 
 ---
 
@@ -12,14 +12,14 @@ A curated set of real YouTube channels for Matcha TV. Every entry is a public ch
 
 **Primary picks (6)** — Mattyp and Lauren Tan talks, the primary Grok Bot Galaxy videos
 
-1. [From Assistant to Software Factory - 3 levels](https://www.youtube.com/watch?v=nxi9M5jVTs0) — Matt Palmer
-2. [Software factories, the future of engineering, and mindset with Lauren Tan](https://www.youtube.com/watch?v=7_kbBlaCQ9k) — Matt Palmer
-3. [Why AI Agents Are Turning Into Bots — Lauren Tan & Matt Palmer](https://www.youtube.com/watch?v=wyM8cSv85hk) — Latent Space
-4. [All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI](https://www.youtube.com/watch?v=O_zcc6Xl12g) — AI Engineer
-5. [AI Agents Will Never Replace Humans | Matt Palmer](https://www.youtube.com/watch?v=jcHagEPk5O0) — MTS
-6. [Poteto's secret to quality AI Code](https://www.youtube.com/watch?v=oUxt3qG3QvE) — Syntax
+1. [From Assistant to Software Factory - 3 levels](https://www.youtube.com/watch?v=nxi9M5jVTs0) — Matt Palmer — Matt Palmer walks from using a bot as an assistant to giving bots jobs and running a team.
+2. [Software factories, the future of engineering, and mindset with Lauren Tan](https://www.youtube.com/watch?v=7_kbBlaCQ9k) — Matt Palmer — Lauren Tan and Matt Palmer on software factories and why everything returns to developer experience.
+3. [Why AI Agents Are Turning Into Bots — Lauren Tan & Matt Palmer](https://www.youtube.com/watch?v=wyM8cSv85hk) — Latent Space — How Grok Bot grew into a teammate that joins meetings, shares skills and works alongside other bots.
+4. [All Code Is Slop (Except Mine) — Lauren Tan, SpaceXSI](https://www.youtube.com/watch?v=O_zcc6Xl12g) — AI Engineer — Lauren Tan on how lint rules, architecture and verification keep agent-written code good at scale.
+5. [AI Agents Will Never Replace Humans | Matt Palmer](https://www.youtube.com/watch?v=jcHagEPk5O0) — MTS — Matt Palmer on why AI stays a tool, what many bots are for, and where models still fall short.
+6. [Poteto's secret to quality AI Code](https://www.youtube.com/watch?v=oUxt3qG3QvE) — Syntax — Lauren Tan explains how she ships thousands of pull requests while keeping the code good.
 
-**Channels (35)**
+**Channels (37)**
 
 - [Grok](https://www.youtube.com/@Grok) — official Grok channel: Grok Bot 101s, What's New episodes and workshops
 - [Matt Palmer](https://www.youtube.com/@mattpalmer) — Matt Palmer: Grok Bot walkthroughs, What's New roundups and quick tips
@@ -56,38 +56,45 @@ A curated set of real YouTube channels for Matcha TV. Every entry is a public ch
 - [Y Combinator](https://www.youtube.com/@ycombinator) — startup advice, product building and AI interviews from Y Combinator
 - [Claude](https://www.youtube.com/@claude) — official Claude channel: product explainers, Claude Code walkthroughs and use cases
 - [Anthropic](https://www.youtube.com/@anthropic-ai) — official Anthropic talks on Claude, safety and research
+- [MTS](https://www.youtube.com/@mtsituation) — MTS talks, including Matt Palmer on AI agents and people
+- [Syntax](https://www.youtube.com/@syntaxfm) — Syntax: web development, tooling and how people write code with AI
 
 ## Flow Loop Lab
 
-**Subject:** AI, learning science and knowledge-craft
+**Subject:** DevEx and learning science: flow state, cognitive load and feedback loops
 
-**Primary picks (1)**
+**Primary picks (5)**
 
 1. [Software factories, the future of engineering, and mindset with Lauren Tan — "Everything is developer experience" (53:54–58:38)](https://www.youtube.com/watch?v=7_kbBlaCQ9k&t=3234s) — Matt Palmer — headliner: unpacks the DevEx triangle (flow state, feedback loops, cognitive load) and maps all three onto AI agents and human workflows
+2. [The Expert Myth](https://www.youtube.com/watch?v=5eW6Eagr9XA) — Veritasium — why timely feedback loops, valid environments and deliberate practice build real expertise
+3. [The Science of Thinking](https://www.youtube.com/watch?v=UBVV8pch1dM) — Veritasium — working-memory limits, cognitive load and System 1 vs. System 2
+4. [Learning how to learn | Barbara Oakley | TEDxOaklandUniversity](https://www.youtube.com/watch?v=O96fE1E-rf8) — TEDx Talks — focused vs. diffuse mode, working memory and active self-testing feedback
+5. [How to Enhance Focus and Improve Productivity | Dr. Cal Newport](https://www.youtube.com/watch?v=p4ZfkezDTXQ) — Andrew Huberman — deep work vs. flow state, context-switching cost and protecting cognitive bandwidth
 
-**Channels (17)**
+**Channels (10)**
 
 - [Justin Sung](https://www.youtube.com/@JustinSung) — learning science: how to study, remember and think more effectively
 - [iCanStudy](https://www.youtube.com/@icanstudystudent) — Justin Sung's iCanStudy: step-by-step study systems, priming, note-taking and self-testing
-- [Lex Fridman](https://www.youtube.com/@LexFridman) — long conversations about AI, science, and humanity
-- [Two Minute Papers](https://www.youtube.com/@TwoMinutePapers) — short explainers on new AI research papers
-- [Computerphile](https://www.youtube.com/@Computerphile) — how computers, algorithms and AI work, explained by researchers
-- [AI Explained](https://www.youtube.com/@aiexplained-official) — careful, sober coverage of AI model releases and research
-- [Matt Wolfe](https://www.youtube.com/@mreflow) — Matt Wolfe on AI tools, news and practical workflows
-- [Matthew Berman](https://www.youtube.com/@matthew_berman) — AI model tests, agents and tool demos
-- [Dwarkesh Patel](https://www.youtube.com/@DwarkeshPatel) — in-depth interviews with AI researchers and thinkers
-- [Thomas Frank Explains](https://www.youtube.com/@ThomasFrankExplains) — study methods, note-taking and productivity systems
-- [Ali Abdaal](https://www.youtube.com/@AliAbdaal) — productivity, study techniques and building a life of learning
-- [DeepLearningAI](https://www.youtube.com/@Deeplearningai) — DeepLearning.AI courses and talks on machine learning
-- [OpenAI](https://www.youtube.com/@OpenAI) — official OpenAI product demos and research talks
-- [Anthropic](https://www.youtube.com/@anthropic-ai) — official Anthropic talks on Claude, safety and research
-- [Google DeepMind](https://www.youtube.com/@googledeepmind) — Google DeepMind research and AI explainers
-- [Linking Your Thinking with Nick Milo](https://www.youtube.com/@LinkingYourThinking) — Nick Milo on linking notes and building a personal knowledge system
-- [Peter H. Diamandis](https://www.youtube.com/@peterdiamandis) — Moonshots with Peter Diamandis: long-form interviews and weekly roundups on AI, future tech and longevity
+- [DX](https://www.youtube.com/@getdx) — creators of the DevEx framework (flow state, cognitive load and feedback loops)
+- [Matt Palmer](https://www.youtube.com/@mattpalmer) — Developer Experience at SpaceXSI: Grok Bot, agentic feedback loops and flow state
+- [The Pragmatic Engineer](https://www.youtube.com/@PragmaticEngineer) — software engineering DevEx, feedback loops and team cognitive load
+- [Cal Newport](https://www.youtube.com/@CalNewportMedia) — Deep Work, attention residue and protecting cognitive bandwidth
+- [Benjamin Keep, PhD, JD](https://www.youtube.com/@benjaminkeep) — learning scientist on working memory, cognitive load and retrieval feedback
+- [Andrew Huberman](https://www.youtube.com/@hubermanlab) — neurobiology of focus, flow state and cognitive transitions
+- [Veritasium](https://www.youtube.com/@veritasium) — first-principles science of thinking, working memory and timely feedback loops
+- [TEDx Talks](https://www.youtube.com/@TEDx) — independent local talks, including Barbara Oakley on learning how to learn
 
 ## Study Habits
 
 **Subject:** Study habits: how to learn effectively
+
+**Primary picks (5)**
+
+1. [How to Remember Everything You Read](https://www.youtube.com/watch?v=okHkUIW46ks) — Justin Sung — A clear method for turning what you read into something you can actually recall later.
+2. [How to Learn So Fast People Assume You're Naturally Gifted](https://www.youtube.com/watch?v=nIABz0Z4IRA) — Justin Sung — His most-watched explanation of why understanding beats memorising, and how to study that way.
+3. [6 Levels of Thinking Every Student MUST Master](https://www.youtube.com/watch?v=1xqerXscTsE) — Justin Sung — Lays out a ladder from shallow recall to deep understanding that any student can climb.
+4. [Learn to Learn in 46 Minutes](https://www.youtube.com/watch?v=dYRmZdwi9mo) — Justin Sung — A single long walkthrough of the core ideas behind learning how to learn.
+5. [Every Study Technique Explained in 18 Minutes](https://www.youtube.com/watch?v=8iVPLoJLJTk) — iCanStudy — A quick tour of the common study techniques and which ones actually hold up.
 
 **Channels (2)**
 
@@ -98,7 +105,15 @@ A curated set of real YouTube channels for Matcha TV. Every entry is a public ch
 
 **Subject:** Designing AI bots, agents and automations
 
-**Channels (12)**
+**Primary picks (5)**
+
+1. [Every Grok Bot Concept Explained for Normal People](https://www.youtube.com/watch?v=NyfYxpXiw_0) — Nate Herk | AI Automation — Explains the main ideas behind Grok Bot in plain language for people who don't code.
+2. [Tips for building AI agents](https://www.youtube.com/watch?v=LP5OCa20Zpg) — Anthropic — Practical advice from the team behind Claude on designing agents that work reliably.
+3. [What AI Agent Skills Are and How They Work](https://www.youtube.com/watch?v=Lg-meK5IU8Q) — IBM Technology — A short whiteboard explainer of skills, the reusable instructions that give an agent a job.
+4. [AI Model vs Agentic Harness: What Actually Drives AI](https://www.youtube.com/watch?v=ZELPNFXJ4_o) — IBM Technology — Separates the model from the harness around it, a first-principles way to understand agents.
+5. [Building more effective AI agents](https://www.youtube.com/watch?v=uhJJgc-0iTQ) — Anthropic — Anthropic engineers explain the simple patterns behind agents that work well.
+
+**Channels (13)**
 
 - [IBM Technology](https://www.youtube.com/@IBMTechnology) — short whiteboard explainers on AI, cloud and security
 - [All About AI](https://www.youtube.com/@AllAboutAI) — hands-on AI tool and agent tutorials
@@ -112,10 +127,19 @@ A curated set of real YouTube channels for Matcha TV. Every entry is a public ch
 - [Anthropic](https://www.youtube.com/@anthropic-ai) — official Anthropic talks on Claude, safety and research
 - [Grok Build](https://www.youtube.com/@grok_build) — official Grok Build channel: AI-assisted coding walkthroughs
 - [DeepLearningAI](https://www.youtube.com/@Deeplearningai) — DeepLearning.AI courses and talks on machine learning
+- [AI Explained](https://www.youtube.com/@aiexplained-official) — careful, sober coverage of AI model releases and research
 
 ## Tofu Design
 
 **Subject:** Design: UI/UX, front-end and minimal visual design
+
+**Primary picks (5)**
+
+1. [Why Some Designs Are Impossible to Improve: Quintessence](https://www.youtube.com/watch?v=DEg5u1kyNEs) — Design Theory — Explores why some designs reach a point where nothing can be added or removed.
+2. [Why Simple Everyday Objects Are Impossible to Make](https://www.youtube.com/watch?v=pj0ze8GnBKA) — Design Theory — Shows how much thought hides inside objects that look simple.
+3. [Making Material Design](https://www.youtube.com/watch?v=rrT6v5sOwJg) — Google Design — Google's designers explain the ideas behind Material Design and how a design system takes shape.
+4. [Why Some Things Just Look Beautiful](https://www.youtube.com/watch?v=AofrZFwxt2Y) — Design Theory — Looks at the patterns that make designs feel beautiful to almost everyone.
+5. [Minimalism is Getting Absurd: Updating Dieter Rams' 10 Principles](https://www.youtube.com/watch?v=p5InhRf2JrU) — Design Theory — Revisits Dieter Rams' principles of good design and what minimalism means today.
 
 **Channels (17)**
 
@@ -140,6 +164,14 @@ A curated set of real YouTube channels for Matcha TV. Every entry is a public ch
 ## Mochi UX
 
 **Subject:** UI/UX design: how screens, flows and everyday products are designed for people
+
+**Primary picks (5)**
+
+1. [UX Design: How To Get Started (A Full Guide)](https://www.youtube.com/watch?v=t0aCoqXKFOU) — AJ&Smart — A full beginner's guide to what UX designers do and how a design process runs.
+2. [What Is UX Design? - A Full Overview](https://www.youtube.com/watch?v=SRec90j6lTY) — AJ&Smart — A short overview of UX design and why products are shaped around the people who use them.
+3. [The UI/UX Crash Course for 2023 - Learn UI/UX Design](https://www.youtube.com/watch?v=QwSN4n2sjR8) — DesignCourse — A long crash course covering the basics of UI and UX design in one sitting.
+4. [The Deadliest Design Mistakes in History](https://www.youtube.com/watch?v=uFbxUPbZovM) — Design Theory — Stories of design mistakes that show what happens when products ignore the people using them.
+5. [Super Practical Guide to Color Theory, Color Models and Perfect Color Palettes | UI Design](https://www.youtube.com/watch?v=GyVMoejbGFg) — Elizabeth Alli - DesignerUp — A practical guide to colour choices that make screens easier to read and use.
 
 **Channels (16)**
 
@@ -183,6 +215,14 @@ A curated set of real YouTube channels for Matcha TV. Every entry is a public ch
 ## Fixxit Engineering First Principles
 
 **Subject:** Engineering fundamentals as mindset: how to think about creating computer science projects, with mental models, folder and directory organization and AI best practices; not algorithms or technical detail
+
+**Primary picks (5)**
+
+1. [Naming Things in Code](https://www.youtube.com/watch?v=-J3wNP6u5YU) — CodeAesthetic — A clear case for names that explain intent, one of the simplest habits behind readable projects.
+2. [Why You Shouldn't Nest Your Code](https://www.youtube.com/watch?v=CFRhGnuXG-4) — CodeAesthetic — Shows how flattening code keeps it easy to follow, a mindset lesson more than a syntax trick.
+3. [How Git Works: Explained in 4 Minutes](https://www.youtube.com/watch?v=e9lnsKot_SQ) — ByteByteGo — A short visual explanation of how Git tracks changes, useful before organizing any project.
+4. [Don't Write Comments](https://www.youtube.com/watch?v=Bf7vDBBOBUA) — CodeAesthetic — Argues that clear code should explain itself, and when a comment is still worth writing.
+5. [Software factories, the future of engineering, and mindset with Lauren Tan](https://www.youtube.com/watch?v=7_kbBlaCQ9k) — Matt Palmer — Lauren Tan and Matt Palmer on the mindset and feedback loops behind building software with AI agents.
 
 **Channels (5)**
 
@@ -285,6 +325,14 @@ A curated set of real YouTube channels for Matcha TV. Every entry is a public ch
 ## Matcha Productivity
 
 **Subject:** Personal productivity and working with AI assistants: delegating, routing and getting things done
+
+**Primary picks (5)**
+
+1. [How I Manage My Time - 10 Time Management Tips](https://www.youtube.com/watch?v=iONDebHX9qk) — Ali Abdaal — Ten practical time-management habits explained simply, from planning the day to protecting focus.
+2. [Organize Your ENTIRE Digital Life in Seconds (The PARA Method)](https://www.youtube.com/watch?v=T6Mfl1OywM8) — Tiago Forte — Explains PARA, a simple way to sort notes, files and tasks by what you are working on.
+3. [How I Manage My Time - The Trident Calendar System](https://www.youtube.com/watch?v=6o2tm00Ar8A) — Ali Abdaal — A calendar system that splits time into focused work, reactive work and personal time.
+4. [Cal Newport's Planning System (In Detail)](https://www.youtube.com/watch?v=3FipKTzkTD4) — Cal Newport — Cal Newport walks through his own planning system for deciding what to work on and when.
+5. [How To Actually Achieve Your Goals in 2026 (Evidence-Based)](https://www.youtube.com/watch?v=WONRS7BLh4g) — Ali Abdaal — An evidence-based look at setting goals and turning them into steady daily action.
 
 **Channels (12)**
 
@@ -544,6 +592,13 @@ A curated set of real YouTube channels for Matcha TV. Every entry is a public ch
 
 **Subject:** Growing an audience on X and social media: posting, analytics and online community
 
+**Primary picks (4)**
+
+1. [What to Post When You Run a Small Business](https://www.youtube.com/watch?v=ZT4kiDO_g7M) — GaryVee — Practical advice on choosing posts that build an audience instead of just selling.
+2. [Complete Social Media Marketing Strategy For 2025 | GaryVee Keynote](https://www.youtube.com/watch?v=WyW_8kMQmJM) — GaryVee — A keynote on how attention works on social platforms and how to earn it with content.
+3. [How to Trick YouTube into Growing Your Channel](https://www.youtube.com/watch?v=LwkvhlrkEHw) — vidIQ — Explains how recommendations and viewer behavior decide which videos get shown to more people.
+4. [The One-Person Business Model (How To Productize Yourself)](https://www.youtube.com/watch?v=BZ2nSULolKI) — Dan Koe — How building an audience around your own ideas can become a one-person business.
+
 **Channels (12)**
 
 - [Alex Hormozi](https://www.youtube.com/@AlexHormozi) — business growth, offers and marketing lessons
@@ -598,6 +653,12 @@ A curated set of real YouTube channels for Matcha TV. Every entry is a public ch
 
 **Subject:** Taiwan travel, food, and everyday life
 
+**Primary picks (3)**
+
+1. [法國人沒看過的全台灣休息站！吃爆當地美食😳🚗🍔 3 DAYS TO VISIT ALL THE REST AREAS IN TAIWAN](https://www.youtube.com/watch?v=qE-O7yYMgyg) — Ku's dream酷的夢- — A road trip through Taiwan's highway rest stops and the local food sold at each one.
+2. [被台灣早餐文化嚇到的韓國阿嬤們｜羨慕台灣女生｜VLOG｜韓勾ㄟ金針菇](https://www.youtube.com/watch?v=qHwigUVhLng) — 韓勾ㄟ金針菇 찐쩐꾸 — Korean grandmothers try a Taiwanese breakfast and react to everyday breakfast culture.
+3. [韓國阿嬤試吃「10種」韓國沒有的台灣水果｜韓勾ㄟ金針菇 찐쩐꾸](https://www.youtube.com/watch?v=fMl2gAtruLw) — 韓勾ㄟ金針菇 찐쩐꾸 — A tasting of ten Taiwanese fruits that are hard to find in Korea.
+
 **Channels (8)**
 
 - [韓勾ㄟ金針菇 찐쩐꾸](https://www.youtube.com/@ggukim) — a Korean resident of Taiwan on daily life, food and travel around the island
@@ -629,6 +690,13 @@ A curated set of real YouTube channels for Matcha TV. Every entry is a public ch
 
 **Subject:** Vietnam, Ho Chi Minh City and Hanoi: everyday life, food, travel and culture
 
+**Primary picks (4)**
+
+1. [This Is Why MCDONALD'S Will NEVER Work in Vietnam!! A day of eating in Saigon, Vietnam](https://www.youtube.com/watch?v=J_Km_UptEWk) — Mắc Ơi — A day of eating in Saigon that explains why local street food beats fast-food chains.
+2. [10 Things You Should NOT Do in Vietnam](https://www.youtube.com/watch?v=OPGX05FW_58) — What The Pho — Everyday customs and mistakes visitors make, explained by a Vietnamese host.
+3. [What to do in Hanoi for one day](https://www.youtube.com/watch?v=3rKxFMx3CyY) — What The Pho — A one-day route through Hanoi covering food, streets and sights.
+4. [42 Vietnamese foods you have to eat in Vietnam 🇻🇳](https://www.youtube.com/watch?v=7HcxfyBOjfQ) — Mắc Ơi — A long tour of Vietnamese dishes worth trying across the country.
+
 **Channels (9)**
 
 - [Kyle Le Dot Net](https://www.youtube.com/@kyleledotnet) — a Vietnamese-American's food, places and people across Vietnam
@@ -644,6 +712,13 @@ A curated set of real YouTube channels for Matcha TV. Every entry is a public ch
 ## Philippines (Metro Manila)
 
 **Subject:** Metro Manila and the Philippines: city life, food, travel and culture
+
+**Primary picks (4)**
+
+1. [Best Street Lumpia and Turon in Manila](https://www.youtube.com/watch?v=ujvjnN8Rh9I) — FEATR — A Manila street-food hunt for lumpia and turon, showing everyday snacks and the people who sell them.
+2. [The Oldest Chinatown In the World (BINONDO PHILIPPINES FOOD TOUR)](https://www.youtube.com/watch?v=WocUoSvV8f0) — FEATR — A food tour of Binondo, Manila's historic Chinatown.
+3. [A DAY IN MY LIFE IN MANILA controlled by YOU (instagram)](https://www.youtube.com/watch?v=8YQ6O1uUypQ) — HeyoLeah — A day of everyday city life in Manila, chosen by followers.
+4. [How Filipino Breads Are Made Fresh Every Morning in this Traditional Bakery in Quezon](https://www.youtube.com/watch?v=SieaFan7-N0) — FEATR — Inside a traditional bakery in Quezon City, part of Metro Manila, and the breads it makes each morning.
 
 **Channels (6)**
 
@@ -669,3 +744,20 @@ A curated set of real YouTube channels for Matcha TV. Every entry is a public ch
 - [Mathemaniac](https://www.youtube.com/@mathemaniac) — animated explanations of ideas in university math
 - [MindYourDecisions](https://www.youtube.com/@MindYourDecisions) — math puzzles, logic problems and everyday probability
 - [TED-Ed](https://www.youtube.com/@TEDEd) — short animated lessons on science, history, language and big ideas
+
+## Music
+
+**Subject:** Game soundtracks and high-energy focus music
+
+**Primary picks (3)**
+
+1. [Everflow - Official Music Video | ACE COMBAT 8: WINGS OF THEVE](https://www.youtube.com/watch?v=OTMAl8dfOTI) — Bandai Namco Game Music — official main theme for Ace Combat 8: Wings of Theve
+2. [Ace Combat 8 Wings of Theve Soundtrack (Full 113-Track OST Playlist)](https://www.youtube.com/watch?v=HaLkobYA88w&list=PLGzf_95xpbyY) — Zaptroxix — complete Ace Combat 8 soundtrack (fan upload, not the rights holder)
+3. [Justice - Grand Theft Auto VI: Original Score (Official Playlist)](https://www.youtube.com/watch?v=5dPwBWvmcbQ&list=PLJSXPZhSYNp8) — Justice — official 51-track GTA VI adaptive score, including Flower In A Hurricane
+
+**Channels (4)**
+
+- [Bandai Namco Game Music](https://www.youtube.com/@BandaiNamcoGameMusic) — official Bandai Namco game soundtracks, including Ace Combat 8: Wings of Theve
+- [Justice](https://www.youtube.com/@Justice) — official channel for Justice, composers of the Grand Theft Auto VI Original Score
+- [Rockstar Games](https://www.youtube.com/@RockstarGames) — official Rockstar Games trailers, GTA VI music and radio announcements
+- [Zaptroxix](https://www.youtube.com/@Zaptroxix) — full Ace Combat 8: Wings of Theve soundtrack uploads
