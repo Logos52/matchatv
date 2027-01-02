@@ -1,5 +1,17 @@
 # Changelog
 
+## The player as on YouTube, January 2, 2027
+
+- **The controls are in the picture, the same as on YouTube**: play, previous and next, the sound, the time, the chapter, captions, settings, theater mode and full screen, in YouTube's places, sizes and colors. They leave when the mouse rests.
+- **The red line in chapters.** Point at it to see the time and the chapter, press or drag to go there. The chapter's name opens the list.
+- **Theater mode**: the player over the whole width of the window. It stays on until it is switched off.
+- **Settings behind the gear**: captions, their language and size, captions translated into 150 languages, a sleep timer, the speed, and the quality, which only YouTube's own controls can change.
+- **Press the picture** to play or pause, twice for full screen. Hold it for twice the speed. The right button has loop, the miniplayer and links.
+- **The keys are YouTube's.** Press ? for the list. Most of them work with the small player too, which has previous, play and next.
+- The volume, the captions and theater mode are as they were left, also on the next visit.
+- A video that someone paid to be in says so at the start, as on YouTube.
+- New versions of the site no longer ask YouTube for everything again.
+
 ## Explore, Series and your own videos, December 29, 2026
 
 - **Explore**, a view of its own: the whole library in 16 topics, with narrower ones inside. Choose the kind of video, who it is for, its length, and the order. The page of all topics shows others every day.

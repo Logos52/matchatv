@@ -12,13 +12,14 @@ A quiet way to watch YouTube. Channels are sorted into sections, a line under ea
 - **Your own videos and lists.** Paste any YouTube link into search and watch it here. Put it in a list of your own, or on top of a section. Only you see it.
 - **List or pictures.** Words first, or thumbnails. Every section remembers which.
 - **A page that never restarts the video.** Go back to the list and the video keeps playing small at the side. Press its title and it is large again.
+- **The player you know from YouTube.** The same controls in the same places, and the same keys: chapters, captions and their language, speed, theater mode, full screen, a sleep timer. Press ? for the keys.
 - **Study notes** under some talks: what it says, and what is worth going back to.
 - **Notes beside the video.** Press N and write. The video pauses while you type, and each line keeps its time. Press the time to go back there. Copy the lot as Markdown.
 - **Continue, Up next, Watch later, Saved, Watched.** Videos go on from where you stopped. A part of a video stops at its end.
 - **Search with ⌘K.** Sections, channels, about 5,900 videos, your lists and your own notes. All results have a page.
 - **Hide** a video or a channel you don't want to see. Settings brings it back.
 - **Light or dark**, like the device or as you choose, with five accent colors.
-- **New uploads, channel pictures and video lengths**, when the site has a YouTube key.
+- **New uploads, channel pictures, chapters and video lengths**, when the site has a YouTube key.
 
 There are no accounts. Lists and notes stay in the browser, and Settings can save a backup file.
 
@@ -33,7 +34,7 @@ bun install
 bun dev            # http://localhost:3000
 ```
 
-Without a key everything works except new uploads, channel pictures and video lengths. To add them, make a [YouTube Data API](https://developers.google.com/youtube/v3/getting-started) key and put it in `.env.local`, which git ignores:
+Without a key everything works except new uploads, channel pictures, chapters and video lengths. To add them, make a [YouTube Data API](https://developers.google.com/youtube/v3/getting-started) key and put it in `.env.local`, which git ignores:
 
 ```
 YOUTUBE_API_KEY=your-key
@@ -82,6 +83,7 @@ The code is under the [MIT License](LICENSE).
 - It began as [HTube](https://github.com/Justmalhar/HTube) by Malhar Ujawane, at commit `8d9ee9e`.
 - The library in `data/catalog` and `data/source` comes from [HackerTube](https://hackertube.org) by Andrej Karpathy, under the [Open Data Commons Attribution License 1.0](https://opendatacommons.org/licenses/by/1-0/). It is built from the [Hacker News archive](https://huggingface.co/datasets/open-index/hacker-news). Comments belong to their authors.
 - The icons are [MingCute](https://www.mingcute.com), under the [Apache License 2.0](docs/licenses/Apache-2.0.txt).
+- The letters in the player are [Roboto](https://github.com/googlefonts/roboto-classic), under the [SIL Open Font License 1.1](docs/licenses/OFL-1.1-Roboto.txt).
 - Video titles, thumbnails, names and handles belong to their creators.
 
 Matcha TV is not made or endorsed by YouTube, Google, Hacker News, Y Combinator, or any creator shown.

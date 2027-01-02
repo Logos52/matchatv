@@ -1,6 +1,9 @@
 // YouTube's official data service (YouTube Data API v3), used only when the server has a key in
 // YOUTUBE_API_KEY. These functions only ask. What is kept, and for how long, is decided in extra.ts.
 
+import { chaptersIn } from "@/lib/chapters";
+import type { Moment } from "@/lib/shelf-types";
+
 const API = "https://www.googleapis.com/youtube/v3/";
 const DAY = 86_400;
 
@@ -62,6 +65,16 @@ export async function lengths(ids: readonly string[]): Promise<Record<string, nu
       if (seconds) out[id] = seconds;
     }
   return out;
+}
+
+/** What the player needs to know about one video: its chapters, from its description, and whether someone paid to be in it. One unit. */
+export type Told = { chapters: Moment[]; paid?: boolean };
+export async function told(vid: string): Promise<Told> {
+  const ask = (part: string, fields: string) => call<{ items?: { snippet?: { description?: string }; paidProductPlacementDetails?: { hasPaidProductPlacement?: boolean } }[] }>("videos", { part, id: vid, fields: `items(${fields})` });
+  const words = ask("snippet,paidProductPlacementDetails", "snippet(description),paidProductPlacementDetails");
+  // The second part is newer. A key that may not read it still gets the chapters.
+  const item = (await words.catch(() => ask("snippet", "snippet(description)")))?.items?.[0];
+  return { chapters: chaptersIn(item?.snippet?.description ?? ""), ...(item?.paidProductPlacementDetails?.hasPaidProductPlacement ? { paid: true } : {}) };
 }
 
 /** `when` is a date and time as YouTube writes them. */

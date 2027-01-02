@@ -21,9 +21,9 @@ export const viewport: Viewport = {
   ],
 };
 
-// Runs before the first paint: puts the chosen accent on, and light or dark, and notes that this person has things stored
+// Runs before the first paint: puts the chosen accent on, light or dark, and theater mode, and notes that this person has things stored
 // here, so the page can wait with what is theirs until it knows. Storage can be blocked.
-const boot = `try{var m=JSON.parse(localStorage.getItem(${JSON.stringify(KEY)})||"null"),d=document.documentElement.dataset;if(m){d.me="";if(m.shade>=1&&m.shade<=5)d.matcha=m.shade;if(m.theme=="light"||m.theme=="dark")d.theme=m.theme}}catch(e){}`;
+const boot = `try{var m=JSON.parse(localStorage.getItem(${JSON.stringify(KEY)})||"null"),d=document.documentElement.dataset;if(m){d.me="";if(m.shade>=1&&m.shade<=5)d.matcha=m.shade;if(m.theme=="light"||m.theme=="dark")d.theme=m.theme;if(m.wide===true)d.wide=""}}catch(e){}`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

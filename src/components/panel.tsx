@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { useApp } from "@/components/context";
 import { A, Face, Hit, Icon, keepCard, Long, Meta, Pic, short, Track, vars } from "@/components/parts";
 import { change } from "@/components/use-my";
+import { useSecond } from "@/components/use-player";
 import { going, goingSeries } from "@/lib/derive";
 import { addLine, clock, dayGroup, editLine, markdown, type Line } from "@/lib/my";
-import { player, playerNow, playerTime, subscribe } from "@/lib/player-bus";
+import { player, playerNow, playerTime } from "@/lib/player-bus";
 import { to } from "@/lib/route";
 import type { Video } from "@/lib/shelf-types";
 
@@ -112,16 +113,6 @@ export function WatchNext() {
   );
 }
 
-const second = () => Math.floor(playerTime());
-function everySecond(listener: () => void) {
-  const timer = window.setInterval(listener, 500);
-  const leave = subscribe(listener);
-  return () => {
-    window.clearInterval(timer);
-    leave();
-  };
-}
-
 function LineOf({ vid, line, index }: { vid: string; line: Line; index: number }) {
   const at = clock(line.s);
   return (
@@ -154,7 +145,7 @@ export function Paper({ vid, focus }: { vid: string; focus: number }) {
   const { my, now, video, channel, menu, copy } = useApp();
   const note = my.notes[vid];
   const lines = note?.lines ?? [];
-  const time = useSyncExternalStore(everySecond, second, () => 0);
+  const time = useSecond();
   /** Where the video was when this line was begun. */
   const [begun, setBegun] = useState<number | null>(null);
   const resume = useRef(false);
@@ -174,7 +165,7 @@ export function Paper({ vid, focus }: { vid: string; focus: number }) {
     const text = field.current?.innerText.trim() ?? "";
     if (!text || !field.current) return settle();
     if (item) keepCard(item, channel(item.c));
-    const at = begun ?? second();
+    const at = begun ?? Math.floor(playerTime());
     change((was) => addLine(was, vid, { s: at, x: text }, Date.now()));
     field.current.textContent = "";
     settle();
@@ -221,7 +212,7 @@ export function Paper({ vid, focus }: { vid: string; focus: number }) {
               if (empty) event.currentTarget.textContent = "";
               if (empty) return settle();
               if (begun !== null) return;
-              setBegun(second());
+              setBegun(Math.floor(playerTime()));
               if (my.pause && playerNow().on) {
                 resume.current = true;
                 player.pause();

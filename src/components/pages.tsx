@@ -719,18 +719,42 @@ export function HiddenPage() {
   );
 }
 
+/** The same keys as on YouTube, and N for a note. */
 const KEYS: [string, string][] = [
-  ["⌘K or /", "Search"],
   ["Space or K", "Play or pause"],
-  ["J and L", "Back and forward 10 seconds"],
-  ["← and →", "Back and forward 5 seconds"],
-  ["0 to 9", "Jump to a part of the video"],
-  ["N", "Write a note at this moment"],
-  ["Shift N", "Next video"],
+  ["Space, held", "Twice the speed"],
+  ["J and L", "10 seconds back or on"],
+  ["← and →", "5 seconds back or on"],
+  ["0 to 9", "To 0 or up to 90 percent"],
+  ["Home, End", "To the start or the end"],
+  ["⌥ ← and →", "Chapter before or after"],
+  [", and .", "One picture, while paused"],
+  ["< and >", "Slower or faster"],
+  ["↑ and ↓", "Louder or quieter"],
   ["M", "Sound off or on"],
+  ["C", "Captions on or off"],
+  ["+ and −", "Caption size"],
+  ["T", "Theater mode"],
   ["F", "Full screen"],
-  ["Esc", "Back to the list. The video keeps playing"],
+  ["I", "Miniplayer, and back"],
+  ["Shift N", "Next video"],
+  ["Shift P", "Previous video"],
+  ["N", "Write a note"],
+  ["⌘K or /", "Search"],
+  ["Esc", "Back to the list"],
+  ["?", "These keys"],
 ];
+
+export const Keys = () => (
+  <dl className="keys">
+    {KEYS.map(([key, what]) => (
+      <div key={key}>
+        <dt>{key}</dt>
+        <dd>{what}</dd>
+      </div>
+    ))}
+  </dl>
+);
 
 const Out = ({ href, children }: { href: string; children: React.ReactNode }) => (
   <a href={href} target="_blank" rel="noreferrer">{children}</a>
@@ -756,14 +780,7 @@ export function AboutPage() {
           Every video plays in YouTube’s own player, with its ads. Matcha TV uses YouTube’s services. By watching here you agree to <Out href="https://www.youtube.com/t/terms">YouTube’s Terms of Service</Out>, and <Out href="https://policies.google.com/privacy">Google’s Privacy Policy</Out> covers what YouTube collects.
         </p>
         <h2>Keys</h2>
-        <dl className="keys">
-          {KEYS.map(([key, text]) => (
-            <div key={key} style={{ display: "contents" }}>
-              <dt>{key}</dt>
-              <dd>{text}</dd>
-            </div>
-          ))}
-        </dl>
+        <Keys />
         <h2>Made with</h2>
         <p>
           The code is <Out href="https://github.com/Logos52/matchatv">open source</Out>. It began as <Out href="https://github.com/Justmalhar/HTube">HTube</Out> by Malhar Ujawane. The icons are <Out href="https://www.mingcute.com">MingCute</Out>. Matcha TV isn’t made or endorsed by YouTube, Google, Hacker News, or any channel shown here.

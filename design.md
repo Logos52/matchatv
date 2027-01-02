@@ -2,7 +2,7 @@
 
 Matcha TV should feel like a good Mac app, like Notes, with YouTube in it. The pictures get the attention. The interface stays quiet around them.
 
-Everything here is in one file, `src/app/matcha.css`, in this order: colors, frame, rail, sections, sheet, list, pictures, channels, home, watching, player, notes, settings, menus, narrow windows, phone.
+Everything here is in one file, `src/app/matcha.css`, in this order: colors, frame, rail, sections, sheet, list, pictures, channels, home, watching, player, the controls in the picture, theater mode, full screen, the small player, notes, settings, menus, narrow windows, phone.
 
 ## The frame
 
@@ -41,7 +41,7 @@ Words keep a contrast of at least 4.5 to 1. UI and focus rings keep at least 3 t
 
 ## Type
 
-The device's own font: San Francisco on Apple devices.
+The device's own font: San Francisco on Apple devices. Only the controls in the player are set in Roboto, as on YouTube.
 
 | Size | Weight | For |
 |---|---|---|
@@ -76,11 +76,25 @@ Sentence case everywhere. Numbers line up (`tabular-nums`).
 
 The player is as large as the sheet allows with room left for the title and the buttons. Under it: the title, the channel, Save, Share, Next, then why it is worth watching and what it is about.
 
+**The controls are in the picture and the same as on YouTube**: the same buttons, in the same places and sizes, with the same colors and words, doing the same things. The owner asked for that, so that watching here feels like watching there. They follow YouTube and not the rest of this page. When YouTube changes its player, look at it there and measure; don't think of something nicer.
+
+- **The line** is 12 pixels from the sides, in one piece for every chapter: red up to where the video is, with a round knob, lighter as far as it has loaded. Pointing at it makes it thicker and shows the time and the chapter.
+- **Under it** see-through black pills of 40 pixels, 48 in full screen. Left: play, previous and next, the sound with a slider that opens, the time, the chapter. Right: captions, settings, theater mode, full screen.
+- **They leave** three seconds after the mouse stopped, and at once when it leaves the picture. While the video is paused they stay.
+- **A press** on the picture plays and pauses, two open full screen, a long one plays at twice the speed, and the right button opens YouTube's menu.
+- **The icons** are drawn for this site (`src/components/glyphs.tsx`). YouTube's own drawings and its logo are not copied.
+
+What can't be the same, because YouTube's player gives other sites no way to do it: a small picture over the line while you point at it, choosing the quality (Settings can bring YouTube's own controls for that), another audio track, and captions that move up for the controls. Captions lie under the controls, so with captions on the controls also leave while the video is paused.
+
+**Theater mode** is YouTube's too: the player over the whole width of the window, black, with square corners, as high as leaves 169 pixels for the top bar and the title. The page scrolls under it.
+
+On a phone or a tablet YouTube's own controls are in the picture, because they are made for a finger.
+
 - Going back keeps the video playing, small, at the top of the right side. In a narrower window it sits at the bottom right. On a phone the video stops, because there is no room for both.
-- Nothing ever lies on top of the player. When you search or choose a list, it moves aside. A menu below it stays below it.
+- Nothing but the controls lies on top of the player. When you search, choose a list or look at the keys, it moves aside. A menu below it stays below it. An ad, or a message from YouTube, has the picture to itself: the controls are away until it is over.
 - Moments are lines with a time in front, under what the video is about. Pressing one jumps there.
 - Study notes stand under all that, folded, with the time they take to read. Opened, they make the player smaller, so there is room to read. Their pictures have a light and a dark one.
-- Notes are a white sheet of their own next to it. The time stands in front of each line. The last line is always empty and shows where the video is now.
+- Notes are a white sheet of their own next to it. Theater mode steps back for them. The time stands in front of each line. The last line is always empty and shows where the video is now.
 
 ## Sizes of window
 

@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, expect, test } from "bun:test";
 
-import { channelInfos, gather, lengths, recent, secondsOf, uploads } from "@/lib/youtube";
+import { channelInfos, gather, lengths, recent, secondsOf, told, uploads } from "@/lib/youtube";
 
 const real = globalThis.fetch;
 let asked: URL[] = [];
@@ -73,4 +73,21 @@ test("an error never carries the key", async () => {
   answer(() => 400);
   const message = await lengths(["a"]).catch((error: Error) => `${error.message}${error.stack}`);
   expect(message).not.toContain("secret-key");
+});
+
+test("one video: its chapters come from the description, and it says whether someone paid to be in it", async () => {
+  const snippet = { description: "0:00 Start\n1:00 Middle\n2:00 End" };
+  const chapters = [{ at: 0, label: "Start" }, { at: 60, label: "Middle" }, { at: 120, label: "End" }];
+  answer(() => ({ items: [{ snippet, paidProductPlacementDetails: { hasPaidProductPlacement: true } }] }));
+  expect(await told("abcdefghijk")).toEqual({ chapters, paid: true });
+  expect([asked.length, asked[0].searchParams.get("part")]).toEqual([1, "snippet,paidProductPlacementDetails"]);
+  answer(() => ({ items: [{ snippet, paidProductPlacementDetails: { hasPaidProductPlacement: false } }] }));
+  expect(await told("abcdefghijk")).toEqual({ chapters });
+  // A key that may not read that part.
+  answer((url) => (url.searchParams.get("part") === "snippet" ? { items: [{ snippet }] } : 403));
+  expect(await told("abcdefghijk")).toEqual({ chapters });
+  answer(() => 403);
+  await expect(told("abcdefghijk")).rejects.toThrow("YouTube answered 403 to videos");
+  answer(() => ({ items: [] }));
+  expect(await told("abcdefghijk")).toEqual({ chapters: [] });
 });

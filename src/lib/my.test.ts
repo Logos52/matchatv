@@ -104,3 +104,10 @@ test("lists, own videos and what is hidden survive storage, a backup and a clean
   expect(both.lists).toEqual([{ id: "l", name: "Mine", vids: ["b", "a"] }]);
   expect([both.mine, both.series, both.hidden, both.theme]).toEqual([{ x: ["c", "b"], y: ["d"] }, { s: 9 }, { q: "Q" }, "auto"]);
 });
+
+test("how the player was left is kept, and a wrong value becomes the normal one", () => {
+  const left = { ...EMPTY, wide: true, sound: { volume: 35, muted: true }, captions: { on: false, lang: "zh-TW", size: 2 } };
+  expect(read(JSON.parse(JSON.stringify(left)))).toEqual(left);
+  expect(read({ wide: "yes", sound: { volume: 400, muted: "no" }, captions: { on: "x", lang: 3, size: 9 } })).toEqual({ ...EMPTY, sound: { volume: 100, muted: false } });
+  expect(read({ sound: 3, captions: null })).toEqual(EMPTY);
+});

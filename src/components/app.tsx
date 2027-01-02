@@ -3,20 +3,23 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import { AppContext, useApp, type Action, type AppApi, type MenuItem, type PlayOptions } from "@/components/context";
+import { Controls, HOLD, type Hop, type Sign } from "@/components/controls";
 import { ExplorePage, OneSeriesPage, SearchPage, SeriesPage, TopicPage } from "@/components/library";
 import { AddTo, OwnListPage } from "@/components/lists";
-import { AboutPage, ChannelPage, HiddenPage, HomePage, ListPage, NextPage, SectionPage, SectionsPage, WatchPage } from "@/components/pages";
+import { AboutPage, ChannelPage, HiddenPage, HomePage, Keys, ListPage, NextPage, SectionPage, SectionsPage, WatchPage } from "@/components/pages";
 import { Paper, Sides, UpNext, useNext, WatchNext, type Side } from "@/components/panel";
-import { A, Icon, keepCard, Long, Nothing, short, thumb } from "@/components/parts";
+import { A, Icon, keepCard, Long, Nothing, Pic, short, thumb } from "@/components/parts";
+import type { Sleep } from "@/components/player-menu";
 import { Nav, SeriesNav, Settings, TopicNav } from "@/components/side";
 import { Spotlight } from "@/components/spotlight";
 import { Tube, type Reel, type TubeHandle } from "@/components/tube";
 import { change, myNow, useMy } from "@/components/use-my";
-import { onPop, open, settleScroll, useLive, useMedia, useNav, type Place } from "@/components/use-nav";
+import { onPop, open, settleScroll, useFull, useLive, useMedia, useNav, type Place } from "@/components/use-nav";
+import { choose } from "@/components/use-player";
 import { addressOf, after, freshWithout, front, homeOf, mixed, personal, pinned, sectionAt, seriesOf } from "@/lib/derive";
-import { EMPTY, isSeen, type My } from "@/lib/my";
-import { player, playerNow } from "@/lib/player-bus";
-import { watchAction } from "@/lib/player-message";
+import { EMPTY, isSeen, SIZES, type My } from "@/lib/my";
+import { player, playerNow, playerTime } from "@/lib/player-bus";
+import { chapterFrom, nextRate, seekTarget, watchAction, type WatchAction } from "@/lib/player-message";
 import { LIST_NAMES, parse, sheetOf, to, viewOf, type Route, type View } from "@/lib/route";
 import type { Channel, Detail, Extra, Sheet, Shelf, Video } from "@/lib/shelf-types";
 
@@ -25,12 +28,26 @@ export type First = { path: string; shelf: Shelf; extra: Extra; detail: Detail |
 type OpenMenu = { anchor: HTMLElement; label: string; items: MenuItem[] };
 const PHONE = "(max-width: 640px)";
 const NARROW = "(max-width: 1240px)";
+const ROOMY = "(min-width: 981px)";
 
 /** Typing, or a press that belongs to something else on the page. */
 const busy = (event: KeyboardEvent) => {
   const target = event.target as HTMLElement | null;
-  if (target?.closest?.("input, textarea, select, [contenteditable]")) return true;
+  if (target?.closest?.("input:not([type=range]), textarea, select, [contenteditable]")) return true;
+  // The arrows move the volume while its slider has the keyboard.
+  if (target?.closest?.(".loud input")) return event.key.startsWith("Arrow");
   return event.key === " " && Boolean(target?.closest?.("button, a"));
+};
+
+/** These work for the small player too, from any page. The others would get in the way there: a page scrolls with them. */
+const ANYWHERE = new Set(["k", "j", "l", "m", "c", "i", "N", "P", "<", ">"]);
+
+const mac = () => /Mac|iPad|iPhone/.test(navigator.platform);
+
+/** The arrows up and down belong to the page where there is something to scroll, until someone uses the player. */
+const scrolls = (pressed: Element | null) => {
+  if (document.fullscreenElement || document.activeElement?.closest(".tube")) return false;
+  return document.documentElement.scrollHeight > window.innerHeight || Boolean(pressed?.closest(".below, .panel"));
 };
 
 /** Someone is in the middle of a line. */
@@ -75,6 +92,20 @@ export function App({ first }: { first: First }) {
   const [pop, setPop] = useState(false);
   const [said, setSaid] = useState<{ text: string; id: number; action?: Action } | null>(null);
   const [soon, setSoon] = useState<{ vid: string; left: number } | null>(null);
+  /** The list of keys is open. */
+  const [help, setHelp] = useState(false);
+  /** What was in the player before, the last one at the end. */
+  const [past, setPast] = useState<string[]>([]);
+  const [loop, setLoop] = useState(false);
+  const [sleep, setSleep] = useState<Sleep>(null);
+  /** What a key did to the video, for a moment. */
+  const [sign, setSign] = useState<Sign | null>(null);
+  const [hop, setHop] = useState<Hop | null>(null);
+  /** It plays at twice the speed for as long as a press lasts. */
+  const [fast, setFast] = useState(false);
+  /** YouTube's player doesn't listen to the page, so its own controls stay. */
+  const [deaf, setDeaf] = useState(false);
+  const full = useFull();
   const [now, setNow] = useState(first.day * 86_400_000);
 
   const tube = useRef<TubeHandle>(null);
@@ -141,6 +172,7 @@ export function App({ first }: { first: First }) {
   }, [route, playing, list, my, video, shelf, last, first.day]);
 
   const nextVid = my.queue.find((vid) => vid !== (route.page === "watch" ? route.vid : playing)) ?? follows[0];
+  const beforeVid = past.at(-1) ?? (list && playing ? list[list.indexOf(playing) - 1] : undefined);
 
   // ---------- moving around
 
@@ -152,12 +184,17 @@ export function App({ first }: { first: First }) {
     setOver(false);
     setPop(false);
     setSoon(null);
+    setHelp(false);
     setFocus(0);
   }, []);
 
   /** Where the next video was asked to start, and to stop. */
   const asked = useRef<number | undefined>(undefined);
   const until = useRef<number | undefined>(undefined);
+  /** The part that is playing, to play it again. */
+  const span = useRef<{ at?: number; until?: number }>({});
+  /** On the way back to the video before. */
+  const backward = useRef(false);
 
   /** Puts a video in the player, in the one that is there when it can take it. */
   const start = useCallback(
@@ -166,14 +203,19 @@ export function App({ first }: { first: First }) {
       const [at = 0, length = 0] = stored.at[vid] ?? [];
       const wish = asked.current;
       const last = until.current;
+      const back = backward.current;
       asked.current = until.current = undefined;
+      backward.current = false;
+      span.current = { at: wish, until: last };
       const from = wish ?? (!isSeen(stored, vid) && at >= 10 && (!length || at < length - 5) ? at : 0);
       if (playing === vid && reel) {
         if (wish === undefined) return;
         tube.current?.stopAt(last);
         return player.seek(wish);
       }
-      if (!(reel && tube.current?.load(vid, from, last))) setReel((was) => ({ key: (was?.key ?? 0) + 1, vid, from, auto, until: last }));
+      if (!(reel && tube.current?.load(vid, from, last))) setReel((was) => ({ key: (was?.key ?? 0) + 1, vid, from, auto, until: last, theirs: was?.theirs }));
+      if (playing && !back) setPast((was) => [...was.filter((id) => id !== vid), playing].slice(-30));
+      setLoop(false);
       setPlaying(vid);
     },
     [playing, reel],
@@ -183,6 +225,8 @@ export function App({ first }: { first: First }) {
     setReel(null);
     setPlaying(null);
     setSoon(null);
+    setPast([]);
+    setSleep(null);
   }, []);
 
   /** The page is about to be `next`: the player goes along, or stays behind and stops. */
@@ -231,6 +275,18 @@ export function App({ first }: { first: First }) {
       if (route.page === "watch" && route.vid === vid) flip.current = null;
     },
     [video, channel, go, route],
+  );
+
+  /** Another video in the same player. Beside the small player the page stays where it is. */
+  const skip = useCallback(
+    (vid: string) => {
+      if (route.page === "watch") return play(vid);
+      const item = video(vid);
+      if (item) keepCard(item, channel(item.c));
+      change((was) => ({ ...was, queue: was.queue.filter((id) => id !== vid) }));
+      start(vid);
+    },
+    [route.page, play, video, channel, start],
   );
 
   // Back and forward in the browser: the player goes along too.
@@ -289,7 +345,7 @@ export function App({ first }: { first: First }) {
 
   // The long text of a video, and anything that is not on the shelf.
   const partly = route.page === "channel" && shelf.whole && (!shelf.channels[route.id] || shelf.channels[route.id].more) && !others.channels[route.id]?.videos && lost !== route.id;
-  const wanted = route.page === "watch" && !details[route.vid] ? `/api/video/${route.vid}` : route.page === "channel" && partly ? `/api/channel/${encodeURIComponent(route.id)}` : null;
+  const wanted = route.page === "watch" && !details[route.vid]?.chapters ? `/api/video/${route.vid}` : route.page === "channel" && partly ? `/api/channel/${encodeURIComponent(route.id)}` : null;
   useEffect(() => {
     if (!wanted) return;
     const stopped = new AbortController();
@@ -299,7 +355,7 @@ export function App({ first }: { first: First }) {
         const answer = await fetch(wanted, { signal: stopped.signal });
         if (route.page === "watch") {
           const detail = answer.ok ? ((await answer.json()) as Detail) : {};
-          setDetails((was) => ({ ...was, [id]: detail }));
+          setDetails((was) => ({ ...was, [id]: { ...was[id], chapters: [], ...detail } }));
         } else if (answer.ok) {
           const found = (await answer.json()) as { channel: Channel; videos: Video[] };
           setOthers((was) => ({ channels: { ...was.channels, [id]: { ...found.channel, videos: found.videos.map((item) => item.v) } }, videos: { ...was.videos, ...Object.fromEntries(found.videos.map((item) => [item.v, item])) } }));
@@ -352,6 +408,10 @@ export function App({ first }: { first: First }) {
     if (my.theme === "auto") delete document.documentElement.dataset.theme;
     else document.documentElement.dataset.theme = my.theme;
   }, [my.theme]);
+  useEffect(() => {
+    if (my.wide) document.documentElement.dataset.wide = "";
+    else delete document.documentElement.dataset.wide;
+  }, [my.wide]);
 
   // ---------- small things
 
@@ -372,23 +432,49 @@ export function App({ first }: { first: First }) {
   const openMenu = useCallback((anchor: HTMLElement, text: string, items: MenuItem[]) => setMenu((was) => (was?.anchor === anchor ? null : { anchor, label: text, items })), []);
 
   const onEnd = useCallback(() => {
+    if (loop) {
+      tube.current?.stopAt(span.current.until);
+      player.seek(span.current.at ?? 0);
+      return player.play();
+    }
+    if (sleep === "end") {
+      setSleep(null);
+      return toast("Stopped here, as you asked");
+    }
     if (!myNow().auto || !nextVid || writing()) return;
     setSoon({ vid: nextVid, left: 5 });
-  }, [nextVid]);
+  }, [nextVid, loop, sleep, toast]);
   useEffect(() => {
     if (!soon) return;
     const timer = window.setTimeout(() => {
       if (soon.left > 1) return setSoon({ ...soon, left: soon.left - 1 });
       setSoon(null);
-      if (route.page === "watch") return play(soon.vid);
-      // In the small player the page stays where it is.
-      const item = video(soon.vid);
-      if (item) keepCard(item, channel(item.c));
-      change((was) => ({ ...was, queue: was.queue.filter((id) => id !== soon.vid) }));
-      start(soon.vid);
+      skip(soon.vid);
     }, 1000);
     return () => window.clearTimeout(timer);
-  }, [soon, route.page, play, start, video, channel]);
+  }, [soon, skip]);
+
+  useEffect(() => {
+    if (typeof sleep !== "number") return;
+    const timer = window.setTimeout(() => {
+      player.pause();
+      setSoon(null);
+      setSleep(null);
+      toast("Time’s up. The video is paused");
+    }, sleep - Date.now());
+    return () => window.clearTimeout(timer);
+  }, [sleep, toast]);
+
+  useEffect(() => {
+    if (!sign) return;
+    const timer = window.setTimeout(() => setSign(null), 1000);
+    return () => window.clearTimeout(timer);
+  }, [sign]);
+  useEffect(() => {
+    if (!hop) return;
+    const timer = window.setTimeout(() => setHop(null), 1000);
+    return () => window.clearTimeout(timer);
+  }, [hop]);
 
   const inside = route.page === "watch" || route.page === "channel" || route.page === "search" || route.page === "hidden" || (route.page === "section" && route.part) || (route.page === "explore" && route.topic) || (route.page === "series" && route.id);
   const back: Place | null = inside ? (nav.back ?? fallback(route, shelf, video)) : null;
@@ -398,41 +484,182 @@ export function App({ first }: { first: First }) {
     else go(back.path);
   }, [back, nav.back, go]);
 
+  const detailNow = playing ? details[playing] : undefined;
+  const marks = useMemo(() => (detailNow?.chapters?.length ? detailNow.chapters : detailNow?.fold ? [] : (detailNow?.moments ?? [])), [detailNow]);
+
+  /** The player anew, at the same second, with YouTube's own controls or with the page's. */
+  const remake = useCallback((theirs: boolean) => setReel((was) => was && { key: was.key + 1, vid: playing ?? was.vid, from: playerTime(), auto: playerNow().on, until: span.current.until, theirs }), [playing]);
+
+  /** Twice the speed while someone holds the mouse or the space bar down, and the old speed after. */
+  const pace = useRef<number | null>(null);
+  const hold = useCallback((on: boolean) => {
+    if (on) {
+      const { playing: runs, rate } = playerNow();
+      if (!runs) return;
+      pace.current = rate;
+      player.rate(2);
+    } else if (pace.current !== null) {
+      player.rate(pace.current);
+      pace.current = null;
+    }
+    setFast(pace.current !== null);
+  }, []);
+
+  /** What a button of the player does, and the key for it. `from`: a key or a press on the picture shows what it did. */
+  const act = useCallback(
+    (action: WatchAction, from?: "key" | "picture") => {
+      const show = (next: Omit<Sign, "id">) => void (from && setSign({ ...next, id: Date.now() }));
+      const { duration, rate, volume, muted, on, captions, shown } = playerNow();
+      const here = playerTime();
+      const { captions: wish } = myNow();
+      const watching = route.page === "watch";
+      /** What needs the page to be seen ends full screen first. */
+      const leave = () => void (document.fullscreenElement && document.exitFullscreen());
+      switch (action.type) {
+        case "toggle":
+          show({ glyph: on ? "pause" : "play" });
+          return player.toggle();
+        case "seek":
+          setHop((was) => ({ id: Date.now(), by: action.by + (was && was.by > 0 === action.by > 0 ? was.by : 0) }));
+          // As on YouTube, a jump is longer while it plays faster.
+          return player.seek(seekTarget(here, duration, { by: action.by * rate }));
+        case "seekPercent":
+          return player.seek(seekTarget(here, duration, action));
+        case "frame":
+          return on ? undefined : player.seek(here + action.by / 30);
+        case "chapter": {
+          const at = chapterFrom(marks, here, action.by);
+          if (at === undefined) return;
+          show({ text: marks.find((mark) => mark.at === at)?.label });
+          return player.seek(at);
+        }
+        case "mute":
+          show({ glyph: muted ? "loud" : "mute", text: `${muted ? volume || 50 : 0}%` });
+          return choose.mute();
+        case "volume": {
+          const level = Math.min(100, Math.max(0, volume + action.by));
+          show({ glyph: !level ? "mute" : action.by < 0 ? "soft" : "loud", text: `${level}%` });
+          return choose.volume(level);
+        }
+        case "captions":
+          if (captions === null) return;
+          show({ glyph: "captions-off" });
+          return choose.captions(!(captions ? shown : wish.on));
+        case "size":
+          return choose.size(Math.min(SIZES.at(-1)!, Math.max(SIZES[0], wish.size + action.by)));
+        case "rate": {
+          const next = nextRate(rate, action.by);
+          show({ glyph: action.by > 0 ? "faster" : "slower", text: `${next}x` });
+          return player.rate(next);
+        }
+        case "full":
+          return tube.current?.full();
+        case "wide": {
+          // A narrow window has the player over its whole width as it is.
+          if (!window.matchMedia(ROOMY).matches) return;
+          leave();
+          // Notes stand beside the player. Theater mode has no room there.
+          const wide = myNow().wide && side === "next";
+          if (!wide) setSide("next");
+          return change((was) => ({ ...was, wide: !wide }));
+        }
+        case "mini":
+          leave();
+          return watching ? goBack() : playing ? go(to.watch(playing)) : undefined;
+        case "next":
+          if (!nextVid) return;
+          show({ glyph: "next" });
+          return skip(nextVid);
+        case "previous":
+          if (!beforeVid) return;
+          show({ glyph: "before" });
+          backward.current = true;
+          setPast((was) => was.slice(0, -1));
+          return skip(beforeVid);
+        case "help":
+          leave();
+          return setHelp(true);
+      }
+    },
+    [route.page, marks, side, goBack, go, playing, nextVid, beforeVid, skip],
+  );
+
+  /** The space bar is down. */
+  const space = useRef(0);
+  /** When full screen ended last. */
+  const leftFull = useRef(-Infinity);
+  /** What was pressed last. */
+  const pressed = useRef<Element | null>(null);
+  useEffect(() => {
+    const note = (event: Event) => void (pressed.current = event.target as Element | null);
+    document.addEventListener("pointerdown", note, true);
+    return () => document.removeEventListener("pointerdown", note, true);
+  }, []);
+
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+      const find = () => {
         event.preventDefault();
+        if (document.fullscreenElement) void document.exitFullscreen();
         setMenu(null);
-        return setFinding((was) => !was);
-      }
+        setHelp(false);
+        setFinding((was) => !was);
+      };
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") return find();
       if (event.key === "Escape") {
-        if (document.fullscreenElement) return;
-        if (menu || finding || adding || over || pop) return quiet();
+        // The same press can end full screen first.
+        if (document.fullscreenElement || performance.now() - leftFull.current < 400) return;
+        if (menu || finding || adding || over || pop || help) return quiet();
         if (soon) return setSoon(null);
         if (!busy(event) && route.page === "watch") return goBack();
         return;
       }
-      if (busy(event) || event.metaKey || event.ctrlKey || event.altKey || menu || finding || adding) return;
-      if (event.key === "/") {
+      // One more key turns the arrows to chapters: option on a Mac, control elsewhere.
+      const jump = mac() ? event.altKey : event.ctrlKey;
+      if (busy(event) || event.metaKey || (event.ctrlKey && !jump) || (event.altKey && !jump) || menu || finding || adding) return;
+      if (help) return event.key === "?" ? setHelp(false) : undefined;
+      if (event.key === "/") return find();
+      if (event.key === "?") return act({ type: "help" });
+      const watching = route.page === "watch";
+      if (watching && event.key === "n") {
         event.preventDefault();
-        return setFinding(true);
-      }
-      if (route.page !== "watch") return;
-      if (event.key === "n") {
-        event.preventDefault();
+        if (document.fullscreenElement) void document.exitFullscreen();
         setSide("notes");
         return setFocus((was) => was + 1);
       }
-      const action = watchAction(event.key, event.shiftKey);
-      if (!action || !reel) return;
+      const action = watchAction(event.key, event.shiftKey, jump);
+      if (!action || !reel || !(watching || (ANYWHERE.has(event.key) && !jump))) return;
+      if (action.type === "volume" && scrolls(pressed.current)) return;
       event.preventDefault();
-      if (action.type === "next") return nextVid ? play(nextVid) : undefined;
-      if (action.type === "previous") return goBack();
-      tube.current?.run(action);
+      if (event.key !== " ") return act(action, "key");
+      // The space bar starts and stops when it comes up again. Held down, it plays at twice the speed.
+      if (!event.repeat && !space.current) space.current = window.setTimeout(() => hold(true), HOLD);
+    };
+    const onUp = (event: KeyboardEvent) => {
+      if (event.key !== " " || !space.current) return;
+      window.clearTimeout(space.current);
+      space.current = 0;
+      if (pace.current !== null) hold(false);
+      else act({ type: "toggle" }, "key");
+    };
+    const left = () => {
+      window.clearTimeout(space.current);
+      space.current = 0;
+      hold(false);
     };
     window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [menu, finding, adding, over, pop, soon, route.page, quiet, goBack, reel, nextVid, play]);
+    window.addEventListener("keyup", onUp);
+    window.addEventListener("blur", left);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      window.removeEventListener("keyup", onUp);
+      window.removeEventListener("blur", left);
+    };
+  }, [menu, finding, adding, over, pop, soon, help, route.page, quiet, goBack, reel, act, hold]);
+
+  useEffect(() => {
+    if (full) return () => void (leftFull.current = performance.now());
+  }, [full]);
 
   // A press anywhere else closes what is open. One on the video itself only shows as the page losing focus.
   useEffect(() => {
@@ -459,10 +686,39 @@ export function App({ first }: { first: First }) {
   );
 
   const current = playing ? video(playing) : undefined;
-  // Nothing may lie on top of YouTube's player, so it makes room while someone searches.
-  const mini = Boolean(reel) && (route.page !== "watch" || ((finding || adding !== null) && !phone));
+  // The player makes room while someone searches, so that nothing covers it.
+  const mini = Boolean(reel) && (route.page !== "watch" || ((finding || adding !== null || help) && !phone));
   const show = reel && (route.page === "watch" ? playing === route.vid || !shown : true);
   const section = route.page === "section" ? sectionAt(shelf.sections, route.id, route.part) : undefined;
+  /** What the page has to say for a moment. */
+  const word = soon ? (
+    <>
+      <span className="cut">
+        Next in {soon.left}: {video(soon.vid)?.t}
+      </span>
+      <button type="button" onClick={() => setSoon(null)}>Stay here</button>
+    </>
+  ) : said ? (
+    <>
+      <span className="cut">{said.text}</span>
+      {said.action ? (
+        <button
+          type="button"
+          onClick={() => {
+            said.action!.run();
+            setSaid(null);
+          }}
+        >
+          {said.action.text}
+        </button>
+      ) : null}
+    </>
+  ) : reel?.theirs && !deaf ? (
+    <>
+      <span className="cut">These are YouTube’s controls. The quality is behind the gear</span>
+      <button type="button" onClick={() => remake(false)}>Done</button>
+    </>
+  ) : null;
 
   return (
     <AppContext.Provider value={api}>
@@ -534,8 +790,48 @@ export function App({ first }: { first: First }) {
         <aside className="side" key={view} aria-label={view === "explore" ? "Topics" : view === "series" ? "Series" : "Sections"}>
           <div>{view === "explore" ? <TopicNav /> : view === "series" ? <SeriesNav /> : <Nav last={last} />}</div>
         </aside>
+        {route.page === "watch" && shown ? (
+          <div className="band">
+            <Pic vid={route.vid} size="large" eager />
+          </div>
+        ) : null}
         {reel && show ? (
-          <Tube key={reel.key} ref={tube} reel={reel} vid={playing ?? reel.vid} title={current?.t ?? "YouTube video"} poster={thumb(playing ?? reel.vid, "medium")} flipRef={flip} small={mini} onEnd={onEnd}>
+          <Tube
+            key={reel.key}
+            ref={tube}
+            reel={reel}
+            vid={playing ?? reel.vid}
+            title={current?.t ?? "YouTube video"}
+            poster={thumb(playing ?? reel.vid, "medium")}
+            paid={Boolean(detailNow?.paid)}
+            flipRef={flip}
+            small={mini}
+            onEnd={onEnd}
+            onDeaf={() => (setDeaf(true), remake(true))}
+            controls={
+              <Controls
+                act={act}
+                vid={playing ?? reel.vid}
+                title={current?.t ?? ""}
+                paid={Boolean(detailNow?.paid)}
+                marks={marks}
+                next={nextVid ? video(nextVid) : undefined}
+                before={beforeVid ? video(beforeVid) : undefined}
+                small={mini}
+                full={full}
+                wide={my.wide && side === "next"}
+                sign={sign}
+                hop={hop}
+                fast={fast}
+                hold={hold}
+                loop={loop}
+                sleep={sleep}
+                set={{ loop: setLoop, sleep: setSleep, theirs: remake }}
+              >
+                {full ? word : null}
+              </Controls>
+            }
+          >
             <button type="button" className="cap" onClick={() => playing && go(to.watch(playing))}>
               <b className="two">{current?.t}</b>
               <span className="meta">
@@ -614,27 +910,18 @@ export function App({ first }: { first: First }) {
       {menu ? <Menu {...menu} close={() => setMenu(null)} /> : null}
       {finding ? <Spotlight close={() => setFinding(false)} learn={(found) => setOthers((was) => withSheet(was, found))} /> : null}
       {adding ? <AddTo vid={adding} close={() => setAdding(null)} /> : null}
-      {soon ? (
-        <div className="toast" role="status">
-          <span className="cut">
-            Next in {soon.left}: {video(soon.vid)?.t}
-          </span>
-          <button type="button" onClick={() => setSoon(null)}>Stay here</button>
-        </div>
-      ) : said ? (
-        <div className="toast" role="status" key={said.id}>
-          <span className="cut">{said.text}</span>
-          {said.action ? (
-            <button
-              type="button"
-              onClick={() => {
-                said.action?.run();
-                setSaid(null);
-              }}
-            >
-              {said.action.text}
-            </button>
-          ) : null}
+      {help ? (
+        <>
+          <div className="veil" onPointerDown={() => setHelp(false)} />
+          <div className="spot help" role="dialog" aria-label="Keys for the player" tabIndex={-1} ref={(node) => node?.focus({ preventScroll: true })}>
+            <h2>Keys for the player</h2>
+            <Keys />
+          </div>
+        </>
+      ) : null}
+      {word && !full ? (
+        <div className="toast" role="status" key={soon ? "soon" : said?.id}>
+          {word}
         </div>
       ) : null}
     </AppContext.Provider>
@@ -689,7 +976,7 @@ function Right({ side, setSide, setFocus, mini, narrow, toggle, full, bye }: { s
     return (
       <div className="right">
         <h2>Playing</h2>
-        <button type="button" className="btn round" aria-label="Back to the video" title="Back to the video" onClick={full}>
+        <button type="button" className="btn round" aria-label="Back to the video" title="Back to the video (I)" onClick={full}>
           <Icon name="fullscreen-2-line" />
         </button>
         <button type="button" className="btn round" aria-label="Stop and close" title="Stop and close" onClick={bye}>
@@ -783,4 +1070,3 @@ function Menu({ anchor, label, items, close }: OpenMenu & { close: () => void })
     </div>
   );
 }
-

@@ -115,8 +115,8 @@ export type Sheet = {
 /** A moment worth jumping to, in seconds. */
 export type Moment = { at: number; label: string };
 
-/** The long text for one video's page, and the video itself for one the shelf does not have. `fold`: keep it closed until asked, because reading it would spoil the listening. */
-export type Detail = { about?: string; moments?: Moment[]; fold?: boolean; said?: Said; study?: Study; video?: Video; channel?: Channel };
+/** The long text for one video's page, and the video itself for one the shelf does not have. `fold`: keep it closed until asked, because reading it would spoil the listening. `chapters` are the video's own, for the line in the player, and `paid` says that someone paid to be in it. */
+export type Detail = { about?: string; moments?: Moment[]; chapters?: Moment[]; paid?: boolean; fold?: boolean; said?: Said; study?: Study; video?: Video; channel?: Channel };
 
 /** A piece of a line: words, bold words, a moment in the video, or a link. */
 export type Bit = string | { b: string } | { at: number; x: string } | { href: string; x: string };

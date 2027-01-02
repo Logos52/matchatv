@@ -145,6 +145,13 @@ export function usePlaceState<T>(name: string, first: T): [T, (next: T) => void]
 /** False while the page is still the one the server sent, true from then on. */
 export const useLive = (): boolean => useSyncExternalStore(() => () => undefined, () => true, () => false);
 
+const heardFull = (listener: () => void) => {
+  document.addEventListener("fullscreenchange", listener);
+  return () => document.removeEventListener("fullscreenchange", listener);
+};
+/** True while the player fills the whole screen. */
+export const useFull = (): boolean => useSyncExternalStore(heardFull, () => document.fullscreenElement !== null, () => false);
+
 export function useMedia(query: string): boolean {
   return useSyncExternalStore(
     (listener) => {

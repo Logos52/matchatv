@@ -244,12 +244,131 @@ a.by{position:relative;z-index:1}a.by:hover{color:var(--md);text-decoration:unde
 
 /* the player itself is one piece that is never taken apart, so a video keeps playing while the page around it
    changes. Large, it lies over its place in the sheet. Small, it moves to the top of the right side.
-   YouTube asks for 200 pixels each way at least, and for nothing on top of it. */
+   YouTube asks for 200 pixels each way at least. */
 .tube{grid-column:3;grid-row:2;z-index:2;align-self:start;justify-self:center;width:var(--w);margin-top:20px;transform-origin:0 0}
 .screen{position:relative;aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000}
 .screen iframe{position:relative;display:block;width:100%;height:100%;border:0}.screen img{position:absolute;inset:0}
-.screen:fullscreen{border-radius:0}
 .tube .cap,.tube .bye{display:none}
+
+/* in the frame YouTube writes its title and a few buttons for a moment. --z shows the frame smaller than it is laid out, and --x
+   makes it wider than the picture, so that none of it can be seen (tube.tsx). The picture and the captions stay as they are */
+.screen[data-own] iframe{position:absolute;top:0;left:0;max-width:none;zoom:var(--z,1)}.screen[data-plain] iframe{zoom:1}
+.screen[data-own][data-words] iframe{left:calc(var(--x)*-1);width:calc(100% + var(--x)*2)}
+.screen[data-own][data-aside] iframe{left:0;width:100%;zoom:1}
+
+/* the letters in the player are YouTube's too. Everything else on the page has the device's own */
+@font-face{font-family:Roboto;font-weight:100 900;font-display:swap;src:url(./fonts/roboto-latin-ext.woff2) format("woff2");unicode-range:U+0,U+D,U+20,U+A0,U+100-130,U+132-151,U+154-17F,U+18F,U+192,U+1A0-1A1,U+1AF-1B0,U+1F0,U+1FA-1FF,U+218-21B,U+237,U+259,U+2BC,U+2C7,U+2C9,U+2DD,U+2F3,U+300-301,U+303,U+309,U+323,U+1E00-1E01,U+1E3E-1E3F,U+1E80-1E85,U+1E9E,U+1EF2-1EF9,U+2020,U+20A3-20A4,U+20A6-20AB,U+20B1,U+20B9-20BA,U+20BC-20BD,U+20C1,U+2113}
+@font-face{font-family:Roboto;font-weight:100 900;font-display:swap;src:url(./fonts/roboto-vietnamese.woff2) format("woff2");unicode-range:U+0,U+D,U+20,U+A0,U+102-103,U+110-111,U+128-129,U+168-169,U+1A0-1A1,U+1AF-1B0,U+300-301,U+303,U+309,U+323,U+1EA0-1EF9,U+20AB}
+@font-face{font-family:Roboto;font-weight:100 900;font-display:swap;src:url(./fonts/roboto-latin.woff2) format("woff2");unicode-range:U+0,U+D,U+20-7E,U+A0-FF,U+131,U+152-153,U+1FA-1FB,U+2BC,U+2C6,U+2DA,U+2DC,U+300-301,U+303,U+309,U+323,U+1EA0-1EA1,U+1EA4-1EAD,U+1EB8-1EB9,U+1EBE-1EC7,U+1ECC-1ECD,U+1ED0-1ED9,U+2002,U+2009,U+200B,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2032-2033,U+2039-203A,U+2044,U+20AC,U+2122,U+2212,U+FEFF,U+FFFD}
+
+/* the controls in the picture, for a mouse: YouTube's buttons in YouTube's places, sizes and colors, and not in the page's.
+   A finger gets YouTube's own. --pill is how high a button is, --low how far it stands from the bottom, --up how far the line stands above it */
+.over{--pill:40px;--low:8px;--up:9px;--shade:rgb(0 0 0/.3);--panel-in:rgb(0 0 0/.6);position:absolute;inset:0;container:over/size;font:400 14px/1.3 Roboto,Arial,sans-serif;letter-spacing:0;color:#fff;text-shadow:0 0 2px rgb(0 0 0/.5);-webkit-user-select:none;user-select:none}
+.tube:fullscreen .over{--pill:48px;--low:12px;--up:13px}
+.over:not([data-show]){cursor:none}.tube:focus-visible{outline:0}.over :focus-visible{outline:2px solid #fff;outline-offset:-3px}.over[data-mouse] .set :focus-visible{outline:0}
+.press{position:absolute;inset:0}
+.cover{position:absolute;inset:0;background:#000}.cover img{position:absolute;inset:auto;top:50%;left:50%;translate:-50% -50%;width:min(100cqw,100cqh*16/9);height:auto;aspect-ratio:16/9}.cover img[hidden]{display:none}
+.glyph{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.glyph .f{fill:currentColor;stroke:none}
+.deck{position:absolute;inset:auto 12px 0;padding-bottom:var(--low);opacity:0;pointer-events:none;transition:opacity .1s cubic-bezier(.4,0,1,1)}
+.over[data-show] .deck,.deck:has(:focus-visible){opacity:1;pointer-events:auto;transition:opacity .25s cubic-bezier(0,0,.2,1)}
+/* moving with the keys brings only the line back */
+.over[data-hop]:not([data-show]) .deck:not(:has(:focus-visible)){opacity:1}.over[data-hop]:not([data-show]) .row:not(:has(:focus-visible)){visibility:hidden}
+
+.line{--at:0;--red:#f03;position:relative;height:4px;margin-bottom:var(--up)}
+.line i{position:absolute;inset:0 auto 0 calc(var(--s)*100%);width:calc(var(--l)*100% - 4px);overflow:hidden;background:rgb(40 40 40/.6);transition:scale .2s cubic-bezier(.05,0,0,1)}
+.line i:first-of-type{border-radius:3px 0 0 3px}.line i:last-of-type{width:calc(var(--l)*100%);border-radius:0 3px 3px 0}.line i:only-of-type{border-radius:3px}
+.line i b{position:absolute;inset:0 auto 0 calc(var(--s)/var(--l)*-100%);width:calc(100%/var(--l));transform-origin:0 50%}
+.line .got{background:rgb(255 255 255/.4);transform:scaleX(var(--got))}
+.line .aim{background:rgb(255 255 255/.5);transform:scaleX(var(--aim));opacity:0}.line:hover .aim{opacity:1}
+.line .done{background:linear-gradient(90deg,var(--red) 80%,#ff2791);transform:scaleX(var(--at))}
+.line:hover i,.over:has(.line input:active) .line i{scale:1 1.5}.line:hover i[data-on]{scale:1 2.5}
+.line u{position:absolute;top:-4px;left:calc(var(--at)*100%);width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--red);transition:scale .2s cubic-bezier(.05,0,0,1)}.line:hover u{scale:1.67}
+.line em{position:absolute;top:-14px;left:clamp(22px,var(--at)*100%,100% - 22px);min-width:44px;height:32px;padding:0 12px;translate:-50% 0;border-radius:16px;background:linear-gradient(90deg,var(--red) 80%,#ff2791);font-size:12px;line-height:32px;font-weight:500;font-style:normal;text-align:center;text-shadow:none;animation:hop .1s cubic-bezier(.05,0,0,1)}
+@keyframes hop{from{scale:.4}}
+.line input{-webkit-appearance:none;appearance:none;position:absolute;inset:-12px 0 auto;width:100%;height:22px;margin:0;opacity:0;cursor:pointer}.line input::-webkit-slider-thumb{-webkit-appearance:none;width:1px;height:22px}.line input::-moz-range-thumb{width:1px;height:22px;border:0}.line:has(:focus-visible) u{outline:2px solid #fff;outline-offset:2px}
+.tip{position:absolute;bottom:18px;display:flex;gap:8px;max-width:100%;padding:8px 16px;border-radius:18px;background:var(--shade);font-size:13px;line-height:15px;font-weight:500;white-space:nowrap;pointer-events:none}.tip b{font-weight:500;font-variant-numeric:tabular-nums}
+
+.row{display:flex;align-items:center;height:var(--pill)}
+.pill{display:flex;align-items:center;flex:none;height:var(--pill);border-radius:28px;background:var(--shade)}.ways,.ends{padding:0 4px}
+.tool{position:relative;display:grid;place-items:center;flex:none;width:48px;height:var(--pill);border-radius:28px}.tool>.glyph{position:relative;filter:drop-shadow(0 0 1px rgb(0 0 0/.8))}.tool:is(.main,.loud *){width:var(--pill)}
+.tool::after,.pill:is(.time,.chapter)::after{content:"";position:absolute;inset:4px 0;border-radius:28px;transition:background-color .2s cubic-bezier(.05,0,0,1)}.tool.main::after,.pill:is(.time,.chapter)::after{inset:4px}.loud .tool::after{content:none}
+.tool:hover::after,.pill:is(.time,.chapter):hover::after{background:rgb(255 255 255/.1)}.tool:active::after,.pill:is(.time,.chapter):active::after{background:rgb(255 255 255/.2)}
+.tool:disabled{cursor:default}.tool:disabled>.glyph{opacity:.5}.tool:disabled::after{content:none}
+.row .ways{margin-left:8px}.row .loud{margin-left:12px}.row .time,.row .chapter{margin-left:8px}.row .ends{margin-left:8px}
+.loud{position:relative;padding-right:0;transition:padding .2s cubic-bezier(.05,0,0,1)}.loud::after{content:"";position:absolute;inset:4px;border-radius:28px;pointer-events:none;transition:background-color .2s cubic-bezier(.05,0,0,1)}.loud:hover::after{background:rgb(255 255 255/.1)}
+.loud input{-webkit-appearance:none;appearance:none;width:0;height:var(--pill);margin:0;opacity:0;background:none;cursor:pointer;transition:width .2s cubic-bezier(.05,0,0,1),opacity .2s}
+.loud:is(:hover,:has(:focus-visible),:has(input:active)){padding-right:16px}.loud:is(:hover,:has(:focus-visible),:has(input:active)) input{width:55px;opacity:1}
+.loud input::-webkit-slider-runnable-track{height:2px;border-radius:1px;background:linear-gradient(90deg,#fff var(--v),rgb(255 255 255/.3) 0)}.loud input::-webkit-slider-thumb{-webkit-appearance:none;width:12px;height:12px;margin-top:-5px;border-radius:50%;background:#fff;box-shadow:0 0 1px rgb(0 0 0/.8)}
+.loud input::-moz-range-track{height:2px;border-radius:1px;background:linear-gradient(90deg,#fff var(--v),rgb(255 255 255/.3) 0)}.loud input::-moz-range-thumb{width:12px;height:12px;border:0;border-radius:50%;background:#fff}
+.time{position:relative;padding:0 16px;white-space:pre;font-variant-numeric:tabular-nums}.time b{font-weight:500}.tube:fullscreen .time{font-size:16px}
+.on-air{font-weight:500}.on-air::before{content:"";width:6px;height:6px;margin-right:6px;border-radius:50%;background:#f03}
+.chapter{position:relative;flex:0 1 auto;min-width:0;gap:2px;padding:0 12px 0 16px;font-size:13px;font-weight:500}.chapter .glyph{width:18px;height:18px}.tube:fullscreen .chapter{font-size:16px}
+/* YouTube's captions can't be lifted over the controls as on youtube.com, so the buttons cover the words under them */
+.over[data-words] .pill{background:rgb(0 0 0/.5);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px)}
+/* what a button is for, and its key, above the line */
+.hint{position:absolute;bottom:calc(100% + var(--up) + 13px);left:50%;translate:-50% 0;display:flex;align-items:center;padding:5px 9px;border-radius:8px;background:var(--shade);font-size:13px;line-height:17px;font-weight:500;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .1s}
+.tool:is(:hover,:focus-visible)>.hint{opacity:1}[data-open] .hint,.mid .hint{display:none}.main .hint{left:0;translate:0 0}.last .hint{left:auto;right:0;translate:0 0}
+.hint kbd{display:inline-block;min-width:17px;margin-left:4px;padding:0 3px;border:1px solid rgb(255 255 255/.5);border-radius:4px;font:inherit;font-size:11px;line-height:15px;text-align:center}
+.hint.shows{flex-direction:column;gap:8px;width:206px;padding:6px;border-radius:12px;color:#aaa;text-transform:uppercase}.hint.shows>span{display:flex;align-items:center;height:27px}.hint.shows kbd{color:#fff}.hint.shows img{position:static;width:194px;height:113px;object-fit:cover;border-radius:8px}
+.ways>.tool:first-child>.shows{left:calc(-12px - var(--pill));translate:0 0}
+.gear>.glyph{transition:rotate .1s cubic-bezier(.4,0,1,1)}.gear[aria-expanded=true]>.glyph{rotate:30deg}
+
+/* in the middle: what a key did, the ring while it waits, and where to press to begin */
+.sign{position:absolute;inset:0;pointer-events:none}.sign>span{position:absolute;top:50%;left:50%;display:grid;place-items:center;width:78px;height:78px;margin:-39px 0 0 -39px;border-radius:50%;background:var(--panel-in);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);animation:sign 1s cubic-bezier(.05,0,0,1) forwards}.sign .glyph{width:32px;height:32px}
+.sign>b{position:absolute;top:10%;left:50%;translate:-50% 0;padding:10px 20px;border-radius:3px;background:var(--panel-in);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);font-size:19px;line-height:25px;font-weight:400;white-space:nowrap;animation:said 1s cubic-bezier(.05,0,0,1) forwards}
+@keyframes sign{0%{opacity:0}25%,75%{opacity:1;scale:1.33}to{opacity:0;scale:1}}@keyframes said{0%,to{opacity:0}25%,75%{opacity:1}}
+.twice{position:absolute;top:20px;left:50%;translate:-50% 0;display:flex;align-items:center;gap:4px;height:32px;padding:0 16px;border-radius:18px;background:var(--panel-in);font-weight:500;pointer-events:none}.twice .glyph{width:18px;height:18px}
+.ring{position:absolute;top:50%;left:50%;width:64px;height:64px;margin:-32px 0 0 -32px;border:5px solid rgb(255 255 255/.85);border-right-color:transparent;border-radius:50%;pointer-events:none;animation:ring 1s linear infinite}@keyframes ring{to{rotate:1turn}}
+.start{position:absolute;top:50%;left:50%;display:grid;place-items:center;width:78px;height:78px;margin:-39px 0 0 -39px;border-radius:50%;background:var(--panel-in);pointer-events:none}.start .glyph{width:36px;height:36px}
+/* at the top: the title in full screen, and the notice of paid promotion */
+.over>.title{position:absolute;top:20px;left:36px;max-width:60%;font-size:20px;line-height:28px;font-weight:600;text-shadow:0 0 3px #000;opacity:0;pointer-events:none;transition:opacity .1s}.over[data-show]>.title{opacity:1;transition:opacity .25s}
+.paid{position:absolute;top:8px;left:12px;padding:4px 8px;border-radius:12px;background:var(--panel-in);line-height:20px;font-weight:500;color:#eee;animation:fade .25s}.tube:fullscreen .paid{left:24px}.tube:fullscreen .over[data-show]>.paid{top:56px}
+.says{position:absolute;bottom:96px;left:50%;translate:-50% 0;display:flex;align-items:center;gap:14px;max-width:calc(100% - 48px);padding:10px 18px;border-radius:20px;background:rgb(0 0 0/.75);font-weight:500}.says button{flex:none;font-weight:620}
+
+/* the settings behind the gear, the chapters, and the menu of the right mouse button */
+.set{position:absolute;right:12px;bottom:calc(var(--pill) + var(--low) + var(--up) + 5px);overflow:hidden;border-radius:12px;background:var(--panel-in);transition:width .25s cubic-bezier(.4,0,.2,1),height .25s cubic-bezier(.4,0,.2,1);animation:fade .1s}
+.set .in{width:251px;max-height:calc(100cqh - var(--pill) - var(--low) - var(--up) - 17px);display:flex;flex-direction:column}.set .in[data-view=settings]{width:328px}.set .in:is([data-view=speed],[data-view=quality],[data-view=chapters]){width:330px}
+.set .in[data-from]{animation:in .25s cubic-bezier(.4,0,.2,1)}.set .in[data-from=left]{--way:-100%}@keyframes in{from{translate:var(--way,100%) 0}}
+.set header{display:flex;align-items:center;flex:none;height:57px;padding:0 8px;border-bottom:1px solid rgb(255 255 255/.2);font-size:12px;font-weight:500}.set header button{display:flex;align-items:center;gap:8px;height:40px;padding:0 8px;border-radius:8px;font-weight:500}.set header b{padding:0 8px;font-weight:500}.set header .glyph{width:18px;height:18px}.set header .options{margin-left:auto;text-decoration:underline}
+.list{flex:1;min-height:0;padding:8px;overflow:hidden auto;scrollbar-width:thin;scrollbar-color:rgb(255 255 255/.3) transparent}
+.set .list>button,.right-click button{display:flex;align-items:center;width:100%;min-height:48px;padding:6px 12px 6px 35px;border-radius:8px;font-size:14px;text-align:left;color:#eee;position:relative}
+.set button:hover:not(:disabled){background:rgb(255 255 255/.1)}.set .list>button>span{flex:1}.set .list i{margin-left:12px;font-style:normal;color:rgb(255 255 255/.7);text-align:right}.set .list>button>.glyph:last-child:not(:first-child){width:16px;height:16px;margin:0 -4px 0 4px;color:rgb(255 255 255/.7)}
+.set .list>button[aria-checked=true]>.glyph{position:absolute;left:7px;width:20px;height:20px}
+.set button.lead{padding-left:8px}.set button.lead>.glyph:first-child{margin-right:24px}
+.set .words-in{padding:8px 8px 10px}.words-in p{line-height:1.45;color:rgb(255 255 255/.8)}.words-in button{height:36px;margin-top:12px;padding:0 16px;border-radius:18px;background:rgb(255 255 255/.1);font-weight:500}
+.pace{padding:16px 8px 10px;font-weight:500}.pace output{display:block;font-size:18px;line-height:22px;font-weight:700;text-align:center}.pace>div{display:flex;align-items:center;gap:16px;margin:24px 0}.pace>div button{flex:none;width:32px;height:32px;border-radius:50%;background:rgb(255 255 255/.1);font-size:22px;line-height:30px;font-weight:500;text-align:center}
+.pace input{-webkit-appearance:none;appearance:none;flex:1;min-width:0;height:24px;margin:0;background:none;cursor:pointer}.pace input::-webkit-slider-runnable-track{height:4px;border-radius:12px;background:linear-gradient(90deg,#fff var(--v),#909090 0)}.pace input::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:#fff}.pace input::-moz-range-track{height:4px;border-radius:12px;background:linear-gradient(90deg,#fff var(--v),#909090 0)}.pace input::-moz-range-thumb{width:16px;height:16px;border:0;border-radius:50%;background:#fff}
+.pace ul{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;font-size:11px;text-align:center;color:rgb(255 255 255/.7)}.pace li button{display:block;width:100%;height:32px;margin-bottom:4px;border-radius:16px;background:rgb(255 255 255/.1);font-size:12px;font-weight:500;text-align:center;color:#fff}.pace li button[aria-pressed=true]{background:rgb(255 255 255/.25)}
+.set.right-click{inset:0 auto auto 0;width:293px;max-width:100cqw;max-height:100cqh;padding:8px 0;overflow:hidden auto;-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);transition:none}.right-click button{min-height:40px;border-radius:0}.right-click button.lead{padding:0 12px}.right-click button.lead>.glyph:first-child{width:20px;height:20px;margin-right:14px}.right-click button>span{flex:1}.right-click button>.glyph:last-child{width:18px;height:18px}
+
+/* a narrow player keeps what is used most. The time makes room for the volume */
+@container over (max-width:720px){.chapter,.row:has(.loud:is(:hover,:has(:focus-visible),:has(input:active))) .time{display:none}}
+@container over (max-width:620px){.time[data-long] span{display:none}}
+@container over (max-width:560px){.row .ways{display:none}}
+@container over (max-width:440px){.ends .theater{display:none}}
+@container over (max-width:400px){.row .loud{display:none}}
+
+/* the small player: what is used most in the middle, and the line at the edge */
+.mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:20px;background:rgb(0 0 0/.4);opacity:0;pointer-events:none;transition:opacity .2s}.over[data-show] .mid,.mid:has(:focus-visible){opacity:1}.over[data-show] .mid .tool,.mid:has(:focus-visible) .tool{pointer-events:auto}.mid .tool,.mid .tool.main{width:48px;height:48px;border-radius:50%}.mid .tool::after{inset:0}.mid .main .glyph{width:34px;height:34px}
+[data-mini=yes] .line{position:absolute;inset:auto 0 0;margin:0}[data-mini=yes] .line i{border-radius:0}[data-mini=yes] .line:hover i,[data-mini=yes] .line:hover i[data-on]{scale:none}[data-mini=yes] .line u{scale:0}[data-mini=yes] .line:hover u{scale:1}[data-mini=yes] .tip{display:none}[data-mini=yes] .line em{top:-36px}[data-mini=yes] .ring{width:44px;height:44px;margin:-22px 0 0 -22px}
+
+/* theater mode: the player over the whole width of the window, as high as there is room for. The page scrolls under it */
+.band{display:none}
+@media (min-width:981px){
+  [data-wide] body:has([data-page=watch][data-side=next]){overflow:auto}
+  [data-wide] .app[data-page=watch][data-side=next]{--high:max(360px,min(100vw*9/16,100dvh - 169px));grid-template:56px var(--high) 1fr/8px 0 minmax(0,1fr) 372px;height:auto;min-height:100dvh}
+  [data-wide] .app[data-page=watch][data-side=next]>.bar{position:sticky;top:0;z-index:4;background:var(--win)}
+  [data-wide] .app[data-page=watch][data-side=next]>.band{display:block;grid-area:2/1/3/-1;background:#000}.band .pic{height:100%;width:auto;margin:0 auto;border-radius:0;box-shadow:none}
+  [data-wide] .app[data-page=watch][data-side=next]:not([data-mini=yes])>.tube{grid-area:2/1/3/-1;justify-self:stretch;width:auto;margin:0}
+  [data-wide] .app[data-page=watch][data-side=next]:not([data-mini=yes])>.tube:not(:fullscreen) .screen{height:var(--high);aspect-ratio:auto;border-radius:0}
+  [data-wide] .app[data-page=watch][data-side=next]>:is(.rail,.side),[data-wide] .app[data-page=watch][data-side=next][data-mini=yes] :is(.band .pic,.cap){display:none}
+  [data-wide] .app[data-page=watch][data-side=next]>.sheet{grid-row:3;margin-top:12px;overflow:visible}
+  [data-wide] .app[data-page=watch][data-side=next]>.panel{grid-row:3;padding-top:20px;overflow:visible}
+  [data-wide] [data-side=next] .stage{height:auto;padding-top:0}[data-wide] [data-side=next] .stage>.player{display:none}[data-wide] [data-side=next] .below{overflow:visible}[data-wide] [data-side=next] .below>div{width:auto;max-width:1000px;padding:24px 32px 40px}
+}
+@media (max-width:980px){.ends .theater{display:none}}.tube:fullscreen .ends .theater{display:none}
+.tube:fullscreen{background:#000}.tube:fullscreen .screen{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;border-radius:0}.tube:fullscreen>:not(.screen){display:none}
+
 [data-mini=yes] .tube{position:fixed;z-index:9;right:8px;top:56px;width:356px;margin:0}
 [data-mini=yes] .screen{aspect-ratio:auto;height:200px}
 [data-mini=yes] .tube .cap{display:block;width:100%;padding:11px 20px 0 14px}.cap b{font-size:14.5px;line-height:1.33;font-weight:590;letter-spacing:-.011em}.cap:hover b{color:var(--md)}
@@ -273,7 +392,7 @@ a.by{position:relative;z-index:1}a.by:hover{color:var(--md);text-decoration:unde
 .text{max-width:40em;font-size:15px;line-height:1.55;color:var(--text)}
 .text h2{margin:28px 0 4px;font-size:17px;font-weight:640;letter-spacing:-.016em;color:var(--ink)}.text p+p{margin-top:10px}
 .text a{color:var(--md);text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
-.keys{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;margin-top:8px}.keys dt{font-weight:560;color:var(--ink)}.keys dd{margin:0}
+.keys{columns:2 250px;column-gap:28px;margin-top:10px}.keys div{display:grid;grid-template-columns:84px 1fr;gap:12px;padding:4px 0;break-inside:avoid}.keys dt{font-weight:560;color:var(--ink)}.keys dd{margin:0}
 .none{padding:56px 0;text-align:center;color:var(--grey)}.none svg{margin:0 auto 12px;font-size:30px;color:var(--quiet)}.none b{display:block;margin-bottom:4px;font-size:16px;font-weight:620;color:var(--ink);letter-spacing:-.012em}.none p{max-width:26em;margin:0 auto}.none .btn{margin-top:16px;color:var(--ink)}
 
 /* settings */
@@ -305,6 +424,9 @@ a.by{position:relative;z-index:1}a.by:hover{color:var(--md);text-decoration:unde
 .spot [role=option]>svg{font-size:19px;justify-self:center;color:var(--c,var(--icon))}.spot .face{justify-self:center}
 .spot [aria-selected=true]{background:var(--fill2)}
 .spot [aria-selected=true] .n{color:var(--grey-on-fill,var(--grey))}
+.help{width:min(620px,calc(100vw - 32px));max-height:80vh;overflow:auto;padding:22px 26px 24px;color:var(--body)}.help:focus-visible{outline:0}.help h2{font-size:17px;font-weight:640;letter-spacing:-.016em;color:var(--ink)}
+/* the player has stepped aside for it, so it leaves that place free */
+[data-mini=yes]~.spot{left:max(326px,min(50vw,100vw - 702px))}
 .toast{position:fixed;z-index:13;left:50%;bottom:28px;translate:-50% 0;display:flex;align-items:center;gap:14px;max-width:calc(100vw - 32px);padding:10px 18px;border-radius:20px;background:rgb(40 40 44/.92);color:#fff;font-size:13.5px;font-weight:510;animation:pop .2s var(--ease)}
 .toast button{flex:none;font-weight:620;color:var(--m)}
 .tabs{display:none}
@@ -329,8 +451,9 @@ a.by{position:relative;z-index:1}a.by:hover{color:var(--md);text-decoration:unde
   .app[data-page=watch]:not([data-mini=yes])>.tube{grid-row:2/span 2;position:sticky;top:8px}
   .app[data-page=watch]>.rail{grid-row:2/span 2;position:sticky;top:0;height:calc(100dvh - 56px)}
 }
+@media (min-width:641px) and (max-width:1020px){[data-mini=yes]~.spot{top:16px}[data-mini=yes]~.spot>div{max-height:calc(100dvh - 410px)}[data-mini=yes]~.help{max-height:calc(100dvh - 340px)}}
 @media (max-width:640px){
-  body{background:var(--sheet)}
+  body{background:var(--sheet)}[data-mini=yes]~.spot{left:50%}
   .app,.app[data-panel=shut],.app[data-mini=yes],.app[data-page=watch]{display:block;height:auto;min-height:100dvh;padding-bottom:calc(66px + env(safe-area-inset-bottom))}.app>.rail,.side,.app:not([data-page=watch])>.panel{display:none}
   .bar{position:sticky;top:0;z-index:5;height:52px;padding:0 12px 0 16px;grid-template-columns:minmax(0,1fr) auto;gap:8px;background:var(--bar);backdrop-filter:blur(20px)}.brand,[data-page=watch] .brand{width:auto;margin:0 6px 0 0;white-space:nowrap}.brand img{margin:0 9px 0 0;width:26px;height:26px}.brand:has(+.back){font-size:0;margin-right:0}.brand:has(+.back) img{margin-right:4px}.back{margin:0;height:40px}
   .bar .find{width:40px;height:40px;padding:0;justify-content:center;border-radius:50%;background:none;color:var(--ink)}.bar .find svg{font-size:21px}.bar .find span,.bar .find kbd,.bar>.right{display:none}

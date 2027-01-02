@@ -45,9 +45,18 @@ export type My = {
   auto: boolean;
   /** Pause the video while a note is being written. */
   pause: boolean;
+  /** Theater mode: the player over the whole width. */
+  wide: boolean;
+  /** How loud, 0 to 100, and whether it was off. */
+  sound: { volume: number; muted: boolean };
+  /** Captions. `lang` is the language chosen last, empty for YouTube's own choice. `size` goes from -1 to 3, and 0 is normal. */
+  captions: { on: boolean; lang: string; size: number };
 };
 
 export const KEY = "matcha.v1";
+
+/** How large captions can be: YouTube's own numbers. */
+export const SIZES = [-1, 0, 1, 2, 3];
 
 export const EMPTY: My = {
   cards: {},
@@ -69,6 +78,9 @@ export const EMPTY: My = {
   panel: "open",
   auto: true,
   pause: true,
+  wide: false,
+  sound: { volume: 100, muted: false },
+  captions: { on: true, lang: "", size: 0 },
 };
 
 const isObject = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
@@ -83,6 +95,16 @@ function table<T>(value: unknown, read: (item: unknown) => T | undefined): Recor
     if (good !== undefined) out[key] = good;
   }
   return out;
+}
+
+function soundIn(value: unknown): My["sound"] {
+  if (!isObject(value)) return EMPTY.sound;
+  return { volume: number(value.volume) ? Math.min(100, Math.round(value.volume)) : EMPTY.sound.volume, muted: value.muted === true };
+}
+
+function captionsIn(value: unknown): My["captions"] {
+  if (!isObject(value)) return EMPTY.captions;
+  return { on: value.on !== false, lang: typeof value.lang === "string" ? value.lang.slice(0, 20) : "", size: SIZES.find((size) => size === value.size) ?? 0 };
 }
 
 /** Reads what was stored, or a backup. Anything that is not in the right shape is left out. */
@@ -112,6 +134,9 @@ export function read(value: unknown): My {
     panel: value.panel === "shut" ? "shut" : "open",
     auto: value.auto !== false,
     pause: value.pause !== false,
+    wide: value.wide === true,
+    sound: soundIn(value.sound),
+    captions: captionsIn(value.captions),
   };
 }
 
