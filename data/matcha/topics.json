@@ -141,10 +141,18 @@
     },
     "cheating-the-hardware": {
       "about": "How game developers got around tiny RAM, few colors and slow disks, from Asteroids to Super Mario 64, in roughly chronological order.",
-      "intro": "Hacker News never gets tired of stories about game developers beating hardware that should not have been able to run their game. This list goes in rough order of the hardware: vector monitors, CGA, 8-bit palettes, the Game Boy, the 90s software renderers and the N64. It ends with modern programmers who go back to old consoles by choice.",
+      "intro": "Hacker News never gets tired of stories about game developers beating hardware that should not have been able to run their game. This list goes in rough order of the hardware: vector monitors, CGA, the Game Boy, the 90s software renderers and the N64. It ends with modern programmers who go back to old consoles by choice.",
       "notes": {
         "ZZs2HUW9tDA": "A three-minute anecdote about a crash handler that sends a CPU fault to the level select, a small example of defensive engineering."
       }
+    },
+    "systems-and-databases": {
+      "about": "The deep technical talks HN recommends for learning how real systems work: databases, consensus, testing distributed code, performance and keeping production running.",
+      "intro": "These are the talks Hacker News points to when someone wants to know how real systems work underneath. It opens with a friendly story about scaling Dropbox. Then it moves through databases and storage, consensus and distributed data, running at scale, and performance. It ends with what happens when systems fail and how the people running them cope."
+    },
+    "speedrunners-are-reverse-engineers": {
+      "about": "From one Mario Kart shortcut to running Flappy Bird inside Super Mario World with only a controller: how players took their games apart.",
+      "intro": "HN likes speedrunning less as a sport than as people reverse engineering a game in public. This list starts with an easy way into speedrunning history, then moves to collision physics, then to arbitrary code execution done with controller inputs, then to cracking random number generators. It ends with a five-hour history for anyone who has stopped resisting."
     }
   }
 }

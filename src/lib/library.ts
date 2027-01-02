@@ -4,6 +4,7 @@
 import fs from "node:fs";
 import path from "node:path";
 
+import { cutVideos } from "@/lib/cut-videos";
 import { fit } from "@/lib/match";
 import { readKeepOut } from "@/lib/matcha/keep-out";
 import type { Said } from "@/lib/shelf-types";
@@ -31,13 +32,14 @@ export type Entry = {
 let entries: Entry[] | null = null;
 let byVid: Map<string, Entry> | null = null;
 
-/** Every video, without the creators on the keep-out list and without what is gone from YouTube. */
+/** Every video, without the creators on the keep-out list, without what is gone from YouTube, and without the videos cut by curation. */
 export function library(): Entry[] {
   if (entries) return entries;
   const { keepOut } = readKeepOut();
   const all = JSON.parse(fs.readFileSync(path.join(ROOT, "index.json"), "utf8")) as Entry[];
   const gone = new Set((JSON.parse(fs.readFileSync(path.join(process.cwd(), "data", "matcha", "gone.json"), "utf8")) as { videos: string[] }).videos);
-  return (entries = all.filter((entry) => !keepOut.slugs.has(entry.channelSlug) && !gone.has(entry.vid)));
+  const cut = cutVideos();
+  return (entries = all.filter((entry) => !keepOut.slugs.has(entry.channelSlug) && !gone.has(entry.vid) && !cut.has(entry.vid)));
 }
 
 export function entry(vid: string): Entry | undefined {

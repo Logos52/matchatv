@@ -4,6 +4,7 @@
 
 import { unstable_cache } from "next/cache";
 
+import { isCut, withoutCutUploadMap } from "@/lib/cut-videos";
 import { lasting } from "@/lib/explore";
 import { tidy } from "@/lib/shelf";
 import { NOTHING_EXTRA, type Extra, type Shelf, type Video } from "@/lib/shelf-types";
@@ -32,9 +33,9 @@ async function or<T>(answer: Promise<T>, instead: T): Promise<T> {
   }
 }
 
-/** Uploads in the shape of the shelf. One the shelf already has stands there. */
+/** Uploads in the shape of the shelf. One the shelf already has stands there. Cut videos stay off. */
 export function onShelf(shelf: Shelf, id: string, found: readonly Upload[]): Video[] {
-  return found.flatMap(({ vid, title, when, seconds }) => (shelf.videos[vid] ? [] : [{ v: vid, t: tidy(title, shelf.channels[id].name), c: id, d: when.slice(0, 10), n: seconds }]));
+  return found.flatMap(({ vid, title, when, seconds }) => (shelf.videos[vid] || isCut(vid) ? [] : [{ v: vid, t: tidy(title, shelf.channels[id].name), c: id, d: when.slice(0, 10), n: seconds }]));
 }
 
 /** Pages made in the same few minutes share one answer, so building the whole site asks YouTube once. */
@@ -75,7 +76,8 @@ async function ask(shelf: Shelf): Promise<Asked> {
     if (face) faces[id] = face;
     if (list) channelOf.set(list, id);
   }
-  const all = channelOf.size ? await or(keptUploads([...channelOf.keys()].sort()), {}) : {};
+  // Filter after the cache is read, so uploads kept from before a cut still leave.
+  const all = withoutCutUploadMap(channelOf.size ? await or(keptUploads([...channelOf.keys()].sort()), {}) : {});
   const since = new Date(Date.now() - DAYS * 24 * HOUR * 1000).toISOString();
   const fresh = recent(all, since, EACH, MOST).flatMap((upload) => onShelf(shelf, channelOf.get(upload.list)!, [upload]));
   return { extra: { faces, lengths: long, fresh }, latest: new Map(Object.entries(all).map(([list, videos]) => [channelOf.get(list)!, videos])) };

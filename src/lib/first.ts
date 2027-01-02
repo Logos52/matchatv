@@ -2,6 +2,7 @@
 
 import type { First } from "@/components/app";
 import { freshFirst, others, pinned, sectionAt, seriesOf } from "@/lib/derive";
+import { isCut } from "@/lib/cut-videos";
 import { allSeries, bestOf, inTopic } from "@/lib/explore";
 import { getExtra, getFarLengths, getLatest } from "@/lib/extra";
 import { entry, library, search, texts, type Entry } from "@/lib/library";
@@ -118,6 +119,8 @@ async function getText(vid: string): Promise<Detail | null> {
     return { ...long, video, channel: shelf.channels[video.c] ? undefined : { name: item.channel, count: 0 } };
   }
   if (shelf.videos[vid]) return {};
+  // A cut video is not brought back as a kept upload.
+  if (isCut(vid)) return null;
   // A new upload that someone kept. It is shown when its channel is one of ours.
   const found = await lookUp(vid);
   const id = found?.handle?.toLowerCase();

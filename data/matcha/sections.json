@@ -10,7 +10,6 @@
     {"name": "Mochi UX", "group": "Learn", "icon": "cursor-3-fill", "color": "fuchsia"},
     {"name": "Wiki Desk Notes", "group": "Learn", "icon": "notebook-fill", "color": "sky"},
     {"name": "Fixxit Engineering First Principles", "group": "Learn", "icon": "tool-fill", "color": "red"},
-    {"name": "Tsuki Everyday Tech", "group": "Lifestyle", "icon": "cellphone-fill", "color": "indigo"},
     {"name": "Onigiri Storytelling", "group": "Learn", "icon": "quill-pen-fill", "color": "amber"},
     {"name": "Dango Planning", "group": "Learn", "icon": "list-check-3-fill", "color": "teal"},
     {"name": "Lune Project Management", "group": "Learn", "icon": "trello-board-fill", "color": "indigo"},
@@ -21,19 +20,16 @@
     {"name": "Ramune Game Design", "group": "Entertainment", "icon": "game-2-fill", "color": "violet"},
     {"name": "Loremaster Gameplay", "group": "Entertainment", "icon": "sword-fill", "color": "red"},
     {"name": "Taro Minecraft", "group": "Entertainment", "icon": "cube-fill", "color": "teal"},
-    {"name": "Recap Interviews", "group": "Entertainment", "icon": "mic-fill", "color": "orange"},
     {"name": "Spectator Tech Reviews", "group": "Entertainment", "icon": "headphone-fill", "color": "indigo"},
     {"name": "History", "group": "Learn", "icon": "sandglass-fill", "color": "red"},
     {"name": "Cosmos & Curiosity", "group": "Learn", "icon": "planet-fill", "color": "indigo"},
+    {"name": "Worldviews", "group": "Learn", "icon": "compass-3-fill", "color": "violet"},
     {"name": "Hagglebot Money", "group": "Lifestyle", "icon": "wallet-fill", "color": "amber"},
     {"name": "Natto Social Media", "group": "Lifestyle", "icon": "at-fill", "color": "sky"},
     {"name": "Kolby Journaling", "group": "Lifestyle", "icon": "diary-fill", "color": "pink"},
     {"name": "Sencha Curation", "group": "Learn", "icon": "folders-fill", "color": "blue"},
-    {"name": "Taiwan Perspectives", "group": "Lifestyle", "icon": "mountain-2-fill", "color": "teal"},
     {"name": "Japan Travel & Life", "group": "Lifestyle", "icon": "train-2-fill", "color": "red"},
     {"name": "Vietnam Travel & Life", "group": "Lifestyle", "icon": "location-fill", "color": "orange"},
-    {"name": "Philippines (Metro Manila)", "group": "Lifestyle", "icon": "sailboat-fill", "color": "sky"},
-    {"name": "Botnoulli Math", "group": "Learn", "icon": "formula-fill", "color": "orange"},
     {"name": "Music", "group": "Entertainment", "icon": "headphone-fill", "color": "violet"}
   ]
 }

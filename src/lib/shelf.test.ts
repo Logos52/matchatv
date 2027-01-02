@@ -23,7 +23,8 @@ test("a smaller heading divides the section above it", () => {
 test("every channel in the list is on the shelf, in the sections that name it", () => {
   const list = readList(listFile);
   expect(shelf.sections.map((section) => section.name)).toEqual(list.map((section) => section.name));
-  for (const section of list) expect(shelf.sections.find((item) => item.name === section.name)!.channels).toEqual(channelsIn(section).map(({ handle }) => handle.toLowerCase()));
+  // A channel can sit in more than one part of a divided section. The shelf lists it once.
+  for (const section of list) expect(shelf.sections.find((item) => item.name === section.name)!.channels).toEqual([...new Set(channelsIn(section).map(({ handle }) => handle.toLowerCase()))]);
   // A line the reader skips would drop a channel without a word.
   expect(list.flatMap(channelsIn).length).toBe(listFile.split("\n").filter((line) => line.startsWith("- [")).length);
   expect(list.flatMap((section) => [section, ...section.parts]).flatMap((section) => section.picks).length).toBe(listFile.split("\n").filter((line) => /^\d+\. \[/.test(line)).length);
